@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎨 遊戲素材圖片總覽｜The Legend of Social Studies Heroes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='none' stroke='%23F5C63B' stroke-width='2.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='30' font-weight='bold' fill='%23FAF6EE' font-family='sans-serif'%3E%E7%A7%91%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script defer src="data/world_content.js"></script>
+  <script defer src="js/art_manifest.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131a26;
+      --border: #d99b26;
+      --gold: #f5c63b;
+      --teal: #14b8a6;
+      --text: #faf6ee;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: "Noto Sans TC", sans-serif; overflow-x: hidden;
+    }
+    .page-wrap { max-width: 1280px; margin: 0 auto; padding: 18px 14px 48px; }
+    .hero-banner {
+      padding: 18px 20px; border-radius: 16px; margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(15, 76, 92, 0.72), rgba(19, 26, 38, 0.95));
+      border: 2px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hero-banner h1 {
+      margin: 0; font-family: "Noto Serif TC", serif; font-size: clamp(1.25rem, 3vw, 1.75rem);
+      color: var(--gold);
+    }
+    .hero-banner p { margin: 4px 0 0; color: rgba(250, 246, 238, 0.86); font-size: 0.92rem; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stat-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+      background: rgba(20, 184, 166, 0.16); border: 1.5px solid var(--teal); color: #99f6e4;
+    }
+    .filter-nav {
+      position: sticky; top: 8px; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin-bottom: 18px;
+      border-radius: 12px; background: rgba(11, 14, 20, 0.94); border: 1.5px solid rgba(245, 198, 59, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .tab-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(250, 246, 238, 0.25);
+      background: #172030; color: var(--text); font-family: inherit; font-size: 0.84rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.is-active { background: var(--gold); color: #141018; border-color: #fff3c4; }
+    .section-block { margin-bottom: 26px; }
+    .section-block.is-hidden { display: none; }
+    .section-title {
+      margin: 0 0 12px; padding-bottom: 6px;
+      border-bottom: 1.5px solid rgba(245, 198, 59, 0.35);
+      font-family: "Noto Serif TC", serif; font-size: 1.2rem; color: var(--gold);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .grid-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;
+    }
+    .grid-compact {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px;
+    }
+    .asset-card {
+      background: var(--panel); border: 1.5px solid rgba(250, 246, 238, 0.2);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      min-width: 0;
+    }
+    .asset-card.is-boss-drop {
+      border-color: #f87171;
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.25), rgba(19, 26, 38, 0.96));
+    }
+    .card-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+    .card-name { font-weight: 800; color: var(--gold); font-size: 0.96rem; }
+    .card-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; color: #bae6fd;
+    }
+    .card-badge.is-red { background: rgba(239, 68, 68, 0.2); border-color: #f87171; color: #fecaca; }
+    .thumb-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+    .thumb-cell {
+      flex: 1 1 68px; min-width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: #0d121b; border: 1px solid rgba(250, 246, 238, 0.14); border-radius: 8px; padding: 6px;
+    }
+    .checker-well {
+      width: 100%; height: 74px; border-radius: 6px;
+      background-color: #1c2432;
+      background-image:
+        linear-gradient(45deg, #273142 25%, transparent 25%),
+        linear-gradient(-45deg, #273142 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #273142 75%),
+        linear-gradient(-45deg, transparent 75%, #273142 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px;
+    }
+    .checker-well.tall { height: 112px; }
+    .checker-well img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: auto; }
+    .thumb-label { font-size: 0.72rem; color: var(--muted); text-align: center; }
+    .path-code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.68rem; color: #cbd5e1; word-break: break-all; line-height: 1.35;
+    }
+    .cover-well { width: 100%; max-width: 520px; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--gold); }
+    .cover-well img { width: 100%; height: auto; display: block; }
+    .zone-tiles-group { margin-bottom: 16px; }
+    .zone-tiles-group h3 { margin: 0 0 8px; font-size: 1rem; color: #99f6e4; }
+    @media (max-width: 600px) {
+      .grid-cards { grid-template-columns: 1fr; }
+      .grid-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="hero-banner">
+      <div>
+        <h1>🎨 遊戲素材圖片總覽｜The Legend of Social Studies Heroes</h1>
+        <p>完整收錄封面、3 位主角立繪與三向紙娃娃、19 件武器裝備（含黑龍限定套裝）、怪物／魔王、NPC、課本地標、互動物件與五區磚片。</p>
+      </div>
+      <div class="stats-bar" id="statsBar">
+        <span class="stat-pill" id="totalImgBadge">載入統計中…</span>
+        <a class="stat-pill" href="index.html" style="text-decoration:none;">🎮 返回遊戲首頁</a>
+      </div>
+    </header>
+
+    <nav class="filter-nav" id="filterNav" aria-label="素材分類篩選">
+      <button type="button" class="tab-btn is-active" data-cat="all">全部素材</button>
+      <button type="button" class="tab-btn" data-cat="heroes">封面與 3 位主角</button>
+      <button type="button" class="tab-btn" data-cat="equip">武器與裝備 (19)</button>
+      <button type="button" class="tab-btn" data-cat="monsters">怪物與魔王 (17)</button>
+      <button type="button" class="tab-btn" data-cat="npcs">NPC 角色 (9)</button>
+      <button type="button" class="tab-btn" data-cat="landmarks">知識地標 (14)</button>
+      <button type="button" class="tab-btn" data-cat="props">互動物件 (9)</button>
+      <button type="button" class="tab-btn" data-cat="tiles">五區磚片 (60)</button>
+    </nav>
+
+    <main id="galleryRoot"></main>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      const art = window.U3_ART || {};
+      const content = window.U3_CONTENT || {};
+      const root = document.getElementById('galleryRoot');
+      const SLOT_ZH = { weapon: '武器', head: '頭部', offhand: '盾牌', cape: '披風／鎧甲', aura: '光環' };
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function thumbCell(label, src, tall) {
+        if (!src) return '';
+        return '<div class="thumb-cell">' +
+          '<div class="checker-well' + (tall ? ' tall' : '') + '"><img src="' + esc(src) + '" alt="' + esc(label) + '"></div>' +
+          '<span class="thumb-label">' + esc(label) + '</span>' +
+        '</div>';
+      }
+
+      let html = '';
+
+      // 1. 封面與 3 位主角
+      const heroCards = (content.HEROES || []).map(function (h) {
+        const portrait = art.PORTRAITS && art.PORTRAITS[h.id];
+        const body = (art.HERO_BODIES && art.HERO_BODIES[h.id]) || {};
+        return '<article class="asset-card">' +
+          '<div class="card-title-row"><span class="card-name">' + esc(h.fullName || h.name) + '</span><span class="card-badge">' + esc(h.archetype || h.id) + '</span></div>' +
+          '<div class="thumb-strip">' +
+            thumbCell('立繪 Portrait', portrait, true) +
+            thumbCell('正面 down', body.down, true) +
+            thumbCell('背面 up', body.up, true) +
+            thumbCell('側面 right', body.right, true) +
+          '</div>' +
+          '<div class="path-code">' + esc([portrait, body.down, body.up, body.right].filter(Boolean).join(' ｜ ')) + '</div>' +
+        '</article>';
+      }).join('');
+
+      html += '<section class="section-block" data-section="heroes">' +
+        '<h2 class="section-title"><span>🖼️ 遊戲封面與 3 位出戰主角</span><span class="card-badge">封面 + 3 位主角（各 4 張圖）</span></h2>' +
+        '<div class="asset-card" style="margin-bottom:12px;">' +
+          '<div class="card-title-row"><span class="card-name">遊戲封面圖（assets/cover.jpg）</span><span class="card-badge">1280×720</span></div>' +
+          '<div class="cover-well"><img src="assets/cover.jpg" alt="遊戲封面"></div>' +
+        '</div>' +
+        '<div class="grid-cards">' + heroCards + '</div>' +
+      '</section>';
+
+      // 2. 武器與裝備
+      const starterCard = '<article class="asset-card">' +
+        '<div class="card-title-row"><span class="card-name">數位初心短劍（預設武器）</span><span class="card-badge">預設</span></div>' +
+        '<div class="thumb-strip">' +
+          thumbCell('圖示 Icon', art.EQUIP_ICONS && art.EQUIP_ICONS.starter, false) +
+          thumbCell('揮砍圖 Swing', art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES.starter, false) +
+        '</div>' +
+        '<div class="path-code">' + esc((art.EQUIP_ICONS && art.EQUIP_ICONS.starter) + ' ｜ ' + (art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES.starter)) + '</div>' +
+      '</article>';
+
+      const equipCards = (content.EQUIPMENT || []).map(function (eq) {
+        const icon = art.EQUIP_ICONS && art.EQUIP_ICONS[eq.id];
+        const layers = (art.EQUIP_LAYERS && art.EQUIP_LAYERS[eq.id]) || {};
+        const swing = art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[eq.id];
+        return '<article class="asset-card ' + (eq.bossDropOnly ? 'is-boss-drop' : '') + '">' +
+          '<div class="card-title-row">' +
+            '<span class="card-name">' + esc(eq.name) + '</span>' +
+            '<span class="card-badge ' + (eq.bossDropOnly ? 'is-red' : '') + '">' +
+              esc((SLOT_ZH[eq.slot] || eq.slot) + (eq.bossDropOnly ? '・限定掉落' : ('・' + eq.price + '🪙'))) +
+            '</span>' +
+          '</div>' +
+          '<div class="thumb-strip">' +
+            thumbCell('圖示 Icon', icon, false) +
+            thumbCell('穿戴 down', layers.down, false) +
+            thumbCell('穿戴 up', layers.up, false) +
+            thumbCell('穿戴 right', layers.right, false) +
+            (swing ? thumbCell('揮砍 Swing', swing, false) : '') +
+          '</div>' +
+          '<div class="path-code">' + esc([icon, layers.down, swing].filter(Boolean).join(' ｜ ')) + '</div>' +
+        '</article>';
+      }).join('');
+
+      html += '<section class="section-block" data-section="equip">' +
+        '<h2 class="section-title"><span>⚔️ 武器與裝備（19 件 ＋ 初始武器）</span><span class="card-badge">含圖示、三向紙娃娃與揮砍圖</span></h2>' +
+        '<div class="grid-cards">' + starterCard + equipCards + '</div>' +
+      '</section>';
+
+      // 3. 怪物與魔王
+      const allMobs = [].concat(content.BOSSES || [], content.MONSTERS || [], content.BASIC_MOBS || []);
+      const mobCards = allMobs.map(function (m) {
+        const isBoss = m.id.indexOf('boss_') === 0;
+        const sp = art.MONSTER_SPRITES && art.MONSTER_SPRITES[m.spriteKey || m.id];
+        const pt = art.MONSTER_PORTRAITS && art.MONSTER_PORTRAITS[m.spriteKey || m.id];
+        return '<article class="asset-card ' + (m.id === 'boss_tech_dragon' ? 'is-boss-drop' : '') + '">' +
+          '<div class="card-title-row"><span class="card-name">' + (isBoss ? '👑 ' : '') + esc(m.name) + '</span><span class="card-badge ' + (isBoss ? 'is-red' : '') + '">' + esc(isBoss ? '魔王 Boss' : (m.zoneId ? '試煉怪' : '一般巡邏怪')) + '</span></div>' +
+          '<div class="thumb-strip">' +
+            thumbCell('地圖貼圖', sp, true) +
+            (pt ? thumbCell('戰鬥立繪', pt, true) : '') +
+          '</div>' +
+          '<div class="path-code">' + esc([sp, pt].filter(Boolean).join(' ｜ ')) + '</div>' +
+        '</article>';
+      }).join('');
+
+      html += '<section class="section-block" data-section="monsters">' +
+        '<h2 class="section-title"><span>🐉 魔王與怪物（17 種）</span><span class="card-badge">5 魔王 ＋ 10 試煉怪 ＋ 2 一般怪</span></h2>' +
+        '<div class="grid-cards">' + mobCards + '</div>' +
+      '</section>';
+
+      // 4. NPC
+      const npcCards = (content.NPCS || []).map(function (n) {
+        const sp = art.NPC_SPRITES && art.NPC_SPRITES[n.spriteKey || n.id];
+        const pt = art.NPC_PORTRAITS && art.NPC_PORTRAITS[n.spriteKey || n.id];
+        return '<article class="asset-card">' +
+          '<div class="card-title-row"><span class="card-name">' + esc(n.name) + '</span><span class="card-badge">' + esc(n.id) + '</span></div>' +
+          '<div class="thumb-strip">' +
+            thumbCell('地圖人物', sp, true) +
+            thumbCell('對話立繪', pt, true) +
+          '</div>' +
+          '<div class="path-code">' + esc([sp, pt].filter(Boolean).join(' ｜ ')) + '</div>' +
+        '</article>';
+      }).join('');
+
+      html += '<section class="section-block" data-section="npcs">' +
+        '<h2 class="section-title"><span>🧑‍🤝‍🧑 地圖 NPC（9 位）</span><span class="card-badge">地圖人物 ＋ 對話立繪</span></h2>' +
+        '<div class="grid-cards">' + npcCards + '</div>' +
+      '</section>';
+
+      // 5. 課本知識地標
+      const lmCards = (content.LANDMARKS || []).map(function (lm) {
+        const src = art.LANDMARK_SPRITES && art.LANDMARK_SPRITES[lm.spriteKey || lm.id];
+        return '<article class="asset-card">' +
+          '<div class="card-title-row"><span class="card-name">' + esc(lm.title) + '</span><span class="card-badge">' + esc(lm.zoneId) + '</span></div>' +
+          '<div class="thumb-strip">' + thumbCell('地標建築', src, true) + '</div>' +
+          '<div class="path-code">' + esc(src) + '</div>' +
+        '</article>';
+      }).join('');
+
+      html += '<section class="section-block" data-section="landmarks">' +
+        '<h2 class="section-title"><span>🏛️ 課本知識地標（14 座）</span><span class="card-badge">5 區探索設施</span></h2>' +
+        '<div class="grid-compact">' + lmCards + '</div>' +
+      '</section>';
+
+      // 6. 互動物件
+      const PROP_NAMES = {
+        bush: '可砍草叢', crate: '可砍木箱', chest_closed: '寶箱（未開）', chest_open: '寶箱（已開）',
+        heart_full: '滿顆愛心', heart_half: '半顆愛心', coin_0: '金幣影格 0', coin_1: '金幣影格 1', enemy_arrow: '哥布林箭矢'
+      };
+      const propCards = Object.keys(art.PROP_SPRITES || {}).map(function (pk) {
+        const src = art.PROP_SPRITES[pk];
+        return '<article class="asset-card">' +
+          '<div class="card-title-row"><span class="card-name">' + esc(PROP_NAMES[pk] || pk) + '</span><span class="card-badge">' + esc(pk) + '</span></div>' +
+          '<div class="thumb-strip">' + thumbCell(pk, src, false) + '</div>' +
+          '<div class="path-code">' + esc(src) + '</div>' +
+        '</article>';
+      }).join('');
+
+      html += '<section class="section-block" data-section="props">' +
+        '<h2 class="section-title"><span>📦 互動物件與掉落物（9 項）</span><span class="card-badge">地圖道具與粒子</span></h2>' +
+        '<div class="grid-compact">' + propCards + '</div>' +
+      '</section>';
+
+      // 7. 五區磚片
+      const tilesHtml = (content.ZONES || []).map(function (z) {
+        const ts = (art.TILESETS && art.TILESETS[z.id]) || {};
+        const cells = Object.keys(ts).map(function (tk) { return thumbCell(tk, ts[tk], false); }).join('');
+        return '<div class="zone-tiles-group">' +
+          '<h3>' + esc(z.name + ' (' + z.id + ')') + '</h3>' +
+          '<div class="asset-card"><div class="thumb-strip">' + cells + '</div></div>' +
+        '</div>';
+      }).join('');
+
+      html += '<section class="section-block" data-section="tiles">' +
+        '<h2 class="section-title"><span>🧱 五大關卡像素磚片（60 張）</span><span class="card-badge">80×80 PNG</span></h2>' +
+        tilesHtml +
+      '</section>';
+
+      root.innerHTML = html;
+
+      const totalImgs = root.querySelectorAll('img').length;
+      document.getElementById('totalImgBadge').textContent = '🖼️ 共渲染 ' + totalImgs + ' 張素材圖';
+
+      document.getElementById('filterNav').addEventListener('click', function (ev) {
+        const btn = ev.target.closest('[data-cat]');
+        if (!btn) return;
+        const cat = btn.getAttribute('data-cat');
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        document.querySelectorAll('.section-block').forEach(function (sec) {
+          sec.classList.toggle('is-hidden', cat !== 'all' && sec.getAttribute('data-section') !== cat);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
