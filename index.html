@@ -65,7 +65,6 @@
         <!-- 頂部導覽列 -->
         <header class="rpg-topbar dq-window" role="banner">
           <div class="topbar-left">
-            <span class="seal-stamp">薩爾達 2.0</span>
             <span class="rpg-title">The Legend of Social Studies Heroes</span>
             <span class="zone-pill" id="zonePill">📍 能源動力谷</span>
           </div>
@@ -358,6 +357,54 @@
     <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
       <div class="modal-dialog dq-window" id="modalDialog">
         <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <!-- 進入遊戲世界序幕過場畫面 -->
+    <div class="story-overlay hidden" id="worldIntroOverlay" role="dialog" aria-modal="true" aria-labelledby="worldIntroHeading">
+      <div class="story-card dq-window">
+        <span class="story-badge">UNIT 03 · 冒險序幕</span>
+        <div class="story-avatar-ring">
+          <img id="worldIntroPortrait" src="" alt="勇者主角頭像" />
+        </div>
+        <h2 class="story-title" id="worldIntroHeading">
+          即將進入<br><span>第三單元：迎向科技發展新挑戰</span><br>的世界
+        </h2>
+        <p class="story-desc">
+          探索能源、生技、媒體、資安與未來五大秘境，閱讀課本知識地標、蒐集科技裝備並擊退守護魔王！
+        </p>
+        <button type="button" class="dq-btn dq-btn-primary story-cta-btn" id="startAdventureBtn">⚔️ 踏入冒險世界</button>
+      </div>
+    </div>
+
+    <!-- 第五區魔王通關後：第四單元傳送門／Coming Soon 畫面 -->
+    <div class="story-overlay hidden" id="unit4PortalOverlay" role="dialog" aria-modal="true" aria-labelledby="unit4PortalHeading">
+      <div class="story-card dq-window portal-card">
+        <div class="unit4-vortex-wrap" aria-hidden="true">
+          <svg class="unit4-vortex-svg" viewBox="0 0 120 120">
+            <defs>
+              <radialGradient id="u4Glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="45%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" fill="url(#u4Glow)"/>
+            <circle class="vortex-ring-outer" cx="60" cy="60" r="46" fill="none" stroke="#38BDF8" stroke-width="4" stroke-dasharray="12 8"/>
+            <circle class="vortex-ring-inner" cx="60" cy="60" r="32" fill="none" stroke="#F5C63B" stroke-width="3.5" stroke-dasharray="8 6"/>
+            <circle cx="60" cy="60" r="16" fill="#E0F2FE"/>
+          </svg>
+        </div>
+        <span class="coming-soon-pill">✨ COMING SOON ✨</span>
+        <h2 class="story-title unit4-title" id="unit4PortalHeading">請前往第四單元</h2>
+        <p class="story-desc">
+          恭喜擊敗第五區最終守護魔王，通往下一章的時空傳送門已開啟！<br>
+          <strong>第四單元精彩冒險正在籌備製作中，敬請期待！</strong>
+        </p>
+        <div class="story-actions">
+          <button type="button" class="dq-btn dq-btn-primary" id="stayUnit3Btn">🔍 繼續留在第三單元探索</button>
+          <button type="button" class="dq-btn" id="unit4ReturnHomeBtn">🏠 返回主畫面</button>
+        </div>
       </div>
     </div>
 

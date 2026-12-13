@@ -15,6 +15,7 @@
   const BUFFER_BASE_MS = 2500;
   const CRIT_BASE_MS = 6500;
   const FAST_BASE_MS = 12500;
+  const UNIT4_PORTAL_POS = { x: 22, y: 4 };
 
   /* ---------- 16-bit Web Audio 音效引擎 ---------- */
   const AudioEngine = {
@@ -171,6 +172,9 @@
     battle: null,
     modalType: null,
     modalTab: 'landmarks',
+    worldIntroActive: false,
+    unit4PortalOpen: false,
+    unit4PortalLatch: false,
 
     images: {},
     composedHero: { down: null, up: null, right: null, left: null },
@@ -1200,7 +1204,7 @@
     const chestDef = listFromCollection(getContent().CHESTS).find(function (c) { return c.id === chest.id; });
     const bonusCoins = Number((chestDef && chestDef.coins) || chest.coins || 35);
     const healHp = Number((chestDef && chestDef.healHp) || 40);
-    const title = (chestDef && (chestDef.title || chestDef.name)) || '✨ 發現薩爾達寶箱！';
+    const title = (chestDef && (chestDef.title || chestDef.name)) || '✨ 發現勇者寶箱！';
     const msg = (chestDef && chestDef.message) || ('在繞路秘境中發現知識寶箱！獲得 +' + bonusCoins + ' 知識金幣，並恢復 ' + (healHp / 20) + ' 顆愛心！');
     state.coins += bonusCoins;
     state.hp = Math.min(getMaxHp(), state.hp + healHp);
@@ -1449,7 +1453,11 @@
 
       if (monObj.isBoss && state.defeatedBosses.indexOf(monObj.def.id) === -1) {
         state.defeatedBosses.push(monObj.def.id);
-        showToast('👑 擊敗「' + monObj.def.name + '」！通往下一區傳送門已開啟！');
+        if (state.zoneId === 'zone_5_future') {
+          showToast('👑 擊敗最終魔王「' + monObj.def.name + '」！第四單元時空傳送門已開啟！');
+        } else {
+          showToast('👑 擊敗「' + monObj.def.name + '」！通往下一區傳送門已開啟！');
+        }
       }
 
       // 在地圖噴出金幣與愛心掉落物
@@ -1465,6 +1473,9 @@
       spawnFloatText(monObj.x, monObj.y - 0.9, '+' + expGain + ' EXP', '#38BDF8');
       updateHud();
       saveProgress(!!monObj.isBoss);
+      if (monObj.isBoss && state.zoneId === 'zone_5_future') {
+        openUnit4PortalOverlay();
+      }
     }
   }
 
@@ -1919,10 +1930,14 @@
     const dialogEl = document.getElementById('dialogOverlay');
     const lmEl = document.getElementById('landmarkOverlay');
     const modalEl = document.getElementById('modalBackdrop');
+    const introEl = document.getElementById('worldIntroOverlay');
+    const u4El = document.getElementById('unit4PortalOverlay');
     if (state.battle && battleEl && battleEl.classList.contains('hidden')) state.battle = null;
     if (state.dialog && dialogEl && dialogEl.classList.contains('hidden')) state.dialog = null;
     if (state.activeLandmark && lmEl && lmEl.classList.contains('hidden')) state.activeLandmark = null;
     if (state.modalType && modalEl && modalEl.classList.contains('hidden')) state.modalType = null;
+    if (state.worldIntroActive && introEl && introEl.classList.contains('hidden')) state.worldIntroActive = false;
+    if (state.unit4PortalOpen && u4El && u4El.classList.contains('hidden')) state.unit4PortalOpen = false;
   }
 
   function hasLineOfSight(x0, y0, x1, y1) {
@@ -1952,7 +1967,7 @@
 
   function updateWorld(dt, nowMs) {
     syncOverlayGuards();
-    if (!state.started || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
+    if (!state.started || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
     ensureHeroUnstuck();
 
     // 1. 計算輸入向量（虛擬搖桿 + 短按推進 + 鍵盤方向鍵/WASD + 實體手把）
@@ -2036,6 +2051,20 @@
         }
         enterZone(portal.targetZone, portal.direction === 'prev' ? 'return' : 'next');
         return;
+      }
+    }
+
+    // 2.6 第五區魔王擊敗後：第四單元傳送點碰觸開啟
+    if (isUnit4PortalUnlocked()) {
+      const distU4 = Math.hypot(state.px - UNIT4_PORTAL_POS.x, state.py - UNIT4_PORTAL_POS.y);
+      if (distU4 <= 0.72) {
+        if (!state.unit4PortalLatch) {
+          state.unit4PortalLatch = true;
+          openUnit4PortalOverlay();
+          return;
+        }
+      } else if (distU4 > 1.3) {
+        state.unit4PortalLatch = false;
       }
     }
 
@@ -2475,6 +2504,47 @@
         ctx.fillText('需擊敗魔王', pcx, pcy + DRAW_TILE * 0.48);
         ctx.restore();
       }
+    }
+
+    // 2.6 第五區魔王通關：發光旋轉「第四單元傳送點」
+    if (isUnit4PortalUnlocked()) {
+      const u4x = (UNIT4_PORTAL_POS.x - camX) * DRAW_TILE + DRAW_TILE / 2;
+      const u4y = (UNIT4_PORTAL_POS.y - camY) * DRAW_TILE + DRAW_TILE / 2;
+      const pulse = 0.78 + Math.sin(nowMs / 210) * 0.2;
+      ctx.save();
+      const grad = ctx.createRadialGradient(u4x, u4y, 4, u4x, u4y, DRAW_TILE * 0.62);
+      grad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      grad.addColorStop(0.5, 'rgba(56, 189, 248, ' + (0.6 * pulse).toFixed(2) + ')');
+      grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(u4x, u4y, DRAW_TILE * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.arc(u4x, u4y, DRAW_TILE * 0.48, nowMs / 450, nowMs / 450 + Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#F5C63B';
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(u4x, u4y, DRAW_TILE * 0.34, -nowMs / 340, -nowMs / 340 + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.95)';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText('✨ 第四單元傳送點', u4x, u4y - DRAW_TILE * 0.56);
+      ctx.fillStyle = '#FEF08A';
+      ctx.fillText('✨ 第四單元傳送點', u4x, u4y - DRAW_TILE * 0.56);
+      ctx.restore();
     }
 
     // 3. 可砍草叢 / 木箱 / 繞路寶箱
@@ -3019,10 +3089,67 @@
     }).join('');
   }
 
+  function isUnit4PortalUnlocked() {
+    if (state.zoneId !== 'zone_5_future') return false;
+    const zDef = getZoneDef('zone_5_future');
+    const bossId = zDef ? zDef.bossId : 'boss_tech_dragon';
+    return state.defeatedBosses.indexOf(bossId) !== -1;
+  }
+
+  function openWorldIntro() {
+    const ov = document.getElementById('worldIntroOverlay');
+    if (!ov) { AudioEngine.startBgm(); return; }
+    const art = getArt();
+    const heroId = (state.heroBuild && state.heroBuild.heroId) || state.draftHeroId || 'zhen';
+    const pImg = document.getElementById('worldIntroPortrait');
+    const pSrc = (art.PORTRAITS && art.PORTRAITS[heroId]) || '';
+    if (pImg) {
+      pImg.src = pSrc;
+      pImg.style.display = pSrc ? 'block' : 'none';
+    }
+    state.worldIntroActive = true;
+    state.keysDown = {};
+    state.tapNudge = null;
+    if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    ov.classList.remove('hidden');
+    const btn = document.getElementById('startAdventureBtn');
+    if (btn) setTimeout(function () { try { btn.focus(); } catch (_e) {} }, 40);
+  }
+
+  function closeWorldIntro() {
+    const ov = document.getElementById('worldIntroOverlay');
+    state.worldIntroActive = false;
+    if (ov) ov.classList.add('hidden');
+    if (state.started) AudioEngine.startBgm();
+    blurActiveControl();
+  }
+
+  function openUnit4PortalOverlay() {
+    const ov = document.getElementById('unit4PortalOverlay');
+    if (!ov) return;
+    state.unit4PortalOpen = true;
+    state.unit4PortalLatch = true;
+    state.keysDown = {};
+    state.tapNudge = null;
+    if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    AudioEngine.playVictory();
+    ov.classList.remove('hidden');
+  }
+
+  function closeUnit4PortalOverlay() {
+    const ov = document.getElementById('unit4PortalOverlay');
+    state.unit4PortalOpen = false;
+    if (ov) ov.classList.add('hidden');
+    blurActiveControl();
+  }
+
   function returnToSlotHome() {
     if (state.started) saveProgress(true);
     if (window.U3_SAVE) window.U3_SAVE.stopAutoSaveLoop();
     AudioEngine.stopBgm();
+    closeWorldIntro();
+    closeUnit4PortalOverlay();
+    state.unit4PortalLatch = false;
     closeModal();
     state.battle = null;
     renderBattleOverlay();
@@ -3052,6 +3179,8 @@
     state.ripples = [];
     state.floatTexts = [];
     state.lockedPortalLatch = null;
+    state.unit4PortalLatch = false;
+    closeUnit4PortalOverlay();
     composeHeroSprites();
     document.getElementById('titleOverlay').classList.add('hidden');
     const zMap = window.U3_MAPS.getZoneMap(state.zoneId);
@@ -3067,7 +3196,7 @@
     updateHud();
     blurActiveControl();
     window.U3_SAVE.startAutoSaveLoop(buildSaveRecord);
-    AudioEngine.startBgm();
+    openWorldIntro();
   }
 
   /* ---------- 虛擬搖桿與事件綁定 ---------- */
@@ -3156,6 +3285,21 @@
       const activeTag = (document.activeElement && document.activeElement.tagName) || '';
       if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
 
+      if (state.worldIntroActive) {
+        if (!ev.repeat && (ev.code === 'Space' || ev.code === 'Enter' || ev.key === ' ' || ev.key === 'Enter')) {
+          ev.preventDefault();
+          closeWorldIntro();
+        }
+        return;
+      }
+      if (state.unit4PortalOpen) {
+        if (!ev.repeat && ev.code === 'Escape') {
+          ev.preventDefault();
+          closeUnit4PortalOverlay();
+        }
+        return;
+      }
+
       const mapped = moveCodes[ev.code] || keyFallback[ev.key];
       if (mapped) {
         if (state.started && !state.battle && !state.dialog && !state.activeLandmark && !state.modalType) {
@@ -3165,7 +3309,7 @@
         return;
       }
       if (ev.repeat) return;
-      if (ev.code === 'Space' || ev.code === 'Enter' || ev.key === ' ') {
+      if (ev.code === 'Space' || ev.code === 'Enter' || ev.key === ' ' || ev.key === 'Enter') {
         if (state.started && !state.battle && !state.modalType) { ev.preventDefault(); handleActionA(); }
       } else if ((ev.code === 'KeyE' || ev.key === 'e' || ev.key === 'E') && state.started && !state.battle) {
         openModal('equip');
@@ -3182,22 +3326,36 @@
     const canvas = document.getElementById('gameCanvas');
     if (canvas) {
       canvas.addEventListener('mousemove', function (ev) {
-        if (!state.started || state.battle || state.dialog || state.activeLandmark) return;
+        if (!state.started || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark) return;
         const lm = hitTestLandmarkAtClient(canvas, ev.clientX, ev.clientY);
         state.hoverLandmarkId = lm ? lm.id : null;
-        canvas.style.cursor = lm ? 'pointer' : 'default';
+        let overU4 = false;
+        if (!lm && isUnit4PortalUnlocked()) {
+          const pt = clientToCanvasCoords(canvas, ev.clientX, ev.clientY);
+          const cam = getCameraPos(state.px, state.py);
+          const wx = pt.x / DRAW_TILE + cam.camX;
+          const wy = pt.y / DRAW_TILE + cam.camY;
+          overU4 = Math.hypot(wx - (UNIT4_PORTAL_POS.x + 0.5), wy - (UNIT4_PORTAL_POS.y + 0.5)) <= 0.85;
+        }
+        canvas.style.cursor = (lm || overU4) ? 'pointer' : 'default';
       });
       canvas.addEventListener('click', function (ev) {
-        if (!state.started || state.battle || state.activeLandmark || state.modalType) return;
+        if (!state.started || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.activeLandmark || state.modalType) return;
         if (state.dialog) { advanceDialog(); return; }
         const lmHit = hitTestLandmarkAtClient(canvas, ev.clientX, ev.clientY);
         if (lmHit) { openLandmarkCard(lmHit); return; }
 
-        // 點擊視野內的 NPC 或寶箱若在身邊則互動，否則朝點擊處揮劍
+        // 點擊第五區「第四單元傳送點」開啟 Coming Soon 過場
         const pt = clientToCanvasCoords(canvas, ev.clientX, ev.clientY);
         const cam = getCameraPos(state.px, state.py);
         const wx = pt.x / DRAW_TILE + cam.camX;
         const wy = pt.y / DRAW_TILE + cam.camY;
+        if (isUnit4PortalUnlocked() && Math.hypot(wx - (UNIT4_PORTAL_POS.x + 0.5), wy - (UNIT4_PORTAL_POS.y + 0.5)) <= 0.9) {
+          openUnit4PortalOverlay();
+          return;
+        }
+
+        // 點擊視野內的 NPC 或寶箱若在身邊則互動，否則朝點擊處揮劍
         const dx = wx - state.px - 0.5;
         const dy = wy - state.py - 0.5;
         state.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -3397,6 +3555,9 @@
       else if ((id === 'returnHomeTopBtn' || id === 'returnHomeCodexBtn') && state.started) returnToSlotHome();
       else if (id === 'openTeacherBtn' || id === 'openTeacherFromTitleBtn') openModal('teacher');
       else if (id === 'openSaveCodeFromTitleBtn' || id === 'openSaveCodeInModalBtn') openModal('savecode');
+      else if (id === 'startAdventureBtn') closeWorldIntro();
+      else if (id === 'stayUnit3Btn') closeUnit4PortalOverlay();
+      else if (id === 'unit4ReturnHomeBtn') { closeUnit4PortalOverlay(); returnToSlotHome(); }
       else if (id === 'modalCloseBtn') closeModal();
       else if (id === 'landmarkConfirmBtn') confirmLandmarkCard();
       else if (id === 'landmarkTtsBtn' && state.activeLandmark) {
@@ -3485,7 +3646,7 @@
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = tc + '班_社會第三單元_薩爾達ARPG進度表.csv'; a.click();
+        a.href = url; a.download = tc + '班_社會第三單元_勇者ARPG進度表.csv'; a.click();
         URL.revokeObjectURL(url);
       } else if (id === 'dismissPortraitOverlayBtn') document.body.classList.add('allow-portrait-preview');
       else if (id === 'tryLandscapeLockBtn') {
