@@ -1314,6 +1314,25 @@ button, input, select, textarea {
   .shop-layout { grid-template-columns: 1fr; }
 }
 
+@media (min-width: 720px) and (min-height: 501px) {
+  :root { --joycon-width: 180px; --analog-base-size: 124px; --analog-knob-size: 54px; --ab-btn-size: 74px; }
+  .joycon-left .analog-joystick,
+  .joycon-right .switch-ab-cluster {
+    margin-top: auto;
+    margin-bottom: 12px;
+  }
+  .switch-ab-cluster { width: 148px; height: 148px; }
+  .action-btn { font-size: 1.24rem; }
+  .action-btn .btn-sub { font-size: 0.68rem; }
+}
+
+@media (min-width: 720px) and (max-width: 960px) and (min-height: 501px) {
+  :root { --joycon-width: 164px; --analog-base-size: 112px; --analog-knob-size: 48px; --ab-btn-size: 68px; }
+  .switch-ab-cluster { width: 136px; height: 138px; }
+  .action-btn { font-size: 1.18rem; }
+  .action-btn .btn-sub { font-size: 0.64rem; }
+}
+
 @media (max-width: 680px) {
   .landmark-card-body { grid-template-columns: 1fr; }
   .landmark-art-box { width: 104px; height: 104px; margin: 0 auto; }
