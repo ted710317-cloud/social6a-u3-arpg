@@ -200,6 +200,7 @@
     drops: [],
     projectiles: [],
     enemyProjectiles: [],
+    enemyHazards: [],
     particles: [],
     ripples: [],
     floatTexts: [],
@@ -904,7 +905,13 @@
           patrolRadius: boss.id === 'boss_tech_dragon' ? 0.55 : 0.9,
           patrolAngle: idx * 1.3,
           pauseUntil: 0,
-          knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0
+          knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0,
+          shootCooldownUntil: performance.now() + 2400,
+          aimWarnUntil: 0,
+          aimAngle: 0,
+          lockX: 0,
+          lockY: 0,
+          aimType: null
         };
       }
       const def = mobs[sp.slotIndex % Math.max(1, mobs.length)] || mobs[0];
@@ -972,7 +979,7 @@
     state.lockedPortalLatch = null;
     state.drops = [];
     state.projectiles = [];
-    state.enemyProjectiles = [];
+    clearEnemyAttacks();
     state.particles = [];
     state.ripples = [];
     state.floatTexts = [];
@@ -1208,7 +1215,7 @@
     if (!lm) return;
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     state.keysDown = {};
-    state.enemyProjectiles = [];
+    clearEnemyAttacks();
     state.activeLandmark = lm;
     AudioEngine.playCodex();
 
@@ -1284,7 +1291,7 @@
   function openDialog(speaker, pages, portraitSrc, onDone) {
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     state.keysDown = {};
-    state.enemyProjectiles = [];
+    clearEnemyAttacks();
     state.dialog = { speaker: speaker, pages: pages, idx: 0, portraitSrc: portraitSrc || '', onDone: onDone || null };
     renderDialog();
   }
@@ -1435,7 +1442,7 @@
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     state.keysDown = {};
     state.projectiles = [];
-    state.enemyProjectiles = [];
+    clearEnemyAttacks();
     AudioEngine.bgmMode = 'battle';
 
     const q = pickWeightedQuestion(state.zoneId, monObj.isWanted);
@@ -2085,6 +2092,47 @@
     if (state.unit4PortalOpen && u4El && u4El.classList.contains('hidden')) state.unit4PortalOpen = false;
   }
 
+  function clearEnemyAttacks() {
+    state.enemyProjectiles = [];
+    state.enemyHazards = [];
+    if (Array.isArray(state.zoneMonsters)) {
+      state.zoneMonsters.forEach(function (m) {
+        m.aimWarnUntil = 0;
+        m.aimType = null;
+      });
+    }
+  }
+
+  function applyEnemyMapHit(dmg, pushAngle, ownerName, isBoss) {
+    const nowMs = performance.now();
+    if (nowMs <= state.invulnUntil) return false;
+    const hitDmg = Number(dmg || 20);
+    state.invulnUntil = nowMs + 900;
+    state.hp = Math.max(0, state.hp - hitDmg);
+    AudioEngine.playHurt();
+    spawnFloatText(state.px, state.py - 0.6, '-' + hitDmg + ' ❤️', '#EF4444');
+    if (typeof pushAngle === 'number' && !isNaN(pushAngle)) {
+      const pushX = state.px + Math.cos(pushAngle) * 0.42;
+      const pushY = state.py + Math.sin(pushAngle) * 0.42;
+      if (isPosFreeForHero(pushX, pushY)) { state.px = pushX; state.py = pushY; }
+    }
+    updateHud();
+    if (state.hp <= 0) {
+      state.battle = { monObj: { def: { name: ownerName || '敵方攻擊', isBoss: !!isBoss }, hp: 0, maxHp: 65, isBoss: !!isBoss }, phase: 'defeat' };
+      renderBattleOverlay();
+    }
+    return true;
+  }
+
+  function distPointToSegment(px, py, x0, y0, x1, y1) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq <= 1e-6) return Math.hypot(px - x0, py - y0);
+    const t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / lenSq));
+    return Math.hypot(px - (x0 + t * dx), py - (y0 + t * dy));
+  }
+
   function hasLineOfSight(x0, y0, x1, y1) {
     const dist = Math.hypot(x1 - x0, y1 - y0);
     const steps = Math.max(1, Math.ceil(dist / 0.3));
@@ -2274,30 +2322,139 @@
         }
       }
 
-      // 第 5 區最終魔王「失衡科技巨龍」噴射紅色龍焰遠程火球（常態 2.6s / 半血狂暴 1.6s）
+      // 前四關守關魔王「酷霸式」全圖專屬主動干擾攻擊（魔王存活且玩家離開左側安全區 state.px > 4）
+      if (m.isBoss && !isFinalDragon && nowMs >= m.knockUntil) {
+        const bossId = m.def && m.def.id;
+        if (state.px <= 4) {
+          m.aimWarnUntil = 0;
+          m.aimType = null;
+        } else if (m.aimWarnUntil > 0) {
+          if (nowMs >= m.aimWarnUntil) {
+            m.aimWarnUntil = 0;
+            m.shootCooldownUntil = nowMs + 4200;
+            if (bossId === 'boss_energy_golem') {
+              const ang = Math.atan2(state.py - m.y, state.px - m.x);
+              state.enemyProjectiles.push({
+                kind: 'plasma',
+                ownerName: m.def.name,
+                isBoss: true,
+                dmg: 18,
+                passesWall: true,
+                hitbox: 0.45,
+                x: m.x + Math.cos(ang) * 0.55,
+                y: m.y + Math.sin(ang) * 0.55,
+                vx: Math.cos(ang) * 8.2,
+                vy: Math.sin(ang) * 8.2,
+                angle: ang,
+                distLeft: 26,
+                bornMs: nowMs
+              });
+            } else if (bossId === 'boss_biotech_golem') {
+              const tx = m.lockX;
+              const ty = m.lockY;
+              const d = Math.hypot(tx - m.x, ty - m.y);
+              const travelMs = Math.max(460, Math.min(950, d * 68));
+              state.enemyProjectiles.push({
+                kind: 'spore',
+                ownerName: m.def.name,
+                isBoss: true,
+                dmg: 20,
+                passesWall: true,
+                hitbox: 0.48,
+                startX: m.x,
+                startY: m.y,
+                targetX: tx,
+                targetY: ty,
+                x: m.x,
+                y: m.y,
+                vx: 0,
+                vy: 0,
+                angle: Math.atan2(ty - m.y, tx - m.x),
+                distLeft: 30,
+                travelMs: travelMs,
+                arcHeight: Math.min(1.6, Math.max(0.75, d * 0.12)),
+                bornMs: nowMs
+              });
+            } else if (bossId === 'boss_clickfarm_hydra') {
+              const baseAng = Math.atan2(state.py - m.y, state.px - m.x);
+              [-10, 10].forEach(function (deg) {
+                const ang = baseAng + (deg * Math.PI) / 180;
+                state.enemyProjectiles.push({
+                  kind: 'rumor',
+                  ownerName: m.def.name,
+                  isBoss: true,
+                  dmg: 22,
+                  passesWall: true,
+                  hitbox: 0.44,
+                  x: m.x + Math.cos(ang) * 0.55,
+                  y: m.y + Math.sin(ang) * 0.55,
+                  vx: Math.cos(ang) * 7.4,
+                  vy: Math.sin(ang) * 7.4,
+                  angle: ang,
+                  distLeft: 26,
+                  bornMs: nowMs
+                });
+              });
+            } else if (bossId === 'boss_ai_core') {
+              const ang = m.aimAngle;
+              const endX = m.x + Math.cos(ang) * 28;
+              const endY = m.y + Math.sin(ang) * 28;
+              state.enemyHazards.push({
+                kind: 'laser_beam',
+                ownerName: m.def.name,
+                isBoss: true,
+                dmg: 25,
+                x0: m.x,
+                y0: m.y,
+                x1: endX,
+                y1: endY,
+                angle: ang,
+                halfWidth: 0.42,
+                bornMs: nowMs,
+                until: nowMs + 280
+              });
+            }
+            m.aimType = null;
+          }
+        } else if (nowMs >= (m.shootCooldownUntil || 0)) {
+          const isLaserBoss = bossId === 'boss_ai_core';
+          m.aimWarnUntil = nowMs + (isLaserBoss ? 800 : 750);
+          m.aimAngle = Math.atan2(state.py - m.y, state.px - m.x);
+          m.lockX = state.px;
+          m.lockY = state.py;
+          m.aimType = bossId;
+        }
+      }
+
+      // 第 5 區最終魔王「失衡科技巨龍」散彈龍焰火球（一般 3 發 -18°/0°/+18° 射程 10 格；半血狂暴 5 發 -32°/-16°/0°/+16°/+32° 射程 10.5 格；單發 25 HP）
       if (isFinalDragon && nowMs >= m.knockUntil) {
         if (m.aimWarnUntil > 0) {
           if (nowMs >= m.aimWarnUntil) {
             m.aimWarnUntil = 0;
             m.shootCooldownUntil = nowMs + (m.enraged ? 1600 : 2600);
-            const fireSpeed = m.enraged ? 7.4 : 6.2;
-            state.enemyProjectiles.push({
-              kind: 'dragon_flame',
-              ownerName: m.def.name,
-              isBoss: true,
-              dmg: 35,
-              x: m.x + Math.cos(m.aimAngle) * 0.65,
-              y: m.y + Math.sin(m.aimAngle) * 0.65,
-              vx: Math.cos(m.aimAngle) * fireSpeed,
-              vy: Math.sin(m.aimAngle) * fireSpeed,
-              angle: m.aimAngle,
-              distLeft: 9.0,
-              bornMs: nowMs
+            const fireSpeed = m.enraged ? 7.6 : 6.5;
+            const spreadDegs = m.enraged ? [-32, -16, 0, 16, 32] : [-18, 0, 18];
+            const rangeDist = m.enraged ? 10.5 : 10.0;
+            spreadDegs.forEach(function (deg) {
+              const ang = m.aimAngle + (deg * Math.PI) / 180;
+              state.enemyProjectiles.push({
+                kind: 'dragon_flame',
+                ownerName: m.def.name,
+                isBoss: true,
+                dmg: 25,
+                x: m.x + Math.cos(ang) * 0.65,
+                y: m.y + Math.sin(ang) * 0.65,
+                vx: Math.cos(ang) * fireSpeed,
+                vy: Math.sin(ang) * fireSpeed,
+                angle: ang,
+                distLeft: rangeDist,
+                bornMs: nowMs
+              });
             });
           }
         } else if (nowMs >= (m.shootCooldownUntil || 0)) {
           const dToHero = Math.hypot(state.px - m.x, state.py - m.y);
-          if (dToHero <= 8.5 && dToHero >= 0.8 && hasLineOfSight(m.x, m.y, state.px, state.py)) {
+          if (dToHero <= 9.5 && dToHero >= 0.8 && hasLineOfSight(m.x, m.y, state.px, state.py)) {
             m.aimWarnUntil = nowMs + (m.enraged ? 320 : 450);
             m.aimAngle = Math.atan2(state.py - m.y, state.px - m.x);
           }
@@ -2422,18 +2579,46 @@
       }
     }
 
-    // 5.5 敵方箭矢（哥布林弓箭手）飛行、地形遮蔽與玩家命中判定
+    // 5.5 敵方投射物（箭矢／魔王專屬彈幕／巨龍散彈火球）飛行、地形遮蔽與玩家命中判定（含 0.9s 無敵保護）
     for (let ei = state.enemyProjectiles.length - 1; ei >= 0; ei -= 1) {
       const epr = state.enemyProjectiles[ei];
+      if (epr.kind === 'spore') {
+        const prog = Math.min(1, (nowMs - epr.bornMs) / Math.max(1, epr.travelMs));
+        epr.x = epr.startX + (epr.targetX - epr.startX) * prog;
+        epr.y = epr.startY + (epr.targetY - epr.startY) * prog;
+        epr.arcZ = Math.sin(prog * Math.PI) * epr.arcHeight;
+        if (prog >= 1) {
+          state.enemyProjectiles.splice(ei, 1);
+          state.enemyHazards.push({
+            kind: 'poison_mist',
+            ownerName: epr.ownerName,
+            isBoss: true,
+            dmg: epr.dmg || 20,
+            x: epr.targetX,
+            y: epr.targetY,
+            radius: 1.05,
+            bornMs: nowMs,
+            until: nowMs + 1000
+          });
+          for (let k = 0; k < 6; k += 1) {
+            state.particles.push({ x: epr.targetX, y: epr.targetY, vx: (Math.random() - 0.5) * 3.2, vy: -0.6 - Math.random() * 2.2, color: k % 2 === 0 ? '#A855F7' : '#4ADE80', until: nowMs + 340 });
+          }
+        }
+        continue;
+      }
+
       const stepDist = Math.hypot(epr.vx, epr.vy) * dt;
       epr.x += epr.vx * dt;
       epr.y += epr.vy * dt;
       epr.distLeft -= stepDist;
 
-      const blockedWall = epr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(epr.x), Math.round(epr.y));
-      const blockedProp = state.zoneProps.some(function (p) { return !p.cut && Math.hypot(p.x - epr.x, p.y - epr.y) <= 0.58; });
+      const outOfBounds = epr.x < 0.4 || epr.x > window.U3_MAPS.MAP_W - 1.4 || epr.y < 0.4 || epr.y > window.U3_MAPS.MAP_H - 1.4;
+      const blockedWall = epr.passesWall
+        ? (epr.distLeft <= 0 || outOfBounds)
+        : (epr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(epr.x), Math.round(epr.y)));
+      const blockedProp = !epr.passesWall && state.zoneProps.some(function (p) { return !p.cut && Math.hypot(p.x - epr.x, p.y - epr.y) <= 0.58; });
       if (blockedWall || blockedProp) {
-        const pColor = epr.kind === 'dragon_flame' ? '#EF4444' : '#D97706';
+        const pColor = epr.kind === 'dragon_flame' ? '#EF4444' : (epr.kind === 'plasma' ? '#38BDF8' : (epr.kind === 'rumor' ? '#F97316' : '#D97706'));
         for (let k = 0; k < 3; k += 1) {
           state.particles.push({ x: epr.x, y: epr.y, vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5, color: pColor, until: nowMs + 220 });
         }
@@ -2441,24 +2626,33 @@
         continue;
       }
 
-      const hitHitbox = epr.kind === 'dragon_flame' ? 0.56 : 0.42;
+      const hitHitbox = epr.hitbox || (epr.kind === 'dragon_flame' ? 0.54 : 0.42);
       if (Math.hypot(state.px - epr.x, state.py - epr.y) <= hitHitbox) {
         state.enemyProjectiles.splice(ei, 1);
-        if (nowMs > state.invulnUntil) {
-          const hitDmg = Number(epr.dmg || 20);
-          state.invulnUntil = nowMs + 1500;
-          state.hp = Math.max(0, state.hp - hitDmg);
-          AudioEngine.playHurt();
-          spawnFloatText(state.px, state.py - 0.6, '-' + hitDmg + ' ❤️', '#EF4444');
-          const pushX = state.px + Math.cos(epr.angle) * 0.42;
-          const pushY = state.py + Math.sin(epr.angle) * 0.42;
-          if (isPosFreeForHero(pushX, pushY)) { state.px = pushX; state.py = pushY; }
-          updateHud();
-          if (state.hp <= 0) {
-            state.battle = { monObj: { def: { name: epr.ownerName || '敵方攻擊', isBoss: !!epr.isBoss }, hp: 0, maxHp: 65, isBoss: !!epr.isBoss }, phase: 'defeat' };
-            renderBattleOverlay();
-            break;
-          }
+        applyEnemyMapHit(epr.dmg || 20, epr.angle, epr.ownerName, epr.isBoss);
+        if (state.battle) break;
+      }
+    }
+
+    // 5.6 魔王地圖區域危害（第 2 關變異毒霧圈、第 4 關高能雷射束）判定與生命週期
+    for (let hi = state.enemyHazards.length - 1; hi >= 0; hi -= 1) {
+      const hz = state.enemyHazards[hi];
+      if (nowMs >= hz.until) {
+        state.enemyHazards.splice(hi, 1);
+        continue;
+      }
+      if (hz.kind === 'poison_mist') {
+        const dMist = Math.hypot(state.px - hz.x, state.py - hz.y);
+        if (dMist <= hz.radius) {
+          const pushAng = Math.atan2(state.py - hz.y, state.px - hz.x);
+          applyEnemyMapHit(hz.dmg, pushAng, hz.ownerName, hz.isBoss);
+          if (state.battle) break;
+        }
+      } else if (hz.kind === 'laser_beam') {
+        const dBeam = distPointToSegment(state.px, state.py, hz.x0, hz.y0, hz.x1, hz.y1);
+        if (dBeam <= hz.halfWidth) {
+          applyEnemyMapHit(hz.dmg, hz.angle, hz.ownerName, hz.isBoss);
+          if (state.battle) break;
         }
       }
     }
@@ -2931,15 +3125,62 @@
       }
       ctx.restore();
 
-      const isAiming = (m.noQuiz || isFinalDragon) && m.aimWarnUntil && nowMs < m.aimWarnUntil;
+      const isAiming = (m.noQuiz || m.isBoss) && m.aimWarnUntil && nowMs < m.aimWarnUntil;
+      if (m.isBoss && isAiming) {
+        const sx = (m.x - camX) * DRAW_TILE + DRAW_TILE / 2;
+        const sy = (m.y - camY) * DRAW_TILE + DRAW_TILE / 2;
+        const pulseA = 0.5 + 0.4 * Math.sin(nowMs * 0.03);
+        ctx.save();
+        if (m.aimType === 'boss_ai_core') {
+          const ex = (m.x + Math.cos(m.aimAngle) * 28 - camX) * DRAW_TILE + DRAW_TILE / 2;
+          const ey = (m.y + Math.sin(m.aimAngle) * 28 - camY) * DRAW_TILE + DRAW_TILE / 2;
+          ctx.strokeStyle = 'rgba(239, 68, 68, ' + (0.55 + pulseA * 0.35) + ')';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (m.aimType === 'boss_biotech_golem') {
+          const lx = (m.lockX - camX) * DRAW_TILE + DRAW_TILE / 2;
+          const ly = (m.lockY - camY) * DRAW_TILE + DRAW_TILE / 2;
+          ctx.strokeStyle = 'rgba(168, 85, 247, ' + (0.6 + pulseA * 0.3) + ')';
+          ctx.fillStyle = 'rgba(74, 222, 128, 0.18)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(lx, ly, DRAW_TILE * 1.0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.strokeStyle = m.aimType === 'boss_energy_golem'
+            ? ('rgba(56, 189, 248, ' + pulseA + ')')
+            : (isFinalDragon ? ('rgba(239, 68, 68, ' + pulseA + ')') : ('rgba(249, 115, 22, ' + pulseA + ')'));
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(sx, sy, DRAW_TILE * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       ctx.save();
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       if (isSlowed) {
         ctx.fillText('❄️', mx + DRAW_TILE / 2, oy - 14);
       } else if (isAiming) {
-        ctx.fillStyle = isFinalDragon ? '#EF4444' : '#FB923C';
-        ctx.fillText(isFinalDragon ? '🔥!' : '🏹!', mx + DRAW_TILE / 2, oy - 6);
+        const warnMap = {
+          boss_energy_golem: { icon: '⚡!', color: '#38BDF8' },
+          boss_biotech_golem: { icon: '☣️!', color: '#C084FC' },
+          boss_clickfarm_hydra: { icon: '🔥!', color: '#FB923C' },
+          boss_ai_core: { icon: '🎯!', color: '#EF4444' },
+          boss_tech_dragon: { icon: '🔥!', color: '#EF4444' }
+        };
+        const wMeta = (m.isBoss && warnMap[m.aimType || (m.def && m.def.id)]) || { icon: '🏹!', color: '#FB923C' };
+        ctx.fillStyle = wMeta.color;
+        ctx.fillText(wMeta.icon, mx + DRAW_TILE / 2, oy - 6);
       } else if (m.noQuiz) {
         ctx.fillStyle = '#4ADE80';
         ctx.fillText('⚔️', mx + DRAW_TILE / 2, oy - 4);
@@ -3184,14 +3425,88 @@
       ctx.restore();
     });
 
-    // 10.5 敵方遠程投射物（哥布林箭矢 ＋ 最終巨龍紅橘雙層龍焰火球）渲染
+    // 10.4 魔王區域危害（變異毒霧圈、高能雷射束）渲染
+    state.enemyHazards.forEach(function (hz) {
+      ctx.save();
+      if (hz.kind === 'poison_mist') {
+        const hx = Math.round((hz.x - camX) * DRAW_TILE + DRAW_TILE / 2);
+        const hy = Math.round((hz.y - camY) * DRAW_TILE + DRAW_TILE / 2);
+        const rPx = hz.radius * DRAW_TILE;
+        const pulse = 0.92 + 0.08 * Math.sin(nowMs * 0.02);
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+        ctx.beginPath();
+        ctx.arc(hx, hy, rPx * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.24)';
+        ctx.beginPath();
+        ctx.arc(hx, hy, rPx * 0.65 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if (hz.kind === 'laser_beam') {
+        const x0 = Math.round((hz.x0 - camX) * DRAW_TILE + DRAW_TILE / 2);
+        const y0 = Math.round((hz.y0 - camY) * DRAW_TILE + DRAW_TILE / 2);
+        const x1 = Math.round((hz.x1 - camX) * DRAW_TILE + DRAW_TILE / 2);
+        const y1 = Math.round((hz.y1 - camY) * DRAW_TILE + DRAW_TILE / 2);
+        const fade = Math.max(0.15, (hz.until - nowMs) / 280);
+        ctx.globalAlpha = fade;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 24;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // 10.5 敵方遠程投射物（箭矢／電漿球／孢子彈／流言彈／巨龍散彈火球）渲染
     const enemyArrowImg = getLoadedImg(propsArt.enemy_arrow);
     state.enemyProjectiles.forEach(function (epr) {
       const px = Math.round((epr.x - camX) * DRAW_TILE + DRAW_TILE / 2);
       const py = Math.round((epr.y - camY) * DRAW_TILE + DRAW_TILE / 2);
       ctx.save();
+      if (epr.kind === 'spore') {
+        // 地上陰影 + 拋物線離地高度
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(px, py + 6, 14, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.translate(px, py - Math.round((epr.arcZ || 0) * DRAW_TILE));
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.03) * 0.14;
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.5)';
+        ctx.beginPath(); ctx.arc(0, 0, 20 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9333EA';
+        ctx.beginPath(); ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4ADE80';
+        ctx.beginPath(); ctx.arc(-3, -3, 6 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
       ctx.translate(px, py);
-      if (epr.kind === 'dragon_flame') {
+      if (epr.kind === 'plasma') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.04) * 0.16;
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.48)';
+        ctx.beginPath(); ctx.arc(0, 0, 22 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath(); ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#E0F2FE';
+        ctx.beginPath(); ctx.arc(0, 0, 7 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (epr.kind === 'rumor') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.035) * 0.15;
+        ctx.rotate(epr.angle);
+        ctx.fillStyle = 'rgba(234, 88, 12, 0.45)';
+        ctx.beginPath(); ctx.ellipse(-3, 0, 22 * pulse, 15 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath(); ctx.arc(0, 0, 13 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath(); ctx.arc(4, 0, 6 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (epr.kind === 'dragon_flame') {
         const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.035) * 0.18;
         ctx.rotate(epr.angle);
         ctx.fillStyle = 'rgba(220, 38, 38, 0.5)';
@@ -3542,7 +3857,7 @@
     state.started = true;
     state.drops = [];
     state.projectiles = [];
-    state.enemyProjectiles = [];
+    clearEnemyAttacks();
     state.particles = [];
     state.ripples = [];
     state.floatTexts = [];
