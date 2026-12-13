@@ -1175,18 +1175,40 @@ button, input, select, textarea {
 
 @media (orientation: portrait) and (max-width: 719px) {
   :root { --analog-base-size: 84px; --analog-knob-size: 36px; --ab-btn-size: 44px; }
-  .rpg-shell { height: auto; min-height: 100dvh; justify-content: flex-start; padding: 4px; gap: 0; overflow-y: auto; }
+  .rpg-shell { height: 100dvh; max-height: 100dvh; overflow: hidden; justify-content: flex-start; padding: 4px; gap: 0; }
+  .rpg-shell:has(.title-overlay:not(.hidden)),
+  .rpg-shell:has(.battle-overlay:not(.hidden)) {
+    height: auto; max-height: none; min-height: 100dvh; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  }
   .orientation-hint, .portrait-rotate-overlay, .teacher-watermark-bar { display: none !important; }
   .switch-console {
+    height: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: "screen screen" "left right";
-    gap: 6px; border-radius: 16px; overflow: visible; touch-action: pan-y;
+    gap: 6px; border-radius: 16px; overflow: hidden; touch-action: pan-y;
+  }
+  .switch-console:has(.title-overlay:not(.hidden)) {
+    height: auto; grid-template-rows: auto; grid-template-areas: "screen screen"; overflow: visible;
+  }
+  .switch-console:has(.title-overlay:not(.hidden)) .rpg-topbar,
+  .switch-console:has(.title-overlay:not(.hidden)) .zelda-hud,
+  .switch-console:has(.title-overlay:not(.hidden)) .joycon-left,
+  .switch-console:has(.title-overlay:not(.hidden)) .joycon-right {
+    display: none;
+  }
+  .switch-console:has(.battle-overlay:not(.hidden)) {
+    height: auto; grid-template-rows: auto auto; overflow: visible;
   }
   .switch-screen {
-    grid-area: screen; width: 100%; border-radius: 14px; border-width: 3px; padding: 4px; gap: 4px;
-    overflow: visible;
+    grid-area: screen; width: 100%; height: 100%; min-height: 0;
+    border-radius: 14px; border-width: 3px; padding: 4px; gap: 4px; overflow: hidden;
   }
-  .rpg-stage { width: 100%; }
+  .switch-console:has(.title-overlay:not(.hidden)) .switch-screen,
+  .switch-console:has(.battle-overlay:not(.hidden)) .switch-screen {
+    height: auto; overflow: visible;
+  }
+  .rpg-stage { width: 100%; flex: 1 1 auto; min-height: 0; }
   .rpg-topbar { padding: 3px 6px; gap: 4px; flex-wrap: nowrap; }
   .rpg-topbar .seal-stamp { display: none; }
   .topbar-left { flex: 1; min-width: 0; flex-wrap: nowrap; gap: 4px; }
@@ -1205,18 +1227,23 @@ button, input, select, textarea {
   .z-heart { width: 12px; height: 11px; }
   .zelda-hud-counters { gap: 4px; }
   .z-counter { padding: 2px 6px; font-size: 0.7rem; gap: 3px; }
-  .game-viewport { min-height: 185px; padding: 4px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
-  .game-viewport:not(:has(.title-overlay:not(.hidden))):not(:has(.battle-overlay:not(.hidden))) {
-    aspect-ratio: 16 / 10;
-    max-height: 225px;
-  }
+  .game-viewport { flex: 1 1 auto; min-height: 0; height: 100%; padding: 4px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   .game-viewport:has(.title-overlay:not(.hidden)),
   .game-viewport:has(.battle-overlay:not(.hidden)) {
-    max-height: none;
-    overflow: visible;
+    height: auto; max-height: none; overflow: visible;
   }
-  .title-overlay { align-items: flex-start; padding: 4px; }
-  .cover-title-card { max-height: none; overflow: visible; }
+  .title-overlay { align-items: flex-start; padding: 2px; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  .cover-title-card { max-height: none; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  .cover-hero-banner { max-height: 150px; aspect-ratio: 16 / 9; }
+  .cover-top-badges { padding: 4px 10px; gap: 4px; }
+  .cover-top-badges .seal-stamp, .cover-top-badges .cover-unit-sub, .cover-top-badges .zone-pill { font-size: 0.7rem; }
+  .cover-lobby-body { padding: 8px 12px 10px; gap: 7px; }
+  .cover-subtitle { font-size: 0.76rem; line-height: 1.35; }
+  .lobby-row.three-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+  .lobby-row.three-cols > :last-child { grid-column: 1 / -1; }
+  .lobby-label { font-size: 0.74rem; margin-bottom: 2px; }
+  .dq-input { padding: 7px 10px; min-height: 36px; font-size: 0.88rem; }
+  .lobby-secondary-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .joycon-left, .joycon-right {
     border-radius: 16px; padding: 6px; gap: 5px; border-left: none; border-right: none;
     touch-action: pan-y; justify-content: space-between;

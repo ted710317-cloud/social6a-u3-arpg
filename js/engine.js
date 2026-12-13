@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  const CANVAS_W = 1280;
-  const CANVAS_H = 800;
+  let CANVAS_W = 1280;
+  let CANVAS_H = 800;
   const DRAW_TILE = 80;
   const PLAYER_SPEED = 4.35; // 格/秒
   const PLAYER_RADIUS = 0.27;
@@ -983,8 +983,34 @@
     if (codexBtn) codexBtn.textContent = '📖 圖鑑 (' + totalRead + '/' + totalLm + ')';
   }
 
-  /* ---------- Canvas 世界座標反算與點擊地標判定 ---------- */
+  /* ---------- Canvas 動態解析度（手機直式自動貼合容器比例，消除黑邊）與座標反算 ---------- */
+  function syncCanvasResolution(canvas) {
+    if (!canvas || !window.U3_MAPS) return;
+    const isPortraitPhone = window.innerWidth <= 719 && window.innerHeight > window.innerWidth;
+    let targetW = 1280;
+    let targetH = 800;
+    if (isPortraitPhone) {
+      const rect = canvas.getBoundingClientRect();
+      const maxMapW = window.U3_MAPS.MAP_W * DRAW_TILE;
+      const maxMapH = window.U3_MAPS.MAP_H * DRAW_TILE;
+      if (rect.width >= 120 && rect.height >= 120) {
+        const aspect = rect.width / rect.height;
+        const baseH = 920;
+        targetH = Math.min(maxMapH, Math.max(640, baseH));
+        targetW = Math.min(maxMapW, Math.max(640, Math.round(targetH * aspect)));
+      } else {
+        targetW = 860;
+        targetH = 920;
+      }
+    }
+    CANVAS_W = targetW;
+    CANVAS_H = targetH;
+    if (canvas.width !== CANVAS_W) canvas.width = CANVAS_W;
+    if (canvas.height !== CANVAS_H) canvas.height = CANVAS_H;
+  }
+
   function clientToCanvasCoords(canvas, clientX, clientY) {
+    syncCanvasResolution(canvas);
     const rect = canvas.getBoundingClientRect();
     const canvasRatio = CANVAS_W / CANVAS_H;
     const rectRatio = rect.width / Math.max(1, rect.height);
@@ -2363,6 +2389,7 @@
   function drawScene(nowMs) {
     const canvas = document.getElementById('gameCanvas');
     if (!canvas || !window.U3_MAPS) return;
+    syncCanvasResolution(canvas);
     if (state.bakedZoneId !== state.zoneId || !state.bakedMapCanvas) bakeZoneTerrain(state.zoneId);
 
     const ctx = canvas.getContext('2d');
