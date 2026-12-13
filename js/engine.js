@@ -43,6 +43,21 @@
     return (m && m.isBoss) ? 0.95 : 0.78;
   }
 
+  function getWrongAnswerDamage(monObj) {
+    if (monObj && monObj.isBoss) {
+      return isFinalDragonMonster(monObj) ? 50 : 40;
+    }
+    const zIdx = (window.U3_MAPS && window.U3_MAPS.ZONE_ORDER) ? window.U3_MAPS.ZONE_ORDER.indexOf(state.zoneId) : 0;
+    if (zIdx >= 4) return 40;
+    if (zIdx >= 2) return 35;
+    return 30;
+  }
+
+  function getMapContactDamage(m) {
+    if (m && m.def && m.def.atk) return Math.max(10, Number(m.def.atk));
+    return (m && m.isBoss) ? 28 : 18;
+  }
+
   /* ---------- 16-bit Web Audio 音效引擎 ---------- */
   const AudioEngine = {
     ctx: null,
@@ -1499,6 +1514,11 @@
     AudioEngine.playHit(isCrit);
     spawnFloatText(monObj.x, monObj.y - 0.5, (label ? label + ' ' : '') + '-' + dmg, isCrit ? '#FACC15' : '#4CD97B');
 
+    if (monObj.hp > 0 && isFinalDragonMonster(monObj) && monObj.hp <= monObj.maxHp * 0.5 && !monObj.enraged) {
+      monObj.enraged = true;
+      showToast('🔥 失衡科技巨龍進入狂暴狀態！龍焰噴射加速！');
+    }
+
     if (monObj.hp <= 0) {
       monObj.defeated = true;
       AudioEngine.playVictory();
@@ -1532,9 +1552,9 @@
       const isZone5FinalKill = monObj.isBoss && (state.zoneId === 'zone_5_future' || monObj.def.id === 'boss_tech_dragon');
       if (isZone5FinalKill) grantDragonSetRewards();
 
-      // 在地圖噴出金幣與愛心掉落物
+      // 在地圖噴出金幣與愛心掉落物（硬派版：一般怪/免答題怪僅 15% 掉半心，Boss 掉滿心）
       spawnDrop(monObj.x, monObj.y, 'coin', coinGain);
-      const heartDropChance = monObj.noQuiz ? (state.hp < getMaxHp() ? 0.45 : 0.22) : (state.hp < getMaxHp() ? 1 : 0.6);
+      const heartDropChance = monObj.isBoss ? 1.0 : 0.15;
       if (Math.random() < heartDropChance) {
         spawnDrop(monObj.x + 0.3, monObj.y - 0.2, monObj.isBoss ? 'heart_full' : 'heart_half', monObj.isBoss ? 20 : 10);
       }
@@ -1611,7 +1631,7 @@
       state.questionStats[q.id] = st;
       AudioEngine.playWrong();
 
-      let monDmg = 10; // 半顆心
+      let monDmg = getWrongAnswerDamage(b.monObj);
       let shieldMsg = '';
       if (b.shieldReady) {
         b.shieldReady = false;
@@ -1700,8 +1720,11 @@
     } else if (b.phase === 'feedback' && b.feedback) {
       const fb = b.feedback;
       const locked = Date.now() < b.continueUnlockAt;
+      const heartsVal = (fb.monDmg || 0) / 20;
+      const heartsLabel = Number.isInteger(heartsVal) ? String(heartsVal) : heartsVal.toFixed(1);
+      const dmgMsg = fb.shieldMsg ? escapeHtml(fb.shieldMsg) : ('受重創反擊扣 ' + heartsLabel + ' 顆愛心（-' + fb.monDmg + ' HP）！');
       bodyHtml = '<div class="battle-quiz-panel dq-window">' +
-        '<div class="wrong-hint-banner">💥 劍氣彈開！' + (fb.shieldMsg ? escapeHtml(fb.shieldMsg) : '受反擊扣半顆愛心！') + ' 正確答案：' + escapeHtml(fb.correctText) + '</div>' +
+        '<div class="wrong-hint-banner">💥 劍氣彈開！' + dmgMsg + ' 正確答案：' + escapeHtml(fb.correctText) + '</div>' +
         '<div class="explanation-box"><strong>📌 課本觀念解析：</strong>' + escapeHtml(fb.explanation) + '</div>' +
         '<div style="display:flex;justify-content:flex-end;">' +
           '<button type="button" class="dq-btn dq-btn-primary" id="battleContinueBtn"' + (locked ? ' disabled' : '') + '>' + (locked ? '⏳ 請先看解析 1.5s…' : '▶ 記住了，回到地圖') + '</button>' +
@@ -2176,15 +2199,20 @@
       }
     }
 
-    // 3. 巡邏怪物移動與擦撞扣半心（不跳題！）
+    // 3. 巡邏怪物移動與擦撞扣血（硬派強化：依 atk 扣血 + 最終巨龍半血狂暴噴射紅色龍焰）
     state.zoneMonsters.forEach(function (m) {
       if (m.defeated) return;
+      const isFinalDragon = isFinalDragonMonster(m);
+      if (isFinalDragon && m.hp <= m.maxHp * 0.5 && !m.enraged) {
+        m.enraged = true;
+        showToast('🔥 失衡科技巨龍進入狂暴狀態！龍焰噴射加速！');
+      }
       if (nowMs < m.knockUntil) {
         const nx = m.x + m.knockVx * dt;
         const ny = m.y + m.knockVy * dt;
         if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(nx), Math.round(ny))) { m.x = nx; m.y = ny; }
       } else {
-        m.patrolAngle += dt * (m.isBoss ? 0.9 : 1.3);
+        m.patrolAngle += dt * (m.isBoss ? (isFinalDragon && m.enraged ? 1.25 : 0.9) : 1.3);
         const tx = m.spawnX + Math.cos(m.patrolAngle) * (m.patrolRadius * 0.55);
         const ty = m.spawnY + Math.sin(m.patrolAngle * 0.8) * (m.patrolRadius * 0.45);
         const dx = tx - m.x;
@@ -2192,7 +2220,8 @@
         const d = Math.hypot(dx, dy);
         if (d > 0.05) {
           const slowMul = (m.slowUntil && nowMs < m.slowUntil) ? 0.5 : 1.0;
-          const spd = (m.isBoss ? 0.9 : 1.45) * slowMul * dt;
+          const rageMul = (isFinalDragon && m.enraged) ? 1.35 : 1.0;
+          const spd = (m.isBoss ? 0.9 : 1.45) * rageMul * slowMul * dt;
           const candX = m.x + (dx / d) * spd;
           const candY = m.y + (dy / d) * spd;
           if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(candX), Math.round(candY))) {
@@ -2209,6 +2238,10 @@
             m.aimWarnUntil = 0;
             m.shootCooldownUntil = nowMs + 3000;
             state.enemyProjectiles.push({
+              kind: 'arrow',
+              ownerName: (m.def && m.def.name) || '箭手小哥布林',
+              isBoss: false,
+              dmg: getMapContactDamage(m),
               x: m.x + Math.cos(m.aimAngle) * 0.45,
               y: m.y + Math.sin(m.aimAngle) * 0.45,
               vx: Math.cos(m.aimAngle) * 5.8,
@@ -2227,15 +2260,45 @@
         }
       }
 
-      // 擦撞扣 10 HP（半顆心）+ 彈開 + 1.5s 無敵閃爍，不強迫開題
-      const isFinalDragon = isFinalDragonMonster(m);
+      // 第 5 區最終魔王「失衡科技巨龍」噴射紅色龍焰遠程火球（常態 2.6s / 半血狂暴 1.6s）
+      if (isFinalDragon && nowMs >= m.knockUntil) {
+        if (m.aimWarnUntil > 0) {
+          if (nowMs >= m.aimWarnUntil) {
+            m.aimWarnUntil = 0;
+            m.shootCooldownUntil = nowMs + (m.enraged ? 1600 : 2600);
+            const fireSpeed = m.enraged ? 7.4 : 6.2;
+            state.enemyProjectiles.push({
+              kind: 'dragon_flame',
+              ownerName: m.def.name,
+              isBoss: true,
+              dmg: 35,
+              x: m.x + Math.cos(m.aimAngle) * 0.65,
+              y: m.y + Math.sin(m.aimAngle) * 0.65,
+              vx: Math.cos(m.aimAngle) * fireSpeed,
+              vy: Math.sin(m.aimAngle) * fireSpeed,
+              angle: m.aimAngle,
+              distLeft: 9.0,
+              bornMs: nowMs
+            });
+          }
+        } else if (nowMs >= (m.shootCooldownUntil || 0)) {
+          const dToHero = Math.hypot(state.px - m.x, state.py - m.y);
+          if (dToHero <= 8.5 && dToHero >= 0.8 && hasLineOfSight(m.x, m.y, state.px, state.py)) {
+            m.aimWarnUntil = nowMs + (m.enraged ? 320 : 450);
+            m.aimAngle = Math.atan2(state.py - m.y, state.px - m.x);
+          }
+        }
+      }
+
+      // 擦撞扣血（依怪物 atk）+ 彈開 + 1.5s 無敵閃爍，不強迫開題
       const contactDist = isFinalDragon ? 0.96 : 0.62;
       const distToHero = Math.hypot(m.x - state.px, m.y - state.py);
       if (distToHero < contactDist && nowMs > state.invulnUntil) {
+        const contactDmg = getMapContactDamage(m);
         state.invulnUntil = nowMs + 1500;
-        state.hp = Math.max(0, state.hp - 10);
+        state.hp = Math.max(0, state.hp - contactDmg);
         AudioEngine.playHurt();
-        spawnFloatText(state.px, state.py - 0.6, '-10 ❤️', '#EF4444');
+        spawnFloatText(state.px, state.py - 0.6, '-' + contactDmg + ' ❤️', '#EF4444');
         const kx = state.px - m.x;
         const ky = state.py - m.y;
         const kd = Math.hypot(kx, ky) || 1;
@@ -2343,26 +2406,29 @@
       const blockedWall = epr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(epr.x), Math.round(epr.y));
       const blockedProp = state.zoneProps.some(function (p) { return !p.cut && Math.hypot(p.x - epr.x, p.y - epr.y) <= 0.58; });
       if (blockedWall || blockedProp) {
+        const pColor = epr.kind === 'dragon_flame' ? '#EF4444' : '#D97706';
         for (let k = 0; k < 3; k += 1) {
-          state.particles.push({ x: epr.x, y: epr.y, vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5, color: '#D97706', until: nowMs + 220 });
+          state.particles.push({ x: epr.x, y: epr.y, vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5, color: pColor, until: nowMs + 220 });
         }
         state.enemyProjectiles.splice(ei, 1);
         continue;
       }
 
-      if (Math.hypot(state.px - epr.x, state.py - epr.y) <= 0.42) {
+      const hitHitbox = epr.kind === 'dragon_flame' ? 0.56 : 0.42;
+      if (Math.hypot(state.px - epr.x, state.py - epr.y) <= hitHitbox) {
         state.enemyProjectiles.splice(ei, 1);
         if (nowMs > state.invulnUntil) {
+          const hitDmg = Number(epr.dmg || 20);
           state.invulnUntil = nowMs + 1500;
-          state.hp = Math.max(0, state.hp - 10);
+          state.hp = Math.max(0, state.hp - hitDmg);
           AudioEngine.playHurt();
-          spawnFloatText(state.px, state.py - 0.6, '-10 ❤️', '#EF4444');
-          const pushX = state.px + Math.cos(epr.angle) * 0.35;
-          const pushY = state.py + Math.sin(epr.angle) * 0.35;
+          spawnFloatText(state.px, state.py - 0.6, '-' + hitDmg + ' ❤️', '#EF4444');
+          const pushX = state.px + Math.cos(epr.angle) * 0.42;
+          const pushY = state.py + Math.sin(epr.angle) * 0.42;
           if (isPosFreeForHero(pushX, pushY)) { state.px = pushX; state.py = pushY; }
           updateHud();
           if (state.hp <= 0) {
-            state.battle = { monObj: { def: { name: '箭手小哥布林', isBoss: false }, hp: 0, maxHp: 65, isBoss: false }, phase: 'defeat' };
+            state.battle = { monObj: { def: { name: epr.ownerName || '敵方攻擊', isBoss: !!epr.isBoss }, hp: 0, maxHp: 65, isBoss: !!epr.isBoss }, phase: 'defeat' };
             renderBattleOverlay();
             break;
           }
@@ -2395,8 +2461,8 @@
       });
     }
     const roll = Math.random();
-    if (roll < 0.35) spawnDrop(p.x, p.y, 'heart_half', 10);
-    else if (roll < 0.78) spawnDrop(p.x, p.y, 'coin', 4);
+    if (roll < 0.10) spawnDrop(p.x, p.y, 'heart_half', 10);
+    else if (roll < 0.65) spawnDrop(p.x, p.y, 'coin', 4);
     else {
       const allNotes = listFromCollection(getContent().QUICK_NOTES);
       const zoneNotes = allNotes.filter(function (n) { return n.zoneId === state.zoneId; });
@@ -2834,15 +2900,15 @@
       }
       ctx.restore();
 
-      const isAiming = m.noQuiz && m.aimWarnUntil && nowMs < m.aimWarnUntil;
+      const isAiming = (m.noQuiz || isFinalDragon) && m.aimWarnUntil && nowMs < m.aimWarnUntil;
       ctx.save();
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       if (isSlowed) {
         ctx.fillText('❄️', mx + DRAW_TILE / 2, oy - 14);
       } else if (isAiming) {
-        ctx.fillStyle = '#FB923C';
-        ctx.fillText('🏹!', mx + DRAW_TILE / 2, oy - 6);
+        ctx.fillStyle = isFinalDragon ? '#EF4444' : '#FB923C';
+        ctx.fillText(isFinalDragon ? '🔥!' : '🏹!', mx + DRAW_TILE / 2, oy - 6);
       } else if (m.noQuiz) {
         ctx.fillStyle = '#4ADE80';
         ctx.fillText('⚔️', mx + DRAW_TILE / 2, oy - 4);
@@ -3060,25 +3126,46 @@
       ctx.restore();
     });
 
-    // 10.5 敵方箭矢（哥布林弓箭手）渲染
+    // 10.5 敵方遠程投射物（哥布林箭矢 ＋ 最終巨龍紅橘雙層龍焰火球）渲染
     const enemyArrowImg = getLoadedImg(propsArt.enemy_arrow);
     state.enemyProjectiles.forEach(function (epr) {
       const px = Math.round((epr.x - camX) * DRAW_TILE + DRAW_TILE / 2);
       const py = Math.round((epr.y - camY) * DRAW_TILE + DRAW_TILE / 2);
       ctx.save();
       ctx.translate(px, py);
-      ctx.rotate(epr.angle + Math.PI / 2);
-      if (enemyArrowImg) {
-        ctx.drawImage(enemyArrowImg, -20, -20, 40, 40);
-      } else {
-        ctx.strokeStyle = '#92400E';
-        ctx.lineWidth = 4;
+      if (epr.kind === 'dragon_flame') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.035) * 0.18;
+        ctx.rotate(epr.angle);
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.5)';
         ctx.beginPath();
-        ctx.moveTo(0, 16);
-        ctx.lineTo(0, -14);
-        ctx.stroke();
+        ctx.ellipse(-4, 0, 28 * pulse, 20 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = '#EF4444';
-        ctx.fillRect(-5, 10, 10, 6);
+        ctx.beginPath();
+        ctx.arc(0, 0, 17 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.arc(3, 0, 11 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath();
+        ctx.arc(5, 0, 5.5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.rotate(epr.angle + Math.PI / 2);
+        if (enemyArrowImg) {
+          ctx.drawImage(enemyArrowImg, -20, -20, 40, 40);
+        } else {
+          ctx.strokeStyle = '#92400E';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(0, 16);
+          ctx.lineTo(0, -14);
+          ctx.stroke();
+          ctx.fillStyle = '#EF4444';
+          ctx.fillRect(-5, 10, 10, 6);
+        }
       }
       ctx.restore();
     });
