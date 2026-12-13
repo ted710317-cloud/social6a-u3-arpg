@@ -1008,7 +1008,7 @@
 
     const reqLm = Number(zDef.requiredLandmarks || 2);
     const curRead = getZoneReadCount(state.zoneId);
-    if (keyPill) keyPill.textContent = curRead + '/' + reqLm;
+    if (keyPill) keyPill.textContent = Math.min(curRead, reqLm) + '/' + reqLm;
     if (bossPill) bossPill.textContent = '👑 ' + state.defeatedBosses.length + '/5區';
 
     const maxHp = getMaxHp();
@@ -1115,30 +1115,39 @@
   }
 
   function findNearbyInteractable() {
-    // 優先檢查面向/身旁 1.35 格內的 NPC、寶箱或補給攤
-    const npc = state.zoneNpcs.find(function (n) {
-      return Math.hypot(state.px - n.x, state.py - n.y) <= 1.35;
+    // 收集身旁所有候選互動物件（NPC、寶箱、補給攤、知識地標），依距離最近優先回傳
+    const candidates = [];
+    state.zoneNpcs.forEach(function (n) {
+      const dist = Math.hypot(state.px - n.x, state.py - n.y);
+      if (dist <= 1.35) candidates.push({ type: 'npc', target: n, dist: dist });
     });
-    if (npc) return { type: 'npc', target: npc };
 
-    const chest = state.zoneChests.find(function (c) {
-      return !c.opened && Math.hypot(state.px - c.x, state.py - c.y) <= 1.35;
+    state.zoneChests.forEach(function (c) {
+      if (c.opened) return;
+      const dist = Math.hypot(state.px - c.x, state.py - c.y);
+      if (dist <= 1.35) candidates.push({ type: 'chest', target: c, dist: dist });
     });
-    if (chest) return { type: 'chest', target: chest };
 
     const zMap = window.U3_MAPS.getZoneMap(state.zoneId);
-    if (zMap.shopSpot && Math.hypot(state.px - zMap.shopSpot.x, state.py - zMap.shopSpot.y) <= 1.35) {
-      return { type: 'shop', target: zMap.shopSpot };
+    if (zMap.shopSpot) {
+      const dist = Math.hypot(state.px - zMap.shopSpot.x, state.py - zMap.shopSpot.y);
+      if (dist <= 1.35) candidates.push({ type: 'shop', target: zMap.shopSpot, dist: dist });
     }
 
-    const lm = state.zoneLandmarks.find(function (l) {
+    state.zoneLandmarks.forEach(function (l) {
       const cx = l.tileX + l.wTiles / 2 - 0.5;
       const cy = l.tileY + l.hTiles / 2 - 0.5;
-      return Math.abs(state.px - cx) <= l.wTiles / 2 + 0.95 && Math.abs(state.py - cy) <= l.hTiles / 2 + 0.95;
+      if (Math.abs(state.px - cx) <= l.wTiles / 2 + 0.95 && Math.abs(state.py - cy) <= l.hTiles / 2 + 0.95) {
+        const nearX = Math.max(l.tileX, Math.min(state.px, l.tileX + l.wTiles - 1));
+        const nearY = Math.max(l.tileY, Math.min(state.py, l.tileY + l.hTiles - 1));
+        const dist = Math.hypot(state.px - nearX, state.py - nearY);
+        candidates.push({ type: 'landmark', target: l, dist: dist });
+      }
     });
-    if (lm) return { type: 'landmark', target: lm };
 
-    return null;
+    if (!candidates.length) return null;
+    candidates.sort(function (a, b) { return a.dist - b.dist; });
+    return { type: candidates[0].type, target: candidates[0].target };
   }
 
   function updateContextActionPrompt() {
@@ -1230,6 +1239,13 @@
       showToast('📖 已收錄〈' + lm.title + '〉！獲得 +20 金幣、+半顆愛心');
       updateHud();
       saveProgress(true);
+      const zDef = getZoneDef(state.zoneId);
+      const reqLm = Number(zDef.requiredLandmarks || 2);
+      const curRead = getZoneReadCount(state.zoneId);
+      const bossAlive = zDef.bossId && state.defeatedBosses.indexOf(zDef.bossId) === -1;
+      if (curRead >= reqLm && bossAlive) {
+        showToast('🔑 鑰匙已集滿！前往東側 Boss 門挑戰守關魔王！');
+      }
     }
     state.activeLandmark = null;
     document.getElementById('landmarkOverlay').classList.add('hidden');
@@ -1583,6 +1599,9 @@
         if (vp) { vp.classList.remove('is-shaking'); void vp.offsetWidth; vp.classList.add('is-shaking'); }
       }
       applyDamageAndKnockbackToMonster(mon, dmg, isCrit, tag);
+      if (mon && mon.isBoss && mon.hp > 0) {
+        showToast('⚔️ Boss 還剩 ' + Math.ceil(mon.hp) + ' HP！繼續攻擊或再進戰挑戰！');
+      }
       updateHud();
       saveProgress(false);
     } else {
