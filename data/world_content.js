@@ -306,6 +306,46 @@
       desc: "身旁伴飛的翠綠無人機光球，連續答對 5 題時自動回復 +15 HP。",
       eduConcept: "健康上網與環境永續：懂得適時與螢幕斷聯、實踐資源循環才能走得長遠。",
       skillKey: "streak_heal"
+    },
+    // --- 第 5 區最終魔王限定掉落【黑龍套裝】(3，商店買不到) ---
+    {
+      id: "eq_head_dragon_helm",
+      slot: "head",
+      name: "黑龍角戰盔",
+      spriteKey: "eq_head_dragon_helm",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 4,
+      hpBonus: 30,
+      desc: "擊敗「失衡科技巨龍」限定掉落！霸氣黑龍角戰盔，大幅提升 +1.5 顆心體力與 +4 攻擊力。",
+      eduConcept: "科技風險覺察與自律：駕馭強大力量前先戴上理性戰盔，守護自我與他人界線。",
+      skillKey: "dragon_helm_crit"
+    },
+    {
+      id: "eq_cape_dragon_armor",
+      slot: "cape",
+      name: "黑龍翼鎧甲",
+      spriteKey: "eq_cape_dragon_armor",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 2,
+      hpBonus: 30,
+      desc: "擊敗「失衡科技巨龍」限定掉落！展開黑龍雙翼的闇金鎧甲，提升 +1.5 顆心體力、+2 攻擊與 +15% 移動速度！",
+      eduConcept: "科技平衡與永續共好：掌握失衡巨龍的力量轉化為守護家園的羽翼。",
+      skillKey: "dragon_armor_wing"
+    },
+    {
+      id: "eq_wpn_black_dragon_sword",
+      slot: "weapon",
+      name: "黑龍炎魔劍",
+      spriteKey: "eq_wpn_black_dragon_sword",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 10,
+      hpBonus: 20,
+      desc: "擊敗「失衡科技巨龍」限定掉落！高攻擊力神兵，揮劍釋放熾熱紅色龍焰並發射紅色火焰波（射程 6 格）！",
+      eduConcept: "以善念駕馭尖端科技：將熾熱能量化為正義之光，照亮未來科技生活。",
+      skillKey: "range_dragon_flame"
     }
   ];
 

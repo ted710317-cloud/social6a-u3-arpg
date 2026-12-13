@@ -1134,6 +1134,41 @@ button, input, select, textarea {
   border: 2px solid var(--dq-gold-bright); color: #FEF08A;
   font-family: var(--font-mono); font-size: 0.92rem; font-weight: 900; letter-spacing: 0.14em;
 }
+.dragon-drop-banner {
+  width: 100%; padding: 8px 12px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(185, 28, 28, 0.35), rgba(245, 198, 59, 0.22));
+  border: 1.5px solid #F87171; color: #FEF08A;
+  font-size: 0.88rem; font-weight: 800; line-height: 1.45;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.28);
+}
+.teacher-test-bar {
+  width: 100%; max-width: 1220px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 12px;
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.96), rgba(88, 28, 135, 0.88));
+  border: 2px solid #C084FC; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+.teacher-test-badge {
+  padding: 3px 9px; border-radius: 999px; background: #A855F7; color: #FFFFFF;
+  font-size: 0.78rem; font-weight: 900; letter-spacing: 0.04em;
+}
+.teacher-test-btn {
+  padding: 4px 10px; min-height: 30px; border-radius: 8px;
+  border: 1.5px solid rgba(233, 213, 255, 0.55); background: rgba(15, 23, 42, 0.85);
+  color: #F3E8FF; font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.teacher-test-btn:hover { background: #6B21A8; border-color: #F5C63B; color: #FEF08A; }
+.teacher-test-btn.is-primary { background: #0D9488; border-color: #5EEAD4; color: #FFFFFF; }
+@media (max-width: 719px), (max-height: 700px) {
+  .story-card { padding: 13px 12px; gap: 7px; }
+  .unit4-vortex-wrap { width: 70px; height: 70px; }
+  .story-avatar-ring { width: 74px; height: 74px; }
+  .story-title { font-size: 1.12rem; line-height: 1.35; }
+  .story-title.unit4-title { font-size: 1.32rem; }
+  .story-desc { font-size: 0.83rem; line-height: 1.4; }
+  .dragon-drop-banner { padding: 6px 9px; font-size: 0.78rem; line-height: 1.35; }
+  .story-actions { gap: 6px; }
+  .story-actions .dq-btn { flex: 1 1 135px; min-height: 36px; padding: 5px 10px; font-size: 0.84rem; }
+}
 @keyframes portal-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }

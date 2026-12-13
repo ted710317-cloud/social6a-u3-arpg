@@ -77,6 +77,13 @@
         up: 'assets/sprites/equip/eq_head_star_beret-up.png',
         right: 'assets/sprites/equip/eq_head_star_beret-right.png',
       },
+      eq_head_dragon_helm: {
+        slot: 'head',
+        layer: 2,
+        down: 'assets/sprites/equip/eq_head_dragon_helm-down.png',
+        up: 'assets/sprites/equip/eq_head_dragon_helm-up.png',
+        right: 'assets/sprites/equip/eq_head_dragon_helm-right.png',
+      },
       eq_wpn_ai_saber: {
         slot: 'weapon',
         layer: 3,
@@ -133,6 +140,13 @@
         up: 'assets/sprites/equip/eq_wpn_ice_wand-up.png',
         right: 'assets/sprites/equip/eq_wpn_ice_wand-right.png',
       },
+      eq_wpn_black_dragon_sword: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_black_dragon_sword-down.png',
+        up: 'assets/sprites/equip/eq_wpn_black_dragon_sword-up.png',
+        right: 'assets/sprites/equip/eq_wpn_black_dragon_sword-right.png',
+      },
       eq_off_shield: {
         slot: 'offhand',
         layer: 4,
@@ -161,6 +175,13 @@
         up: 'assets/sprites/equip/eq_cape_pink_ribbon-up.png',
         right: 'assets/sprites/equip/eq_cape_pink_ribbon-right.png',
       },
+      eq_cape_dragon_armor: {
+        slot: 'cape',
+        layer: 1,
+        down: 'assets/sprites/equip/eq_cape_dragon_armor-down.png',
+        up: 'assets/sprites/equip/eq_cape_dragon_armor-up.png',
+        right: 'assets/sprites/equip/eq_cape_dragon_armor-right.png',
+      },
       eq_aura_drone: {
         slot: 'aura',
         layer: 4,
@@ -188,6 +209,9 @@
       eq_cape_ethics: 'assets/sprites/icons/eq_cape_ethics.png',
       eq_cape_pink_ribbon: 'assets/sprites/icons/eq_cape_pink_ribbon.png',
       eq_aura_drone: 'assets/sprites/icons/eq_aura_drone.png',
+      eq_head_dragon_helm: 'assets/sprites/icons/eq_head_dragon_helm.png',
+      eq_cape_dragon_armor: 'assets/sprites/icons/eq_cape_dragon_armor.png',
+      eq_wpn_black_dragon_sword: 'assets/sprites/icons/eq_wpn_black_dragon_sword.png',
     },
 
     NPC_SPRITES: {
@@ -299,6 +323,7 @@
       eq_wpn_bow: 'assets/sprites/weapons/wpn_bow.png',
       eq_wpn_fire_wand: 'assets/sprites/weapons/wpn_fire_wand.png',
       eq_wpn_ice_wand: 'assets/sprites/weapons/wpn_ice_wand.png',
+      eq_wpn_black_dragon_sword: 'assets/sprites/weapons/wpn_black_dragon_sword.png',
     },
   };
 })();

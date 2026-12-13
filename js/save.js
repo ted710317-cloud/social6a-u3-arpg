@@ -97,7 +97,8 @@
     const cc = resolveClassCode(classCode);
     const s = normalizeSeatNo(seatNo);
     if (!s) return '';
-    return cc === DEFAULT_CLASS ? (LOCAL_PREFIX + s) : (LOCAL_CLASS_PREFIX + cc + '_' + s);
+    const testPrefix = window.U3_TEST_MODE ? 'test_' : '';
+    return cc === DEFAULT_CLASS ? (testPrefix + LOCAL_PREFIX + s) : (testPrefix + LOCAL_CLASS_PREFIX + cc + '_' + s);
   }
 
   function fnv1a(str) {
@@ -240,8 +241,10 @@
     if (!key) return false;
     try {
       localStorage.setItem(key, JSON.stringify(record));
-      localStorage.setItem(LOCAL_LAST_SEAT_KEY, record.seatNo);
-      localStorage.setItem(LOCAL_LAST_CLASS_KEY, cc);
+      if (!window.U3_TEST_MODE) {
+        localStorage.setItem(LOCAL_LAST_SEAT_KEY, record.seatNo);
+        localStorage.setItem(LOCAL_LAST_CLASS_KEY, cc);
+      }
       return true;
     } catch (_err) {
       return false;
@@ -278,6 +281,10 @@
     if (!s) {
       loadCompleted = true;
       return Promise.resolve({ record: null, source: 'none' });
+    }
+    if (window.U3_TEST_MODE) {
+      loadCompleted = true;
+      return Promise.resolve({ record: localRec, source: localRec ? 'test_local' : 'none' });
     }
     if (!db) {
       loadCompleted = true;
@@ -343,6 +350,10 @@
 
     record.updatedAt = now;
     writeLocalSave(record);
+    if (window.U3_TEST_MODE) {
+      dirty = false;
+      return Promise.resolve(false);
+    }
 
     const db = ensureRtdb();
     if (!db) return Promise.resolve(false);
@@ -542,6 +553,7 @@
     const key = getLocalSaveKey(s, cc);
     if (!s || !key) return Promise.resolve(false);
     try { localStorage.removeItem(key); } catch (_err) {}
+    if (window.U3_TEST_MODE) return Promise.resolve(true);
     const db = ensureRtdb();
     if (!db) return Promise.resolve(true);
     return db.ref(getRtdbStudentsPath(cc) + '/' + s).remove().then(function () { return true; }).catch(function () { return false; });
