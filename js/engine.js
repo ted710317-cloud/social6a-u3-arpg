@@ -17,6 +17,31 @@
   const FAST_BASE_MS = 12500;
   const UNIT4_PORTAL_POS = { x: 22, y: 4 };
 
+  function isFinalDragonMonster(m) {
+    return !!(m && m.def && m.def.id === 'boss_tech_dragon');
+  }
+
+  function getMonsterScale(m) {
+    if (!m) return 1.0;
+    if (m.noQuiz) return m.isRanged ? 0.95 : 0.82;
+    return m.isBoss ? 1.48 : 1.2;
+  }
+
+  function getMonsterDrawSize(m) {
+    const baseSize = Math.round(DRAW_TILE * getMonsterScale(m));
+    return isFinalDragonMonster(m) ? baseSize * 2 : baseSize;
+  }
+
+  function getMonsterMeleeRadius(m) {
+    if (isFinalDragonMonster(m)) return 2.15;
+    return (m && m.isBoss) ? 1.45 : 1.25;
+  }
+
+  function getMonsterProjRadius(m) {
+    if (isFinalDragonMonster(m)) return 1.55;
+    return (m && m.isBoss) ? 0.95 : 0.78;
+  }
+
   /* ---------- 16-bit Web Audio 音效引擎 ---------- */
   const AudioEngine = {
     ctx: null,
@@ -818,7 +843,7 @@
           isRanged: false,
           defeated: alreadyDefeated,
           isWanted: false,
-          patrolRadius: 0.9,
+          patrolRadius: boss.id === 'boss_tech_dragon' ? 0.55 : 0.9,
           patrolAngle: idx * 1.3,
           pauseUntil: 0,
           knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0
@@ -1646,13 +1671,21 @@
       '</div>';
     }
 
+    const isFinalDragon = isFinalDragonMonster(b.monObj);
+    const art = getArt();
+    const monKey = m && (m.spriteKey || m.id);
+    const monImgSrc = monKey ? ((art.MONSTER_PORTRAITS && art.MONSTER_PORTRAITS[monKey]) || (art.MONSTER_SPRITES && art.MONSTER_SPRITES[monKey]) || '') : '';
+
     ov.innerHTML =
-      '<div class="monster-stage" style="min-height:82px;">' +
-        '<div class="monster-header">' +
-          '<span class="monster-name">' + (b.monObj.isBoss ? '👑 ' : '') + escapeHtml(m.name) + '</span>' +
-          '<span class="zone-pill">HP ' + b.monObj.hp + ' / ' + b.monObj.maxHp + '</span>' +
+      '<div class="monster-stage' + (isFinalDragon ? ' is-final-dragon' : '') + '">' +
+        (monImgSrc ? '<img class="monster-canvas" src="' + escapeHtml(monImgSrc) + '" alt="' + escapeHtml(m.name || '') + '">' : '') +
+        '<div class="monster-stage-meta">' +
+          '<div class="monster-header">' +
+            '<span class="monster-name">' + (b.monObj.isBoss ? '👑 ' : '') + escapeHtml(m.name) + '</span>' +
+            '<span class="zone-pill">HP ' + b.monObj.hp + ' / ' + b.monObj.maxHp + '</span>' +
+          '</div>' +
+          '<div class="monster-hp-bar"><div class="monster-hp-fill" style="width:' + Math.max(0, Math.round((b.monObj.hp / b.monObj.maxHp) * 100)) + '%;"></div></div>' +
         '</div>' +
-        '<div class="monster-hp-bar"><div class="monster-hp-fill" style="width:' + Math.max(0, Math.round((b.monObj.hp / b.monObj.maxHp) * 100)) + '%;"></div></div>' +
       '</div>' +
       bodyHtml;
 
@@ -2120,8 +2153,10 @@
       }
 
       // 擦撞扣 10 HP（半顆心）+ 彈開 + 1.5s 無敵閃爍，不強迫開題
+      const isFinalDragon = isFinalDragonMonster(m);
+      const contactDist = isFinalDragon ? 0.96 : 0.62;
       const distToHero = Math.hypot(m.x - state.px, m.y - state.py);
-      if (distToHero < 0.62 && nowMs > state.invulnUntil) {
+      if (distToHero < contactDist && nowMs > state.invulnUntil) {
         state.invulnUntil = nowMs + 1500;
         state.hp = Math.max(0, state.hp - 10);
         AudioEngine.playHurt();
@@ -2129,8 +2164,9 @@
         const kx = state.px - m.x;
         const ky = state.py - m.y;
         const kd = Math.hypot(kx, ky) || 1;
-        const pushX = state.px + (kx / kd) * 0.55;
-        const pushY = state.py + (ky / kd) * 0.55;
+        const pushDist = isFinalDragon ? 0.72 : 0.55;
+        const pushX = state.px + (kx / kd) * pushDist;
+        const pushY = state.py + (ky / kd) * pushDist;
         if (isPosFreeForHero(pushX, pushY)) { state.px = pushX; state.py = pushY; }
         updateHud();
         if (state.hp <= 0) {
@@ -2198,7 +2234,7 @@
 
       // 遠距擊中怪物／Boss
       const hitMon = state.zoneMonsters.find(function (m) {
-        return !m.defeated && Math.hypot(m.x - pr.x, m.y - pr.y) <= (m.isBoss ? 0.95 : 0.78);
+        return !m.defeated && Math.hypot(m.x - pr.x, m.y - pr.y) <= getMonsterProjRadius(m);
       });
       if (hitMon) {
         if (pr.kind === 'ice') {
@@ -2344,7 +2380,7 @@
     // 2. 近戰砍中巡邏怪物／Boss（免答題怪直接揮砍扣血＋擊退；答題怪觸發 QUIZ_FREEZE）
     const hitMon = state.zoneMonsters.find(function (m) {
       if (m.defeated) return false;
-      return Math.hypot(m.x - slashX, m.y - slashY) <= (m.isBoss ? 1.45 : 1.25);
+      return Math.hypot(m.x - slashX, m.y - slashY) <= getMonsterMeleeRadius(m);
     });
     if (hitMon) {
       hitMonsterByAttack(hitMon, hasEquippedSkill('heavy_cleave') ? 5 : 0);
@@ -2386,7 +2422,7 @@
     const slashX = state.px + dirVec.dx * 0.95;
     const slashY = state.py + dirVec.dy * 0.95;
     return state.zoneMonsters.some(function (m) {
-      return !m.defeated && Math.hypot(m.x - slashX, m.y - slashY) <= (m.isBoss ? 1.45 : 1.25);
+      return !m.defeated && Math.hypot(m.x - slashX, m.y - slashY) <= getMonsterMeleeRadius(m);
     });
   }
 
@@ -2679,19 +2715,30 @@
           ctx.restore();
         }
       }
+      const isFinalDragon = isFinalDragonMonster(m);
       const isSlowed = m.slowUntil && nowMs < m.slowUntil;
       const img = getLoadedImg(art.MONSTER_SPRITES && art.MONSTER_SPRITES[m.def.spriteKey || m.def.id]);
-      const scale = m.noQuiz ? (m.isRanged ? 0.95 : 0.82) : (m.isBoss ? 1.48 : 1.2);
-      const size = Math.round(DRAW_TILE * scale);
+      const size = getMonsterDrawSize(m);
       const ox = mx + (DRAW_TILE - size) / 2;
       const oy = my + (DRAW_TILE - size) + bob * 0.4;
+      if (isFinalDragon) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+        ctx.strokeStyle = 'rgba(245, 198, 59, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(mx + DRAW_TILE / 2, my + DRAW_TILE - 4, DRAW_TILE * 0.95, DRAW_TILE * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
       if (isSlowed) {
         ctx.save();
         ctx.fillStyle = 'rgba(125, 211, 252, 0.24)';
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.88)';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, DRAW_TILE * 0.44, 0, Math.PI * 2);
+        ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, DRAW_TILE * (isFinalDragon ? 0.88 : 0.44), 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
@@ -2727,12 +2774,13 @@
       ctx.restore();
 
       if (m.hp < m.maxHp) {
-        const barW = m.noQuiz ? 40 : 52;
+        const barW = isFinalDragon ? 96 : (m.noQuiz ? 40 : 52);
         const barX = mx + Math.round((DRAW_TILE - barW) / 2);
+        const barY = Math.max(8, oy - 10);
         ctx.fillStyle = '#0F172A';
-        ctx.fillRect(barX, oy - 10, barW, 6);
+        ctx.fillRect(barX, barY, barW, 6);
         ctx.fillStyle = m.noQuiz ? '#22C55E' : '#EF4444';
-        ctx.fillRect(barX + 1, oy - 9, Math.round((barW - 2) * (m.hp / m.maxHp)), 4);
+        ctx.fillRect(barX + 1, barY + 1, Math.round((barW - 2) * (m.hp / m.maxHp)), 4);
       }
     });
 
@@ -3726,6 +3774,21 @@
     }
     requestAnimationFrame(loop);
   }
+
+  window.U3_GET_MONSTER_METRICS = function () {
+    return state.zoneMonsters.map(function (m) {
+      return {
+        id: m.def && m.def.id,
+        isBoss: !!m.isBoss,
+        defeated: !!m.defeated,
+        drawSize: getMonsterDrawSize(m),
+        meleeRadius: getMonsterMeleeRadius(m),
+        projRadius: getMonsterProjRadius(m),
+        x: m.x,
+        y: m.y
+      };
+    });
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

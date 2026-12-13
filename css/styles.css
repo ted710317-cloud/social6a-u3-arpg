@@ -929,9 +929,10 @@ button, input, select, textarea {
 .battle-overlay.is-shaking { animation: screen-shake 0.38s ease; }
 
 .monster-stage {
-  position: relative; overflow: hidden; width: 100%; min-height: 104px;
+  position: relative; overflow: hidden; width: 100%; min-height: 82px;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
+.monster-stage-meta { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .monster-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .monster-name { font-family: var(--font-serif); font-size: 1.08rem; font-weight: 800; color: var(--dq-gold-bright); }
 .monster-hp-bar {
@@ -940,15 +941,21 @@ button, input, select, textarea {
 }
 .monster-hp-trail { position: absolute; left: 0; top: 0; height: 100%; background: #E04F3E; transition: width 0.75s ease 0.45s; }
 .monster-hp-fill { position: relative; z-index: 1; height: 100%; background: linear-gradient(90deg, #C94A38 0%, #F5C63B 100%); transition: width 0.35s ease 0.25s; }
-.monster-canvas { width: 104px; height: 104px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72)); }
+.monster-canvas { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72)); }
+.monster-stage.is-final-dragon .monster-canvas {
+  width: 132px; height: 132px;
+  filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.55)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.8));
+}
 .monster-canvas.is-hit { animation: dq-hit-flash 0.75s ease both; }
 .monster-canvas.is-crit-hit { animation: dq-crit-hit-flash 0.9s ease both; }
 
 .battle-overlay:has(.battle-quiz-panel):not(:has(.battle-fx-stage)) .monster-stage {
-  flex-direction: row; flex-wrap: wrap; justify-content: center; min-height: 70px; gap: 8px 14px;
+  flex-direction: row; flex-wrap: wrap; justify-content: center; min-height: 70px; gap: 8px 16px;
 }
+.battle-overlay:has(.battle-quiz-panel):not(:has(.battle-fx-stage)) .monster-stage-meta { align-items: flex-start; }
 .battle-overlay:has(.battle-quiz-panel):not(:has(.battle-fx-stage)) .monster-hp-bar { width: 140px; }
 .battle-overlay:has(.battle-quiz-panel):not(:has(.battle-fx-stage)) .monster-canvas { width: 70px; height: 70px; }
+.battle-overlay:has(.battle-quiz-panel):not(:has(.battle-fx-stage)) .monster-stage.is-final-dragon .monster-canvas { width: 128px; height: 128px; }
 .battle-overlay:has(.battle-fx-stage) .monster-stage { min-height: 176px; align-items: stretch; justify-content: flex-start; padding-bottom: 6px; }
 .battle-overlay:has(.battle-fx-stage) .monster-header,
 .battle-overlay:has(.battle-fx-stage) .monster-hp-bar { align-self: center; position: relative; z-index: 3; }
@@ -1262,8 +1269,14 @@ button, input, select, textarea {
     overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
   }
   .battle-overlay .monster-stage {
-    min-height: 0 !important; flex-direction: row; align-items: center; justify-content: space-between;
-    padding: 2px 6px; gap: 8px; flex-shrink: 0;
+    min-height: 0 !important; flex-direction: row !important; flex-wrap: nowrap !important;
+    align-items: center; justify-content: space-between;
+    padding: 2px 6px; gap: 6px; flex-shrink: 0;
+  }
+  .battle-overlay .monster-canvas { width: 34px !important; height: 34px !important; flex-shrink: 0; }
+  .battle-overlay .monster-stage.is-final-dragon .monster-canvas { width: 44px !important; height: 44px !important; }
+  .battle-overlay .monster-stage-meta {
+    flex: 1; min-width: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
   }
   .battle-overlay .monster-header { flex: 1; min-width: 0; justify-content: flex-start; gap: 6px; }
   .battle-overlay .monster-name { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
