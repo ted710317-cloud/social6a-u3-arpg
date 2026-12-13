@@ -1,6 +1,6 @@
-# 未來公民勇者傳｜六上社會第三單元《迎向科技發展新挑戰》薩爾達風 ARPG
+# The Legend of Social Studies Heroes｜六上社會第三單元《迎向科技發展新挑戰》薩爾達風 ARPG
 
-結合國小六年級上學期社會科第三單元「迎向科技發展新挑戰」之 SFC《薩爾達傳說》風格 2D 動作複習 RPG 互動網頁。
+結合國小六年級上學期社會科第三單元「迎向科技發展新挑戰」之 SFC《薩爾達傳說》風格 2D 動作複習 RPG 互動網頁（`The Legend of Social Studies Heroes`）。
 
 - **線上遊玩網址**：https://ted710317-cloud.github.io/social6a-u3-arpg/
 - **教師進度儀表板**：https://ted710317-cloud.github.io/social6a-u3-arpg/?mode=teacher

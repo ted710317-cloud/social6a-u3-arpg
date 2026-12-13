@@ -1,5 +1,5 @@
 /* ==========================================================================
-   《未來公民勇者傳》× Switch 掌機雙握把 × SFC DQ 風格 — 樣式表
+   《The Legend of Social Studies Heroes》× Switch 掌機雙握把 × SFC DQ 風格 — 樣式表
    ========================================================================== */
 
 :root {
@@ -687,15 +687,17 @@ button, input, select, textarea {
 .cover-title-card { padding: 0; overflow-y: auto; display: flex; flex-direction: column; }
 
 .cover-hero-banner {
-  position: relative; width: 100%; aspect-ratio: 680 / 180; max-height: 168px;
-  overflow: hidden; border-bottom: 2.5px solid var(--dq-gold); flex-shrink: 0;
+  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: min(350px, 46dvh);
+  overflow: hidden; background: #0B192C; border-bottom: 2px solid var(--dq-gold); flex-shrink: 0;
 }
-.cover-hero-svg { display: block; width: 100%; height: 100%; }
+.cover-hero-img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .cover-top-badges {
-  position: absolute; top: 8px; left: 10px; right: 10px;
-  display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 14px; background: rgba(11, 14, 20, 0.92);
+  border-bottom: 1.5px solid rgba(217, 155, 38, 0.35); flex-shrink: 0;
 }
-.cover-top-badges .zone-pill { background: rgba(11, 14, 20, 0.8); font-size: 0.72rem; }
+.cover-unit-sub { font-size: 0.78rem; font-weight: 800; color: #BAE6FD; letter-spacing: 0.4px; }
+.cover-top-badges .zone-pill { background: rgba(19, 26, 38, 0.9); font-size: 0.72rem; }
 
 .cover-lobby-body { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
 .cover-subtitle { margin: 0; color: rgba(248, 246, 238, 0.92); font-size: 0.9rem; }
@@ -1156,7 +1158,7 @@ button, input, select, textarea {
   .joycon-rail-badge, .keyboard-hint, #analogStatusPill, .joycon-prompt-pill { display: none !important; }
   .joycon-btn, .joycon-mini-btn { min-height: 32px; font-size: 0.72rem; padding: 3px 6px; }
   .switch-ab-cluster { width: 92px; height: 92px; }
-  .cover-hero-banner { height: 54px; max-height: 54px; aspect-ratio: auto; }
+  .cover-hero-banner { max-height: 150px; aspect-ratio: 16 / 9; }
 }
 
 @media (orientation: portrait) and (max-width: 719px) {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>未來公民勇者傳｜六上社會第三單元：迎向科技發展新挑戰 ARPG</title>
-  <meta name="description" content="國小六上社會第三單元「迎向科技發展新挑戰」探索式複習 ARPG：5大科技主題分區、可點擊課本知識地標、5層紙娃娃即時換裝、均衡重骰創角與雲端存檔">
+  <title>The Legend of Social Studies Heroes｜六上社會第三單元：迎向科技發展新挑戰 ARPG</title>
+  <meta name="description" content="The Legend of Social Studies Heroes — 國小六上社會第三單元「迎向科技發展新挑戰」探索式複習 ARPG：5大科技主題分區、可點擊課本知識地標、5層紙娃娃即時換裝、均衡重骰創角與雲端存檔">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='none' stroke='%23F5C63B' stroke-width='2.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='30' font-weight='bold' fill='%23FAF6EE' font-family='sans-serif'%3E%E7%A7%91%3C/text%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,7 +66,7 @@
         <header class="rpg-topbar dq-window" role="banner">
           <div class="topbar-left">
             <span class="seal-stamp">薩爾達 2.0</span>
-            <span class="rpg-title">迎向科技發展新挑戰</span>
+            <span class="rpg-title">The Legend of Social Studies Heroes</span>
             <span class="zone-pill" id="zonePill">📍 能源動力谷</span>
           </div>
           <div class="topbar-right">
@@ -106,7 +106,7 @@
         <!-- 主遊戲畫面容器 -->
         <main class="rpg-stage">
           <div class="game-viewport">
-            <canvas id="gameCanvas" class="rpg-canvas" width="1280" height="800" aria-label="迎向科技發展新挑戰 ARPG 探索地圖"></canvas>
+            <canvas id="gameCanvas" class="rpg-canvas" width="1280" height="800" aria-label="The Legend of Social Studies Heroes｜六上社會第三單元 ARPG 探索地圖"></canvas>
 
             <!-- 進區提示橫幅 -->
             <div class="zone-banner hidden" id="zoneBannerOverlay" aria-live="polite"></div>
@@ -114,58 +114,19 @@
             <!-- 登入與均衡重骰創角覆蓋層 -->
             <div class="title-overlay" id="titleOverlay">
               <div class="title-card dq-window cover-title-card">
-                <!-- 主視覺封面畫布 -->
-                <div class="cover-hero-banner" aria-label="迎向科技發展新挑戰 ARPG 封面">
-                  <svg class="cover-hero-svg" viewBox="0 0 680 180" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="coverLogoTitle">
-                    <title id="coverLogoTitle">迎向科技發展新挑戰｜未來公民勇者傳</title>
-                    <defs>
-                      <linearGradient id="techSkyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#0B192C"/>
-                        <stop offset="45%" stop-color="#0F4C5C"/>
-                        <stop offset="100%" stop-color="#1E6B7B"/>
-                      </linearGradient>
-                      <linearGradient id="goldTitleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#FFF7D6"/>
-                        <stop offset="50%" stop-color="#F5C63B"/>
-                        <stop offset="100%" stop-color="#D97706"/>
-                      </linearGradient>
-                    </defs>
-                    <rect width="680" height="180" fill="url(#techSkyGrad)"/>
-                    <!-- 科技六角網格背景裝飾 -->
-                    <g stroke="#38BDF8" stroke-opacity="0.16" stroke-width="1.2" fill="none">
-                      <path d="M0,130 L120,90 L240,125 L360,85 L480,120 L600,82 L680,105"/>
-                      <path d="M0,155 L140,118 L280,145 L420,108 L560,142 L680,122"/>
-                      <circle cx="120" cy="90" r="4" fill="#38BDF8" fill-opacity="0.45"/>
-                      <circle cx="360" cy="85" r="4" fill="#4CD97B" fill-opacity="0.5"/>
-                      <circle cx="600" cy="82" r="4" fill="#F5C63B" fill-opacity="0.5"/>
-                    </g>
-                    <!-- 能源風車＋科技建築剪影 -->
-                    <g fill="#0A131F" opacity="0.72">
-                      <rect x="34" y="108" width="42" height="72"/>
-                      <rect x="86" y="88" width="28" height="92"/>
-                      <path d="M560,180 L574,108 L596,108 L610,180 Z"/>
-                      <ellipse cx="585" cy="108" rx="11" ry="4" fill="#38BDF8" opacity="0.4"/>
-                    </g>
-                    <!-- 主標題 -->
-                    <text x="340" y="76" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="900" font-size="38" letter-spacing="4" fill="#07101A" stroke="#07101A" stroke-width="8" stroke-linejoin="round">迎向科技發展新挑戰</text>
-                    <text x="340" y="74" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="900" font-size="38" letter-spacing="4" fill="url(#goldTitleGrad)" stroke="#0F172A" stroke-width="2.5" paint-order="stroke">迎向科技發展新挑戰</text>
-                    <text x="340" y="114" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#BAE6FD">六上社會第三單元・未來公民勇者傳 ARPG</text>
-                    <!-- 硃砂紅方章「朕製」 -->
-                    <g transform="translate(618,122) rotate(-4)">
-                      <rect x="0" y="0" width="42" height="42" rx="6" fill="#C9241B" stroke="#FAF6EE" stroke-width="2"/>
-                      <text x="21" y="19" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="900" font-size="15" fill="#FAF6EE">朕</text>
-                      <text x="21" y="36" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="900" font-size="15" fill="#FAF6EE">製</text>
-                    </g>
-                  </svg>
-                  <div class="cover-top-badges">
-                    <span class="seal-stamp" id="coverClassBadge">607 班專屬</span>
-                    <span class="zone-pill">☁️ 跨裝置雲端存檔</span>
-                  </div>
+                <!-- 主視覺封面畫布（16:9 定稿封面＋底部資訊條，不遮擋勇者與標題印章） -->
+                <div class="cover-hero-banner" aria-label="The Legend of Social Studies Heroes 遊戲封面">
+                  <img class="cover-hero-img" src="./assets/cover.jpg" alt="The Legend of Social Studies Heroes 封面（朕製）" />
+                </div>
+                <div class="cover-top-badges">
+                  <span class="seal-stamp" id="coverClassBadge">607 班專屬</span>
+                  <span class="cover-unit-sub">六上社會第三單元：迎向科技發展新挑戰</span>
+                  <span class="zone-pill">☁️ 跨裝置雲端存檔</span>
                 </div>
 
                 <!-- 步驟 1：班級＋座號＋PIN 登入面板 -->
                 <div class="cover-lobby-body" id="loginStepPane">
-                  <h1 class="title-hero-heading sr-only">迎向科技發展新挑戰 ARPG</h1>
+                  <h1 class="title-hero-heading sr-only">The Legend of Social Studies Heroes｜六上社會第三單元：迎向科技發展新挑戰 ARPG</h1>
                   <p class="cover-subtitle">
                     輸入 <strong>班級（如 607、601）</strong>、<strong>座號（01～40）</strong> 與自訂 <strong>4 位數 PIN 碼</strong>；各班資料獨立儲存！
                   </p>
@@ -374,7 +335,7 @@
           class="author-seal-avatar"
           onerror="this.style.display='none';"
         />
-        <span class="author-seal-text">朕老師 Antigravity 製作｜六上社會科技挑戰 ARPG</span>
+        <span class="author-seal-text">朕老師 Antigravity 製作｜The Legend of Social Studies Heroes</span>
       </span>
     </footer>
 
