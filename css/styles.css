@@ -1285,6 +1285,73 @@ button, input, select, textarea {
   .joycon-mini-btn { width: 100%; min-height: 34px; font-size: 0.74rem; padding: 4px 6px; }
   .analog-joystick { padding: 2px; gap: 0; }
   .switch-ab-cluster { width: 96px; height: 96px; }
-  .hero-picker-grid.three-cols, .slot-cards-grid { grid-template-columns: 1fr; }
-  .char-reroll-panel { grid-template-columns: 1fr; }
+
+  /* 進入 3 紀錄檔與創角畫面後隱藏大廳封面，釋出 ~200px 空間 */
+  .cover-title-card:has(#slotSelectStepPane:not(.hidden)) .cover-hero-banner,
+  .cover-title-card:has(#slotSelectStepPane:not(.hidden)) .cover-top-badges,
+  .cover-title-card:has(#charCreateStepPane:not(.hidden)) .cover-hero-banner,
+  .cover-title-card:has(#charCreateStepPane:not(.hidden)) .cover-top-badges {
+    display: none;
+  }
+
+  /* 3 紀錄檔管理室：三檔勇者一屏同時完整呈現 */
+  #slotSelectStepPane { padding: 8px 10px; gap: 6px; }
+  .slot-room-head { gap: 4px; }
+  .slot-room-title { font-size: 0.92rem; }
+  .slot-room-sub { font-size: 0.72rem; line-height: 1.3; }
+  .slot-room-top-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .slot-room-top-actions .dq-btn { min-height: 30px; padding: 3px 6px; font-size: 0.72rem; }
+  .slot-cards-grid { grid-template-columns: 1fr; gap: 6px; }
+  .slot-card { padding: 6px 8px; gap: 4px; border-radius: 10px; }
+  .slot-card.is-empty {
+    min-height: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px;
+  }
+  .slot-card.is-empty .slot-card-top { grid-column: 1 / -1; }
+  .slot-card.is-empty > div:nth-child(2) { font-size: 0.72rem !important; line-height: 1.25 !important; }
+  .slot-card.is-empty .slot-card-actions { margin-top: 0; }
+  .slot-card.is-filled {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 8px;
+  }
+  .slot-card.is-filled .slot-card-top { grid-column: 1 / -1; }
+  .slot-card.is-filled .slot-hero-row { gap: 6px; }
+  .slot-avatar-frame { width: 40px; height: 40px; }
+  .slot-hero-name { font-size: 0.82rem; }
+  .slot-meta-list { font-size: 0.7rem; line-height: 1.25; }
+  .slot-card.is-filled .slot-meta-list { grid-column: 1 / 2; }
+  .slot-card.is-filled .slot-card-actions { grid-column: 2 / 3; grid-row: 2 / 4; flex-direction: column; gap: 4px; margin-top: 0; }
+  .slot-card-actions .dq-btn { min-height: 30px; padding: 3px 8px; font-size: 0.74rem; }
+
+  /* 創角選角：三大主角橫向三欄並排同屏顯示 */
+  #charCreateStepPane { padding: 8px 10px; gap: 6px; }
+  .char-create-head { gap: 4px; }
+  #charCreateWelcomeLabel { font-size: 0.74rem; margin-bottom: 0; }
+  .pool-balance-badge { font-size: 0.72rem; padding: 2px 8px; }
+  .hero-picker-grid.three-cols { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px; }
+  .hero-card { flex-direction: column; align-items: center; text-align: center; padding: 5px 4px; gap: 4px; }
+  .hero-thumb-box { width: 42px; height: 42px; }
+  .hero-card-title { font-size: 0.76rem; }
+  .hero-card-sub { display: none; }
+  .char-reroll-panel { grid-template-columns: 88px minmax(0, 1fr); gap: 8px; padding: 7px 8px; }
+  .char-portrait-frame { width: 82px; height: 90px; }
+  .char-style-tag { font-size: 0.64rem; padding: 2px 5px; }
+  .reroll-stat-top { font-size: 0.7rem; }
+  .reroll-bar-track { height: 6px; }
+  .reroll-actions-row { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .reroll-actions-row .dq-btn { min-height: 32px; padding: 3px 6px; font-size: 0.72rem; }
+  .reroll-hint-note { font-size: 0.68rem; }
+  #charCreateStepPane .lobby-secondary-actions { grid-template-columns: 1fr 1.4fr; gap: 6px; }
+  #charCreateStepPane .lobby-secondary-actions .dq-btn { min-height: 38px; padding: 5px 8px; font-size: 0.82rem; }
+
+  /* 地標卡、NPC 對話框、共用彈窗：全螢幕可滑動，不被下方握把遮擋 */
+  .landmark-overlay { position: fixed; inset: 8px; z-index: 75; padding: 0; }
+  .landmark-card { max-height: calc(100dvh - 16px); overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 10px 12px; gap: 6px; }
+  .landmark-art-box { width: 92px; height: 92px; margin: 0 auto; }
+  .landmark-title { font-size: 1.06rem; }
+  .landmark-block { padding: 7px 9px; font-size: 0.88rem; line-height: 1.45; }
+  .dialog-overlay { position: fixed; inset: auto 8px 8px 8px; z-index: 72; max-height: calc(100dvh - 16px); }
+  .dialog-box { max-height: calc(100dvh - 16px); overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 10px 12px; gap: 6px; }
+  .dialog-portrait-wrap { width: 58px; height: 58px; }
+  .dialog-text { font-size: 1rem; line-height: 1.48; }
+  .modal-backdrop { padding: 8px; }
+  .modal-dialog { max-height: calc(100dvh - 16px); padding: 12px; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 }
