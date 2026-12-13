@@ -1772,12 +1772,33 @@
         '</div>';
       }).join('');
 
+      const art = getArt();
+      const activeHeroId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
+      const heroSwitchHtml = '<div class="hero-switch-section">' +
+        '<div class="hero-switch-heading"><span>⚔️ 切換出戰勇者（3 位角色隨時替換，保留全部裝備與進度）</span></div>' +
+        '<div class="hero-switch-grid">' +
+          getHeroList().map(function (h) {
+            const isCur = h.id === activeHeroId;
+            const pSrc = (art.PORTRAITS && art.PORTRAITS[h.id]) || '';
+            return '<div class="hero-switch-card ' + (isCur ? 'is-active' : '') + '">' +
+              '<div class="hero-switch-avatar">' + (pSrc ? '<img src="' + escapeHtml(pSrc) + '" alt="' + escapeHtml(h.fullName || h.name) + '">' : '🧑') + '</div>' +
+              '<div class="hero-switch-name">' + escapeHtml(h.fullName || h.name) + '</div>' +
+              '<div class="hero-switch-role">' + escapeHtml(h.archetype || h.title || '') + '</div>' +
+              (isCur
+                ? '<span class="hero-switch-status">✅ 目前出戰</span>'
+                : '<button type="button" class="dq-btn dq-btn-primary hero-switch-btn" data-switch-hero-id="' + escapeHtml(h.id) + '">🔄 切換出戰</button>') +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+
       content.innerHTML =
         '<div class="modal-header"><h2 class="dq-window-title">🎒 科技裝備商店與紙娃娃換裝</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
+        heroSwitchHtml +
         '<div class="shop-layout">' +
           '<div class="paperdoll-preview-card">' +
             '<canvas id="shopPreviewCanvas" class="paperdoll-preview-canvas" width="192" height="192"></canvas>' +
-            '<div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(getHeroDef(state.heroBuild.heroId).name) + ' · Lv.' + state.level + '</div>' +
+            '<div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(getHeroDef(activeHeroId).name) + ' · Lv.' + state.level + '</div>' +
             '<div style="font-size:0.82rem;">🪙 金幣：<strong>' + state.coins + '</strong><br>⚔️ 基礎攻擊：<strong>' + getBaseAtk() + '</strong></div>' +
           '</div>' +
           '<div class="equip-grid">' + cardsHtml + '</div>' +
@@ -3823,6 +3844,18 @@
           saveProgress(true);
           renderModal();
         }
+      } else if (target.hasAttribute('data-switch-hero-id')) {
+        const nextId = target.getAttribute('data-switch-hero-id');
+        const nextHero = getHeroList().find(function (h) { return h.id === nextId; });
+        if (nextHero && state.heroBuild && state.heroBuild.heroId !== nextHero.id) {
+          state.heroBuild.heroId = nextHero.id;
+          composeHeroSprites();
+          AudioEngine.playCursor();
+          updateHud();
+          saveProgress(true);
+          renderModal();
+          showToast('⚔️ 已切換為「' + (nextHero.fullName || nextHero.name) + '」出戰！');
+        }
       } else if (target.hasAttribute('data-equip-id')) {
         const eq = getEquipDef(target.getAttribute('data-equip-id'));
         if (eq) { state.equipped[eq.slot] = eq.id; state.hp = Math.min(getMaxHp(), state.hp); composeHeroSprites(); AudioEngine.playCursor(); updateHud(); saveProgress(true); renderModal(); }
@@ -3918,6 +3951,10 @@
     }
     requestAnimationFrame(loop);
   }
+
+  window.U3_GET_HERO_ID = function () {
+    return state.heroBuild && state.heroBuild.heroId;
+  };
 
   window.U3_GET_MONSTER_METRICS = function () {
     return state.zoneMonsters.map(function (m) {
