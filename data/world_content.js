@@ -1,0 +1,793 @@
+/**
+ * 國小六上社會第三單元《迎向科技發展新挑戰》— 世界觀、角色、裝備、知識地標與怪物設定
+ * 共用全域物件：window.U3_CONTENT
+ */
+(function (root) {
+  "use strict";
+
+  const ZONES = [
+    {
+      id: "zone_1_energy",
+      order: 1,
+      name: "能源動力谷",
+      subtitle: "電力發展、再生能源與環境代價",
+      softCapLv: 3,
+      requiredLandmarks: 2,
+      bossId: "boss_energy_golem",
+      nextZoneId: "zone_2_biotech",
+      themeColor: "#0284C7",
+      portalDesc: "前往「生技實驗園區」，探索基因科技與物種複製的奧秘！"
+    },
+    {
+      id: "zone_2_biotech",
+      order: 2,
+      name: "生技實驗園區",
+      subtitle: "複製動物、基因改造與生命倫理",
+      softCapLv: 5,
+      requiredLandmarks: 2,
+      bossId: "boss_biotech_golem",
+      nextZoneId: "zone_3_media",
+      themeColor: "#16A34A",
+      portalDesc: "前往「資訊迷霧街區」，識破網路假訊息與演算法同溫層！"
+    },
+    {
+      id: "zone_3_media",
+      order: 3,
+      name: "資訊迷霧街區",
+      subtitle: "事實查核、媒體識讀與數位落差",
+      softCapLv: 7,
+      requiredLandmarks: 2,
+      bossId: "boss_clickfarm_hydra",
+      nextZoneId: "zone_4_ai_sec",
+      themeColor: "#7C3AED",
+      portalDesc: "前往「AI 資安要塞」，守護個人資料、著作權與 AI 倫理！"
+    },
+    {
+      id: "zone_4_ai_sec",
+      order: 4,
+      name: "AI 資安要塞",
+      subtitle: "帳號安全、智慧財產與人工智慧風險",
+      softCapLv: 9,
+      requiredLandmarks: 2,
+      bossId: "boss_ai_core",
+      nextZoneId: "zone_5_future",
+      themeColor: "#EA580C",
+      portalDesc: "前往「未來共生聖殿」，迎接淨零永續與科技斷聯的終極試煉！"
+    },
+    {
+      id: "zone_5_future",
+      order: 5,
+      name: "未來共生聖殿",
+      subtitle: "電子廢棄物回收、淨零排放與健康上網",
+      softCapLv: 12,
+      requiredLandmarks: 2,
+      bossId: "boss_tech_dragon",
+      nextZoneId: null,
+      themeColor: "#0F766E",
+      portalDesc: "恭喜完成「迎向科技發展新挑戰」全部五區試煉，成為新世代數位公民！"
+    }
+  ];
+
+  // 固定總點數池 20 ★：16 點角色基底 + 4 點可重骰自由配點（單項限制 [3, 8]；HP = 50 + pHp×10，1 顆心 = 20 HP）
+  const HEROES = [
+    {
+      id: "zhen",
+      name: "朕老師",
+      fullName: "朕老師",
+      title: "均衡領航導師",
+      archetype: "⚖️ 均衡領隊型",
+      color: "#0F766E",
+      accentColor: "#EAB308",
+      baseStats: { pAtk: 4, pHp: 4, pFocus: 5, pLuck: 3 },
+      baseArray: [4, 4, 5, 3],
+      desc: "熟悉課本脈絡的領航者，基礎 4.5 顆心、專注力穩定、攻守均衡，延續《田園詩勇者傳》經典手感。"
+    },
+    {
+      id: "boy",
+      name: "阿凱",
+      fullName: "男學生・阿凱",
+      title: "疾風先鋒少年",
+      archetype: "⚡ 疾風先鋒型",
+      color: "#2563EB",
+      accentColor: "#F97316",
+      baseStats: { pAtk: 5, pHp: 3, pFocus: 5, pLuck: 3 },
+      baseArray: [5, 3, 5, 3],
+      desc: "衝勁十足的陽光行動派，攻擊力強、快答判定寬裕（基礎 4 顆心起），適合喜歡一擊必殺破關的玩家。"
+    },
+    {
+      id: "girl",
+      name: "小晴",
+      fullName: "女學生・小晴",
+      title: "韌性探索少女",
+      archetype: "🛡️ 韌性探索型",
+      color: "#F43F5E",
+      accentColor: "#14B8A6",
+      baseStats: { pAtk: 3, pHp: 5, pFocus: 3, pLuck: 5 },
+      baseArray: [3, 5, 3, 5],
+      desc: "細心謹慎的探索少女，基礎 5 顆心起最耐打、答對金幣掉落率高，最適合穩健紮實複習。"
+    }
+  ];
+
+  const EQUIPMENT = [
+    {
+      id: "eq_head_ar",
+      slot: "head",
+      name: "AR 真相護目鏡",
+      spriteKey: "eq_head_ar",
+      price: 60,
+      atkBonus: 2,
+      hpBonus: 10,
+      desc: "戰鬥時預覽題目難度與關聯地標提示，一眼看穿資訊迷霧。",
+      eduConcept: "媒體識讀與來源查證：先看清背景脈絡，再做出理性判斷。",
+      skillKey: "preview_tag"
+    },
+    {
+      id: "eq_wpn_ai_saber",
+      slot: "weapon",
+      name: "AI 思辨光劍",
+      spriteKey: "eq_wpn_ai_saber",
+      price: 110,
+      atkBonus: 8,
+      hpBonus: 0,
+      desc: "電光藍長刃，延長「極速會心一擊」判定時間 +1.5 秒並大幅提升斬擊傷害。",
+      eduConcept: "人機協作素養：善用人工智慧工具輔助思考，仍由人類掌握最終判斷。",
+      skillKey: "extend_quick_ms"
+    },
+    {
+      id: "eq_wpn_magnifier",
+      slot: "weapon",
+      name: "事實查核放大鏡錘",
+      spriteKey: "eq_wpn_magnifier",
+      price: 95,
+      atkBonus: 6,
+      hpBonus: 0,
+      desc: "亮金警示巨錘，每場戰鬥可主動發動 1 次「50/50 刪去錯誤選項」。",
+      eduConcept: "事實查核「停、看、聽」：比對權威來源，過濾不實謠言。",
+      skillKey: "remove_wrong_opt"
+    },
+    {
+      id: "eq_off_shield",
+      slot: "offhand",
+      name: "雙重驗證六角護盾",
+      spriteKey: "eq_off_shield",
+      price: 85,
+      atkBonus: 0,
+      hpBonus: 20,
+      desc: "螢光綠能量盾，每場戰鬥可免費抵擋 1 次答錯反擊扣血。",
+      eduConcept: "個人資安防護：高強度密碼搭配雙重驗證（2FA），降低帳號被盜風險。",
+      skillKey: "block_one_mistake"
+    },
+    {
+      id: "eq_cape_ethics",
+      slot: "cape",
+      name: "數位足跡倫理披風",
+      spriteKey: "eq_cape_ethics",
+      price: 80,
+      atkBonus: 2,
+      hpBonus: 10,
+      desc: "皇室紫金邊披風，答對題目金幣獎勵 +25%，並減少初次受擊傷害。",
+      eduConcept: "智慧財產權與網路禮儀：尊重原創與創用 CC，留下友善數位足跡。",
+      skillKey: "coin_boost_25"
+    },
+    {
+      id: "eq_aura_drone",
+      slot: "aura",
+      name: "斷聯永續浮游晶片",
+      spriteKey: "eq_aura_drone",
+      price: 130,
+      atkBonus: 4,
+      hpBonus: 10,
+      desc: "身旁伴飛的翠綠無人機光球，連續答對 5 題時自動回復 +15 HP。",
+      eduConcept: "健康上網與環境永續：懂得適時與螢幕斷聯、實踐資源循環才能走得長遠。",
+      skillKey: "streak_heal"
+    }
+  ];
+
+  // 14 座課本知識互動地標（大建築 2x2 不外擴 hitbox；1x1 小物件外擴 hitboxPadPx: 16）
+  const LANDMARKS = [
+    // Zone 1: 能源動力谷 (4)
+    {
+      id: "lm_hydro",
+      zoneId: "zone_1_energy",
+      title: "水力發電廠",
+      category: "電力與能源",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_hydro",
+      summary: "利用水庫或河川高低落差的水流推動渦輪發電，如臺灣大甲溪、濁水溪流域。",
+      pros: "屬於潔淨的再生能源，發電過程幾乎零碳排、水資源可循環運用。",
+      cons: "發電量受季節降雨與枯水期限制，興建水壩也可能改變河川生態。",
+      examTip: "考題常問水力發電「低碳環保但看天吃飯（受雨量影響）」的特性！"
+    },
+    {
+      id: "lm_thermal",
+      zoneId: "zone_1_energy",
+      title: "火力發電廠",
+      category: "電力與能源",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_thermal",
+      summary: "燃燒煤炭、天然氣或石油產生熱能與水蒸氣推動發電機，是目前供電主力。",
+      pros: "發電量穩定且調度彈性高，不受天氣晴雨或日夜變化影響。",
+      cons: "燃燒化石燃料會排放大量二氧化碳與空氣汙染物，加劇全球暖化。",
+      examTip: "看見「燃煤／二氧化碳／溫室效應／能源轉型」幾乎都在考火力發電的挑戰！"
+    },
+    {
+      id: "lm_nuclear",
+      zoneId: "zone_1_energy",
+      title: "核能發電廠",
+      category: "電力與能源",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_nuclear",
+      summary: "利用核分裂產生的龐大熱能加熱水蒸氣推動渦輪機，產生大量電力。",
+      pros: "少量燃料即可發出極大電力，且發電過程幾乎不排放二氧化碳。",
+      cons: "會產生具放射性且難處理的核廢料，並須嚴格防範核安事故風險。",
+      examTip: "常與火力發電比較：核能「排碳低」，但最大難題是「核廢料處置與安全疑慮」。"
+    },
+    {
+      id: "lm_green_energy",
+      zoneId: "zone_1_energy",
+      title: "太陽能與風力示範站",
+      category: "再生能源",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_green_energy",
+      summary: "結合中南部日照太陽光電與臺灣海峽冬季離岸風力，是臺灣綠能轉型主力。",
+      pros: "取自大自然源源不絕、低汙染、低碳排，有助邁向 2050 淨零排放。",
+      cons: "屬「間歇性發電」，受日夜天候與風力強弱影響，需搭配儲能電池與智慧電網。",
+      examTip: "記住臺灣優勢：南部日照推太陽能、臺灣海峽推離岸風電，還要配「儲能系統」！"
+    },
+
+    // Zone 2: 生技實驗園區 (3)
+    {
+      id: "lm_dolly",
+      zoneId: "zone_2_biotech",
+      title: "複製羊「桃莉」牧欄",
+      category: "生物科技與倫理",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_dolly",
+      summary: "1996 年誕生於英國，是世界第一隻由成年體細胞複製成功的哺乳動物。",
+      pros: "突破細胞發育認知，有助推進再生醫學、罕見疾病研究與優良畜牧保存。",
+      cons: "複製成功率低且有早衰疑慮，更引發「是否可以複製人」的重大倫理爭議。",
+      examTip: "必考核心：世界各國立法嚴格禁止「生殖性複製人」，科技不能侵害人性尊嚴！"
+    },
+    {
+      id: "lm_ferret",
+      zoneId: "zone_2_biotech",
+      title: "複製「黑足雪貂」保育站",
+      category: "物種保育生技",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_ferret",
+      summary: "科學家利用冷凍保存多年的瀕危物種細胞，成功複製出黑足雪貂（伊莉莎白・安）。",
+      pros: "為極度瀕危動物增添遺傳多樣性，展現複製科技協助生態保育的正面價值。",
+      cons: "複製個體仍需搭配自然棲地保護與野外復育計畫，才能真正延續族群。",
+      examTip: "區分考點：複製動物用於「保育瀕危物種」有正面意義，但仍須遵守生命倫理！"
+    },
+    {
+      id: "lm_biotech_lab",
+      zoneId: "zone_2_biotech",
+      title: "基改與生醫實驗室",
+      category: "農業與醫療生技",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_biotech_lab",
+      summary: "涵蓋農業基因改造（GMO）、臺灣蝴蝶蘭組織培養、新型疫苗與精準醫療檢測。",
+      pros: "抗病蟲害提升產量、協助環境分解油汙，並能依個人基因提供精準醫療預防。",
+      cons: "基改作物恐衝擊原生生態系；人體臨床試驗與基因資料必須嚴防隱私外洩。",
+      examTip: "兩大法規必背：①「基改食品強制標示」保障知的權利；② 臨床須取得「知情同意」！"
+    },
+
+    // Zone 3: 資訊迷霧街區 (2)
+    {
+      id: "lm_factcheck",
+      zoneId: "zone_3_media",
+      title: "事實查核公告欄",
+      category: "媒體識讀",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_factcheck",
+      summary: "收到誇張標題或災害醫療訊息時，落實「停（冷靜）、看（來源）、聽（查證）」原則。",
+      pros: "善用事實查核中心、政府官網、以圖搜圖與 165 反詐騙專線，阻斷假新聞。",
+      cons: "未經求證轉傳假訊息或災害謠言，可能觸犯《社會秩序維護法》或《災防法》。",
+      examTip: "看見親友誤傳謠言時，應附上官方查核連結「溫和提醒」，不要公開羞辱對方！"
+    },
+    {
+      id: "lm_echo_tower",
+      zoneId: "zone_3_media",
+      title: "同溫層喇叭塔與數位學習站",
+      category: "數位公民與落差",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_echo_tower",
+      summary: "社群演算法常只推播你喜歡看的内容形成「同溫層」；不同城鄉與年齡也存在「數位落差」。",
+      pros: "主動接觸多元觀點能培養思辨；透過偏鄉網路建設與數位教學可促進資訊平權。",
+      cons: "長期活在同溫層易偏見加深或網路霸凌；缺乏設備與技能會影響受教與生活便利。",
+      examTip: "高頻考題：網路匿名發言仍有法律責任，肉搜或謾罵同學構成「網路霸凌與妨害名譽」！"
+    },
+
+    // Zone 4: AI 資安要塞 (3)
+    {
+      id: "lm_vault",
+      zoneId: "zone_4_ai_sec",
+      title: "個資密碼保險庫",
+      category: "資訊安全",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_vault",
+      summary: "保護姓名、住址、電話與帳號密碼，防範釣魚簡訊連結與不安全免費 Wi-Fi 竊取資料。",
+      pros: "設定「大小寫英文＋數字＋符號」強密碼、開啟雙重驗證（2FA），公用電腦必登出。",
+      cons: "設定 123456 弱密碼或隨便提供照片住址給網友，極易遭遇盜帳號或詐騙風險。",
+      examTip: "使用學校或圖書館公用電腦後，「務必登出所有帳號」才不會被下一個人偷用！"
+    },
+    {
+      id: "lm_cc_museum",
+      zoneId: "zone_4_ai_sec",
+      title: "創用 CC 博物館",
+      category: "智慧財產權",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_cc_museum",
+      summary: "《著作權法》保護文章、插畫、影片與程式創作；做報告可選用「創用 CC」合法授權素材。",
+      pros: "合法引用並在合理使用範圍內清楚標註作者與出處，鼓勵社會持續創新。",
+      cons: "切掉浮水印盜圖印貼紙販售、偷錄院線電影上傳或整篇抄襲，皆屬違法侵權。",
+      examTip: "簡報與報告不侵權口訣：「選創用 CC 或合理使用 ＋ 清楚註明原作者與資料出處」！"
+    },
+    {
+      id: "lm_ai_terminal",
+      zoneId: "zone_4_ai_sec",
+      title: "AI 互動與深偽終端機",
+      category: "人工智慧與倫理",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_ai_terminal",
+      summary: "生成式 AI 能協助翻譯、彙整資料與激發靈感，但也帶來「深偽（Deepfake）」換臉詐騙與版權爭議。",
+      pros: "善用 AI 當學習小幫手能提升效率，並檢查資料正確性培養提問與判斷能力。",
+      cons: "AI 可能生成錯誤內容（幻覺）或偏見；詐騙集團也會利用 AI 仿冒親友聲音視訊借錢。",
+      examTip: "接到親友視訊或語音急著借錢，務必掛斷改撥原本電話再次確認，防範 AI 深偽詐騙！"
+    },
+
+    // Zone 5: 未來共生聖殿 (2)
+    {
+      id: "lm_ewaste",
+      zoneId: "zone_5_future",
+      title: "電子廢棄物回收站",
+      category: "循環經濟與淨零",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_ewaste",
+      summary: "汰換的手機、電腦與廢電池屬於電子廢棄物（E-waste），回收可提煉資源並邁向 2050 淨零排放。",
+      pros: "落實循環經濟（如寶特瓶抽絲做環保衣）、認明能源效率 1 級家電與碳足跡標籤。",
+      cons: "隨意丟棄含鉛、汞等重金屬的 3C 產品與廢電池，會嚴重汙染土壤與地下水。",
+      examTip: "必記細節：家電省電「1 級最省、5 級最耗電」；冷氣 26～28 度配電風扇最節能！"
+    },
+    {
+      id: "lm_digital_detox",
+      zoneId: "zone_5_future",
+      title: "科技斷聯靜心亭",
+      category: "健康上網與自律",
+      wTiles: 1,
+      hTiles: 1,
+      hitboxPadPx: 16,
+      spriteKey: "lm_digital_detox",
+      summary: "懂得在適當時候放下手機與平板，和家人面對面聊天、運動或閱讀，做科技真正的主人。",
+      pros: "規劃每日合理上網時間、保護視力與充足睡眠，保持人際溫度與自我管理能力。",
+      cons: "過度依賴網路或熬夜打電動、無時無刻滑短影音，會影響課業專注與身心健康。",
+      examTip: "核心素養：科技帶來便利，但人類必須保有自律、同理心與獨立思考能力！"
+    }
+  ];
+
+  // 10 種區域小怪（每區 2 種；HP 校準為 45～60，極速答對一刀秒殺、普通答對打至 <=15 HP 可物理補刀；擦撞/反擊扣 10 HP = 半顆心）
+  const MONSTERS = [
+    // Zone 1
+    {
+      id: "mon_power_slime",
+      zoneId: "zone_1_energy",
+      name: "跳電史萊姆",
+      spriteKey: "mon_power_slime",
+      hp: 45,
+      atk: 10,
+      exp: 18,
+      coins: 15,
+      isBoss: false,
+      desc: "因為用電過度而焦躁亂竄的史萊姆，考驗你對電力種類與省電觀念的認識。"
+    },
+    {
+      id: "mon_carbon_smog",
+      zoneId: "zone_1_energy",
+      name: "碳排放煙霧怪",
+      spriteKey: "mon_carbon_smog",
+      hp: 48,
+      atk: 10,
+      exp: 22,
+      coins: 18,
+      isBoss: false,
+      desc: "由過量二氧化碳聚集而成的灰霧怪，只有綠能與減碳知識才能吹散它。"
+    },
+    // Zone 2
+    {
+      id: "mon_gene_vine",
+      zoneId: "zone_2_biotech",
+      name: "基因變異藤蔓",
+      spriteKey: "mon_gene_vine",
+      hp: 50,
+      atk: 10,
+      exp: 26,
+      coins: 22,
+      isBoss: false,
+      desc: "缺乏生態評估就失控蔓延的奇異藤蔓，考驗你對基改與生態平衡的理解。"
+    },
+    {
+      id: "mon_food_monster",
+      zoneId: "zone_2_biotech",
+      name: "匿名食安怪",
+      spriteKey: "mon_food_monster",
+      hp: 52,
+      atk: 10,
+      exp: 30,
+      coins: 25,
+      isBoss: false,
+      desc: "把成分標籤全部撕掉的調皮怪物，快用「強制標示」知識讓它現形！"
+    },
+    // Zone 3
+    {
+      id: "mon_fake_bat",
+      zoneId: "zone_3_media",
+      name: "假新聞蝙蝠",
+      spriteKey: "mon_fake_bat",
+      hp: 54,
+      atk: 10,
+      exp: 34,
+      coins: 28,
+      isBoss: false,
+      desc: "專在夜晚四處散播「聽說……」未證實謠言的蝙蝠，需要「停看聽」克制。"
+    },
+    {
+      id: "mon_clickbait_crow",
+      zoneId: "zone_3_media",
+      name: "標題黨烏鴉",
+      spriteKey: "mon_clickbait_crow",
+      hp: 55,
+      atk: 10,
+      exp: 38,
+      coins: 32,
+      isBoss: false,
+      desc: "總是喊著「驚！不轉傳就來不及了！」的烏鴉，專挑情緒激動的人下手。"
+    },
+    // Zone 4
+    {
+      id: "mon_phishing_goblin",
+      zoneId: "zone_4_ai_sec",
+      name: "釣魚連結哥布林",
+      spriteKey: "mon_phishing_goblin",
+      hp: 56,
+      atk: 10,
+      exp: 42,
+      coins: 35,
+      isBoss: false,
+      desc: "拿著假中獎簡訊到處釣魚偷帳號的哥布林，遇到強密碼與 2FA 就會落荒而逃。"
+    },
+    {
+      id: "mon_deepfake_chameleon",
+      zoneId: "zone_4_ai_sec",
+      name: "深偽變色龍",
+      spriteKey: "mon_deepfake_chameleon",
+      hp: 58,
+      atk: 10,
+      exp: 46,
+      coins: 38,
+      isBoss: false,
+      desc: "會模仿他人聲音和長相的狡猾變色龍，考驗你識破 AI 詐騙的警覺心。"
+    },
+    // Zone 5
+    {
+      id: "mon_ewaste_golem",
+      zoneId: "zone_5_future",
+      name: "電子垃圾石像",
+      spriteKey: "mon_ewaste_golem",
+      hp: 58,
+      atk: 10,
+      exp: 52,
+      coins: 45,
+      isBoss: false,
+      desc: "由被亂丟的舊電池與廢棄螢幕堆疊而成的石像，需要循環經濟知識淨化。"
+    },
+    {
+      id: "mon_screen_ghost",
+      zoneId: "zone_5_future",
+      name: "螢幕沉迷幽靈",
+      spriteKey: "mon_screen_ghost",
+      hp: 60,
+      atk: 10,
+      exp: 58,
+      coins: 50,
+      isBoss: false,
+      desc: "讓人忘記睡覺與運動的藍光幽靈，只有懂得健康自律與斷聯的勇者能擊敗它！"
+    }
+  ];
+
+  // 5 隻分區守護 Boss（HP 校準為 150～180，約 3～4 題攻防收服）
+  const BOSSES = [
+    {
+      id: "boss_energy_golem",
+      zoneId: "zone_1_energy",
+      name: "能源失衡雙子巨像",
+      spriteKey: "boss_energy_golem",
+      hp: 150,
+      atk: 10,
+      exp: 65,
+      coins: 60,
+      isBoss: true,
+      desc: "體內蘊含傳統火力與再生綠能雙重能量的雙子巨像，檢驗你對水、火、核與風電的平衡理解！"
+    },
+    {
+      id: "boss_biotech_golem",
+      zoneId: "zone_2_biotech",
+      name: "失控生技傀儡",
+      spriteKey: "boss_biotech_golem",
+      hp: 155,
+      atk: 10,
+      exp: 85,
+      coins: 75,
+      isBoss: true,
+      desc: "忽略倫理審查而暴走的實驗傀儡，必須用生命倫理與科學知識讓它停下。"
+    },
+    {
+      id: "boss_clickfarm_hydra",
+      zoneId: "zone_3_media",
+      name: "農場文九頭蛇",
+      spriteKey: "boss_clickfarm_hydra",
+      hp: 165,
+      atk: 10,
+      exp: 105,
+      coins: 90,
+      isBoss: true,
+      desc: "每被轉傳一次就多長出一顆假消息頭顱的九頭蛇，唯有事實查核才能徹底斬除！"
+    },
+    {
+      id: "boss_ai_core",
+      zoneId: "zone_4_ai_sec",
+      name: "失控 AI 核心",
+      spriteKey: "boss_ai_core",
+      hp: 170,
+      atk: 10,
+      exp: 130,
+      coins: 110,
+      isBoss: true,
+      desc: "忘記著作權與資安規則的超級主機，等待具備 AI 倫理的勇者重新校準！"
+    },
+    {
+      id: "boss_tech_dragon",
+      zoneId: "zone_5_future",
+      name: "失衡科技巨龍",
+      spriteKey: "boss_tech_dragon",
+      hp: 180,
+      atk: 10,
+      exp: 200,
+      coins: 150,
+      isBoss: true,
+      desc: "未來共生聖殿的最終試煉巨龍，考驗全單元跨區素養與永續科技公民的決心！"
+    }
+  ];
+
+  // 9 組《田園詩勇者傳》高畫質 NPC 教學對話與任務引導
+  const NPCS = [
+    {
+      id: "npc_supplier",
+      name: "補給商阿福",
+      roleTitle: "全區科技裝備補給站",
+      zoneId: "zone_1_energy",
+      spriteKey: "npc_supplier",
+      portraitKey: "npc_supplier",
+      tipTag: "裝備與補血",
+      lines: [
+        "歡迎來到科技補給攤！打怪和讀完課本知識地標都能賺取知識金幣。",
+        "如果遇到難題容易失血，推薦先買「雙重驗證六角護盾」幫你擋掉 1 次答錯反擊，或買「事實查核放大鏡錘」刪掉錯誤選項！"
+      ]
+    },
+    {
+      id: "npc_guard",
+      name: "關卡守衛阿勇",
+      roleTitle: "Boss 試煉把關者",
+      zoneId: "zone_1_energy",
+      spriteKey: "npc_guard",
+      portraitKey: "npc_guard",
+      tipTag: "通關門檻提示",
+      lines: [
+        "前方就是守護各區的 Boss 試煉場！不過先別急著硬闖——",
+        "請先到地圖上點閱本區至少 2 座「📖 課本知識地標」，把發電廠或科技重點看懂後再挑戰魔王，命中弱點一刀更痛喔！"
+      ]
+    },
+    {
+      id: "npc_farmer",
+      name: "科技農夫林伯伯",
+      roleTitle: "水利與基改農業達人",
+      zoneId: "zone_2_biotech",
+      spriteKey: "npc_farmer",
+      portraitKey: "npc_farmer",
+      tipTag: "水力發電與基改農業",
+      lines: [
+        "我們種田最懂老天爺臉色！就像上游的水力發電廠雖然零碳排很乾淨，但遇到枯水期沒下雨，發電跟灌溉都會變吃緊。",
+        "這幾年農業生技很進步，像臺灣用組織培養種出漂亮的蝴蝶蘭；而基因改造（GMO）黃豆或玉米做成的食品，政府規定一定要強制標示，讓大家買得明白！"
+      ]
+    },
+    {
+      id: "npc_herdboy",
+      name: "保育牧童小安",
+      roleTitle: "複製動物照護員",
+      zoneId: "zone_2_biotech",
+      spriteKey: "npc_herdboy",
+      portraitKey: "npc_herdboy",
+      tipTag: "桃莉羊與黑足雪貂",
+      lines: [
+        "你看牧欄裡的複製羊「桃莉」，還有隔壁用冷凍細胞救回來的瀕危「黑足雪貂」，生物複製科技是不是很神奇？",
+        "不過科學家與全世界法律都畫下一條紅線：複製動物保育可以審慎研究，但絕對禁止「生殖性複製人」，因為每個人的生命尊嚴都是獨一無二的！"
+      ]
+    },
+    {
+      id: "npc_child",
+      name: "校園小記者小宇",
+      roleTitle: "事實查核小尖兵",
+      zoneId: "zone_3_media",
+      spriteKey: "npc_child",
+      portraitKey: "npc_child",
+      tipTag: "媒體識讀停看聽",
+      lines: [
+        "剛才班群有人轉傳「喝熱水能殺死病毒」跟「某大橋斷掉」的照片，嚇了我一跳！還好我有去點公告欄看「停、看、聽」三步驟。",
+        "用瀏覽器「以圖搜圖」或上台灣事實查核中心一查，果然是舊照片移花接木！切記未經查證絕不亂轉發，才不會觸犯社維法喔！"
+      ]
+    },
+    {
+      id: "npc_friend",
+      name: "同學小晴友・小樂",
+      roleTitle: "社群同溫層觀察員",
+      zoneId: "zone_3_media",
+      spriteKey: "npc_friend",
+      portraitKey: "npc_friend",
+      tipTag: "同溫層與數位落差",
+      lines: [
+        "最近我發現手機一直推播同一種立場的短影音，差點以為全世界都只有一種想法，原來這就是演算法的「同溫層效應」！",
+        "我們也要多關心偏鄉同學和阿公阿嬤可能面臨的「數位落差」，在網路上更不能因為意見不同就匿名罵人或肉搜，那可是違法的網路霸凌！"
+      ]
+    },
+    {
+      id: "hero_dufu",
+      name: "詩聖・杜甫",
+      roleTitle: "智慧財產權守護導師",
+      zoneId: "zone_4_ai_sec",
+      spriteKey: "hero_dufu",
+      portraitKey: "hero_dufu",
+      tipTag: "著作權與 AI 誠信",
+      lines: [
+        "少年郎你好！昔日吾寫詩字字心血，今日你們寫簡報查網路資料、或請 AI 幫忙整理靈感，更要懂得尊重原創。",
+        "記得選用「創用 CC」合法圖片並註明原作者出處；也別把 AI 寫的文章直接交差了事，還要注意防範深偽（Deepfake）視訊詐騙與設定雙重驗證啊！"
+      ]
+    },
+    {
+      id: "hero_meng",
+      name: "山水詩人・孟浩然",
+      roleTitle: "科技斷聯靜心引路人",
+      zoneId: "zone_5_future",
+      spriteKey: "hero_meng",
+      portraitKey: "hero_meng",
+      tipTag: "科技斷聯與自律",
+      lines: [
+        "「春眠不覺曉，處處聞啼鳥」——若整晚盯著平板螢幕到半夜，可就聽不見清晨的鳥鳴囉！",
+        "科技是輔助人類的好幫手，但別讓螢幕綁架了你的作息與視力。練習適時與科技「斷聯」，多去戶外動一動、和家人好好聊聊天吧！"
+      ]
+    },
+    {
+      id: "npc_wife",
+      name: "永續生活家美芬阿姨",
+      roleTitle: "淨零綠生活推廣員",
+      zoneId: "zone_5_future",
+      spriteKey: "npc_wife",
+      portraitKey: "npc_wife",
+      tipTag: "節能 1 級與 E-waste",
+      lines: [
+        "邁向 2050 淨零排放其實從家裡就能開始！選購冷氣或冰箱要挑「能源效率 1 級」最省電，夏天冷氣開 26～28 度配電風扇就超涼爽。",
+        "另外，壞掉的手機和廢電池屬於「電子廢棄物」，裡面有鉛、汞等重金屬也有可回收貴金屬，千萬不能直接丟一般垃圾車喔！"
+      ]
+    }
+  ];
+
+  // 砍草叢／科技木箱機率掉落之 15 條考前速記小紙條
+  const QUICK_NOTES = [
+    { id: "qn_01", zoneId: "zone_1_energy", text: "💡 考前速記：水力發電零碳排但受降雨枯水期影響，臺灣主要在大甲溪、濁水溪。" },
+    { id: "qn_02", zoneId: "zone_1_energy", text: "💡 考前速記：火力發電供電最穩定，但燃煤排放大量二氧化碳加劇全球暖化。" },
+    { id: "qn_03", zoneId: "zone_1_energy", text: "💡 考前速記：核能發電過程幾乎不排碳，但最大難題是核廢料處置與核安風險。" },
+    { id: "qn_04", zoneId: "zone_1_energy", text: "💡 考前速記：南部日照推太陽能、臺灣海峽推離岸風電，須搭配「儲能系統」調度。" },
+    { id: "qn_05", zoneId: "zone_2_biotech", text: "💡 考前速記：複製羊「桃莉」引發倫理討論，各國立法嚴格禁止「生殖性複製人」。" },
+    { id: "qn_06", zoneId: "zone_2_biotech", text: "💡 考前速記：複製瀕危「黑足雪貂」有助生態保育，但仍須守護自然棲地。" },
+    { id: "qn_07", zoneId: "zone_2_biotech", text: "💡 考前速記：基改食品（GMO）依法強制清楚標示，保障消費者知情與選擇權。" },
+    { id: "qn_08", zoneId: "zone_2_biotech", text: "💡 考前速記：人體臨床試驗與基因檢測必須取得「知情同意」並嚴密保護隱私。" },
+    { id: "qn_09", zoneId: "zone_3_media", text: "💡 考前速記：收到聳動謠言先「停、看、聽」，善用以圖搜圖與事實查核中心。" },
+    { id: "qn_10", zoneId: "zone_3_media", text: "💡 考前速記：網路匿名仍有 IP 足跡，肉搜公布個資或謾罵屬於違法網路霸凌。" },
+    { id: "qn_11", zoneId: "zone_3_media", text: "💡 考前速記：演算法易造成「同溫層效應」，應主動閱讀多元媒體培養獨立判斷。" },
+    { id: "qn_12", zoneId: "zone_4_ai_sec", text: "💡 考前速記：強密碼（英數符號）配雙重驗證（2FA）最安全，公用電腦用完必登出。" },
+    { id: "qn_13", zoneId: "zone_4_ai_sec", text: "💡 考前速記：做簡報選「創用 CC」素材或合理引用，務必註明原作者與資料出處。" },
+    { id: "qn_14", zoneId: "zone_4_ai_sec", text: "💡 考前速記：接到 AI 深偽（Deepfake）視訊借錢，快掛斷改撥原本電話確認！" },
+    { id: "qn_15", zoneId: "zone_5_future", text: "💡 考前速記：家電「1 級最省電」、冷氣 26～28 度；廢電池手機屬電子廢棄物應回收。" }
+  ];
+
+  // 5 區繞路隱藏寶箱（每區 1 座）
+  const CHESTS = [
+    {
+      id: "chest_z1",
+      zoneId: "zone_1_energy",
+      name: "綠能儲備寶箱",
+      coins: 30,
+      healHp: 20,
+      title: "⚡ 開啟綠能儲備寶箱！",
+      message: "繞過岩壁找到隱藏的電力儲能寶箱！獲得 +30 知識金幣，並回復 1 顆心！"
+    },
+    {
+      id: "chest_z2",
+      zoneId: "zone_2_biotech",
+      name: "生命倫理密藏箱",
+      coins: 35,
+      healHp: 20,
+      title: "🧬 開啟生命倫理密藏箱！",
+      message: "在生技園區角落發現保育補給箱！獲得 +35 知識金幣，並回復 1 顆心！"
+    },
+    {
+      id: "chest_z3",
+      zoneId: "zone_3_media",
+      name: "真相查核金庫",
+      coins: 40,
+      healHp: 20,
+      title: "🔍 開啟真相查核金庫！",
+      message: "穿過資訊迷霧找到事實查核秘寶！獲得 +40 知識金幣，並回復 1 顆心！"
+    },
+    {
+      id: "chest_z4",
+      zoneId: "zone_4_ai_sec",
+      name: "雙重驗證加密箱",
+      coins: 45,
+      healHp: 20,
+      title: "🛡️ 開啟雙重驗證加密箱！",
+      message: "解開密碼鎖取得資安補給！獲得 +45 知識金幣，並回復 1 顆心！"
+    },
+    {
+      id: "chest_z5",
+      zoneId: "zone_5_future",
+      name: "淨零永續黃金箱",
+      coins: 50,
+      healHp: 40,
+      title: "🌱 開啟淨零永續黃金箱！",
+      message: "發現聖殿深處的循環經濟寶箱！獲得 +50 知識金幣，並回復 2 顆心！"
+    }
+  ];
+
+  const U3_CONTENT = {
+    ZONES: ZONES,
+    HEROES: HEROES,
+    EQUIPMENT: EQUIPMENT,
+    LANDMARKS: LANDMARKS,
+    MONSTERS: MONSTERS,
+    BOSSES: BOSSES,
+    NPCS: NPCS,
+    QUICK_NOTES: QUICK_NOTES,
+    CHESTS: CHESTS
+  };
+
+  root.U3_CONTENT = U3_CONTENT;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = U3_CONTENT;
+  }
+})(typeof window !== "undefined" ? window : globalThis);

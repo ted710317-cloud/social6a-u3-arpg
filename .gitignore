@@ -1,0 +1,10 @@
+# 測試腳本與暫存產物
+tests/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+node_modules/
+.vscode/
