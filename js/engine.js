@@ -461,7 +461,7 @@
     });
     Object.keys(art.EQUIP_LAYERS || {}).forEach(function (eqId) {
       const dirs = art.EQUIP_LAYERS[eqId] || {};
-      ['down', 'up', 'right'].forEach(function (d) {
+      ['down', 'up', 'right', 'frontDown', 'frontRight'].forEach(function (d) {
         if (dirs[d]) loadImageCached(dirs[d], function () { composeHeroSprites(); });
       });
     });
@@ -500,7 +500,10 @@
       const ctx = cvs.getContext('2d');
       ctx.clearRect(0, 0, size, size);
 
-      const capeImg = state.equipped.cape && eqLayers[state.equipped.cape] ? getLoadedImg(eqLayers[state.equipped.cape][dir]) : null;
+      const capeCfg = state.equipped.cape ? eqLayers[state.equipped.cape] : null;
+      const capeImg = capeCfg ? getLoadedImg(capeCfg[dir]) : null;
+      const capeFrontKey = dir === 'down' ? 'frontDown' : (dir === 'right' ? 'frontRight' : '');
+      const capeFrontImg = (capeCfg && capeFrontKey && capeCfg[capeFrontKey]) ? getLoadedImg(capeCfg[capeFrontKey]) : null;
       const bodyImg = getLoadedImg(bodyDirs[dir]);
       const headImg = state.equipped.head && eqLayers[state.equipped.head] ? getLoadedImg(eqLayers[state.equipped.head][dir]) : null;
       const wpnImg = state.equipped.weapon && eqLayers[state.equipped.weapon] ? getLoadedImg(eqLayers[state.equipped.weapon][dir]) : null;
@@ -510,6 +513,7 @@
       if (dir !== 'up' && capeImg) ctx.drawImage(capeImg, 0, 0, size, size);
       if (bodyImg) ctx.drawImage(bodyImg, 0, 0, size, size);
       else drawFallbackHeroShape(ctx, size, heroId);
+      if (dir !== 'up' && capeFrontImg) ctx.drawImage(capeFrontImg, 0, 0, size, size);
       if (headImg) ctx.drawImage(headImg, 0, 0, size, size);
       if (wpnImg) ctx.drawImage(wpnImg, 0, 0, size, size);
       if (dir === 'up' && capeImg) ctx.drawImage(capeImg, 0, 0, size, size);

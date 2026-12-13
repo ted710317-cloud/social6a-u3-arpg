@@ -181,6 +181,8 @@
         down: 'assets/sprites/equip/eq_cape_dragon_armor-down.png',
         up: 'assets/sprites/equip/eq_cape_dragon_armor-up.png',
         right: 'assets/sprites/equip/eq_cape_dragon_armor-right.png',
+        frontDown: 'assets/sprites/equip/eq_cape_dragon_armor_front-down.png',
+        frontRight: 'assets/sprites/equip/eq_cape_dragon_armor_front-right.png',
       },
       eq_aura_drone: {
         slot: 'aura',
