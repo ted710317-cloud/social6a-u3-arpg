@@ -710,6 +710,7 @@ button, input, select, textarea {
 .teacher-filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .teacher-filter-bar .dq-input { width: 130px; min-height: 38px; padding: 6px 10px; }
 .lobby-secondary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lobby-secondary-actions.lobby-secondary-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .login-error-msg {
   padding: 8px 12px; border-radius: 8px; background: rgba(224, 79, 62, 0.25);
   border: 1.5px solid var(--dq-danger); color: #FECACA; font-size: 0.86rem; font-weight: 700;
@@ -1197,6 +1198,35 @@ button, input, select, textarea {
 }
 .teacher-test-btn:hover { background: #6B21A8; border-color: #F5C63B; color: #FEF08A; }
 .teacher-test-btn.is-primary { background: #0D9488; border-color: #5EEAD4; color: #FFFFFF; }
+.opening-video-overlay {
+  position: fixed; inset: 0; z-index: 130;
+  background: #04060A;
+  display: flex; align-items: center; justify-content: center;
+  padding: env(safe-area-inset-top, 10px) env(safe-area-inset-right, 10px) env(safe-area-inset-bottom, 10px) env(safe-area-inset-left, 10px);
+}
+.opening-video-frame {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.opening-video-el {
+  max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; display: block; border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+}
+.opening-video-top-controls {
+  position: absolute; top: 14px; left: 14px; z-index: 3;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.opening-video-pill {
+  padding: 8px 14px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86); border: 2px solid var(--dq-gold-bright);
+  color: #FEF08A; font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+.opening-video-bottom-controls {
+  position: absolute; right: 16px; bottom: 16px; z-index: 3;
+}
+.opening-skip-btn { min-height: 40px; padding: 8px 16px; font-size: 0.92rem; }
 @media (max-width: 719px), (max-height: 700px) {
   .hero-switch-section { padding: 8px; margin-bottom: 10px; }
   .hero-switch-grid { gap: 6px; }
@@ -1418,6 +1448,7 @@ button, input, select, textarea {
   .lobby-label { font-size: 0.74rem; margin-bottom: 2px; }
   .dq-input { padding: 7px 10px; min-height: 36px; font-size: 0.88rem; }
   .lobby-secondary-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .lobby-secondary-actions.lobby-secondary-three > :last-child { grid-column: 1 / -1; }
   .joycon-left, .joycon-right {
     border-radius: 16px; padding: 6px; gap: 5px; border-left: none; border-right: none;
     touch-action: pan-y; justify-content: space-between;

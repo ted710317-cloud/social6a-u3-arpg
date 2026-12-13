@@ -148,12 +148,15 @@
                     <button type="submit" class="dq-btn dq-btn-primary" id="loginSubmitBtn">
                       <span class="dq-cursor" aria-hidden="true">▶</span>讀取進度 ／ 進入創角
                     </button>
-                    <div class="lobby-secondary-actions">
+                    <div class="lobby-secondary-actions lobby-secondary-three">
                       <button type="button" class="dq-btn dq-btn-gold" id="openTeacherFromTitleBtn">
                         👩‍🏫 教師進度榜
                       </button>
                       <button type="button" class="dq-btn" id="openSaveCodeFromTitleBtn">
                         🔑 匯入離線存檔碼
+                      </button>
+                      <button type="button" class="dq-btn" id="replayOpeningVideoBtn">
+                        🎬 重播開頭動畫
                       </button>
                     </div>
                   </form>
@@ -408,6 +411,20 @@
           <button type="button" class="dq-btn dq-btn-gold hidden" id="equipDragonSetBtn">🔥 一鍵穿戴黑龍套裝</button>
           <button type="button" class="dq-btn dq-btn-primary" id="stayUnit3Btn">🔍 繼續留在第三單元探索</button>
           <button type="button" class="dq-btn" id="unit4ReturnHomeBtn">🏠 返回主畫面</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 開頭動畫覆蓋層（載入即播，可靜音相容、開聲與略過） -->
+    <div class="opening-video-overlay" id="openingVideoOverlay" role="dialog" aria-modal="true" aria-label="遊戲開頭動畫">
+      <div class="opening-video-frame">
+        <video id="openingVideoEl" class="opening-video-el" src="./assets/video/intro.mp4" playsinline webkit-playsinline preload="auto"></video>
+        <div class="opening-video-top-controls">
+          <button type="button" class="opening-video-pill hidden" id="unmuteOpeningVideoBtn">🔊 點擊開啟聲音</button>
+          <button type="button" class="opening-video-pill hidden" id="playOpeningVideoBtn">▶ 播放動畫</button>
+        </div>
+        <div class="opening-video-bottom-controls">
+          <button type="button" class="dq-btn dq-btn-gold opening-skip-btn" id="skipOpeningVideoBtn">⏭️ 略過動畫</button>
         </div>
       </div>
     </div>

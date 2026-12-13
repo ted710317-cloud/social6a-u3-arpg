@@ -198,6 +198,7 @@
     battle: null,
     modalType: null,
     modalTab: 'landmarks',
+    openingVideoOpen: false,
     worldIntroActive: false,
     unit4PortalOpen: false,
     unit4PortalLatch: false,
@@ -3215,6 +3216,66 @@
     }).join('');
   }
 
+  function closeOpeningVideo() {
+    const ov = document.getElementById('openingVideoOverlay');
+    const video = document.getElementById('openingVideoEl');
+    state.openingVideoOpen = false;
+    if (video) {
+      try { video.pause(); video.currentTime = 0; } catch (_e) {}
+    }
+    if (ov) ov.classList.add('hidden');
+    blurActiveControl();
+  }
+
+  function startOpeningVideo(fromInit) {
+    const ov = document.getElementById('openingVideoOverlay');
+    const video = document.getElementById('openingVideoEl');
+    const unmuteBtn = document.getElementById('unmuteOpeningVideoBtn');
+    const playBtn = document.getElementById('playOpeningVideoBtn');
+    if (!ov || !video) return;
+    if (fromInit && window.U3_TEST_MODE) {
+      closeOpeningVideo();
+      return;
+    }
+
+    state.openingVideoOpen = true;
+    ov.classList.remove('hidden');
+    if (unmuteBtn) unmuteBtn.classList.add('hidden');
+    if (playBtn) playBtn.classList.add('hidden');
+    try { video.currentTime = 0; } catch (_e) {}
+
+    if (!video.dataset.u3Bound) {
+      video.dataset.u3Bound = '1';
+      video.addEventListener('ended', closeOpeningVideo);
+      video.addEventListener('error', closeOpeningVideo);
+      video.addEventListener('playing', function () {
+        if (playBtn) playBtn.classList.add('hidden');
+      });
+    }
+
+    video.muted = false;
+    video.volume = 1;
+    let playPromise;
+    try { playPromise = video.play(); } catch (err) { playPromise = Promise.reject(err); }
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () {
+        // 瀏覽器阻擋有聲自動播放時，自動降級為靜音自動播放＋顯示「點擊開啟聲音」
+        video.muted = true;
+        if (unmuteBtn) unmuteBtn.classList.remove('hidden');
+        try {
+          const mutedP = video.play();
+          if (mutedP && typeof mutedP.catch === 'function') {
+            mutedP.catch(function () {
+              if (playBtn) playBtn.classList.remove('hidden');
+            });
+          }
+        } catch (_e2) {
+          if (playBtn) playBtn.classList.remove('hidden');
+        }
+      });
+    }
+  }
+
   function isUnit4PortalUnlocked() {
     if (state.zoneId !== 'zone_5_future') return false;
     const zDef = getZoneDef('zone_5_future');
@@ -3416,6 +3477,13 @@
       const activeTag = (document.activeElement && document.activeElement.tagName) || '';
       if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
 
+      if (state.openingVideoOpen) {
+        if (!ev.repeat && (ev.code === 'Escape' || ev.code === 'Enter' || ev.key === 'Escape' || ev.key === 'Enter')) {
+          ev.preventDefault();
+          closeOpeningVideo();
+        }
+        return;
+      }
       if (state.worldIntroActive) {
         if (!ev.repeat && (ev.code === 'Space' || ev.code === 'Enter' || ev.key === ' ' || ev.key === 'Enter')) {
           ev.preventDefault();
@@ -3686,7 +3754,32 @@
       else if ((id === 'returnHomeTopBtn' || id === 'returnHomeCodexBtn') && state.started) returnToSlotHome();
       else if (id === 'openTeacherBtn' || id === 'openTeacherFromTitleBtn') openModal('teacher');
       else if (id === 'openSaveCodeFromTitleBtn' || id === 'openSaveCodeInModalBtn') openModal('savecode');
-      else if (id === 'startAdventureBtn') closeWorldIntro();
+      else if (id === 'skipOpeningVideoBtn') closeOpeningVideo();
+      else if (id === 'replayOpeningVideoBtn') startOpeningVideo(false);
+      else if (id === 'unmuteOpeningVideoBtn') {
+        const video = document.getElementById('openingVideoEl');
+        if (video) {
+          video.muted = false;
+          video.volume = 1;
+          video.play().catch(function () {});
+        }
+        target.classList.add('hidden');
+        const pb = document.getElementById('playOpeningVideoBtn');
+        if (pb) pb.classList.add('hidden');
+      } else if (id === 'playOpeningVideoBtn') {
+        const video = document.getElementById('openingVideoEl');
+        const ub = document.getElementById('unmuteOpeningVideoBtn');
+        if (video) {
+          video.muted = false;
+          video.volume = 1;
+          video.play().catch(function () {
+            video.muted = true;
+            if (ub) ub.classList.remove('hidden');
+            return video.play();
+          }).catch(function () {});
+        }
+        target.classList.add('hidden');
+      } else if (id === 'startAdventureBtn') closeWorldIntro();
       else if (id === 'stayUnit3Btn') closeUnit4PortalOverlay();
       else if (id === 'equipDragonSetBtn') {
         equipDragonSet();
@@ -3878,6 +3971,7 @@
 
   function ensureTestSandboxStarted() {
     if (!window.U3_TEST_MODE) return;
+    closeOpeningVideo();
     if (state.started) {
       closeWorldIntro();
       closeUnit4PortalOverlay();
@@ -3934,6 +4028,7 @@
     }
 
     if (params.get('mode') === 'teacher') openModal('teacher');
+    startOpeningVideo(true);
 
     let lastMs = performance.now();
     function loop(nowMs) {
