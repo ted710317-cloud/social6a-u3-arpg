@@ -3568,6 +3568,16 @@
     openWorldIntro();
   }
 
+  function setTestMenuOpen(open) {
+    const drawer = document.getElementById('testMenuDrawer');
+    const toggle = document.getElementById('testMenuToggleBtn');
+    if (drawer) drawer.classList.toggle('hidden', !open);
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.textContent = open ? '▴ 收合選單' : '▾ 測試選單';
+    }
+  }
+
   /* ---------- 虛擬搖桿與事件綁定 ---------- */
   function setupControls() {
     const analogWrap = document.querySelector('.analog-joystick');
@@ -3691,6 +3701,8 @@
         openModal('equip');
       } else if (ev.code === 'Escape' && state.modalType) {
         closeModal();
+      } else if (ev.code === 'Escape' && window.U3_TEST_MODE) {
+        setTestMenuOpen(false);
       }
     });
     window.addEventListener('keyup', function (ev) {
@@ -3917,6 +3929,9 @@
     });
 
     document.addEventListener('click', function (ev) {
+      if (window.U3_TEST_MODE && !ev.target.closest('#teacherTestBar')) {
+        setTestMenuOpen(false);
+      }
       const target = ev.target.closest('button');
       if (!target) { if (ev.target.id === 'modalBackdrop') closeModal(); return; }
       const id = target.id;
@@ -3964,8 +3979,14 @@
         showToast('🔥 已穿戴全套【黑龍套裝】！揮劍可釋放紅色龍焰！');
       }
       else if (id === 'unit4ReturnHomeBtn') { closeUnit4PortalOverlay(); returnToSlotHome(); }
-      else if (id === 'testQuickEnterBtn' && window.U3_TEST_MODE) {
+      else if (id === 'testMenuToggleBtn' && window.U3_TEST_MODE) {
+        const drawer = document.getElementById('testMenuDrawer');
+        const nextOpen = drawer ? drawer.classList.contains('hidden') : false;
+        setTestMenuOpen(nextOpen);
+      } else if ((id === 'testQuickEnterBtn' || target.hasAttribute('data-test-quick-enter')) && window.U3_TEST_MODE) {
         ensureTestSandboxStarted();
+        setTestMenuOpen(false);
+        blurActiveControl();
         showToast('🧪 已一鍵進入教師開發測試沙盒！');
       } else if (id === 'testWarpBossBtn' && window.U3_TEST_MODE) {
         ensureTestSandboxStarted();
@@ -3979,6 +4000,8 @@
         } else {
           showToast('ℹ️ 本區魔王已擊敗，可按「測試擊敗本區魔王」或切換其他關卡');
         }
+        setTestMenuOpen(false);
+        blurActiveControl();
       } else if (id === 'testDefeatBossBtn' && window.U3_TEST_MODE) {
         ensureTestSandboxStarted();
         const boss = state.zoneMonsters.find(function (m) { return m.isBoss && !m.defeated; });
@@ -3992,18 +4015,24 @@
         } else {
           showToast('✅ 本區魔王已擊敗！');
         }
+        setTestMenuOpen(false);
+        blurActiveControl();
       } else if (id === 'testHealCoinsBtn' && window.U3_TEST_MODE) {
         ensureTestSandboxStarted();
         state.hp = getMaxHp();
         state.coins += 500;
         updateHud();
         showToast('❤️ 已補滿體力並 +500 金幣！');
+        setTestMenuOpen(false);
+        blurActiveControl();
       } else if (target.hasAttribute('data-test-zone') && window.U3_TEST_MODE) {
         ensureTestSandboxStarted();
         closeModal();
         const zid = target.getAttribute('data-test-zone');
         if (zid && zid !== state.zoneId) enterZone(zid, 'next');
         showToast('🧪 已切換至 ' + (getZoneDef(zid).name || zid));
+        setTestMenuOpen(false);
+        blurActiveControl();
       }
       else if (id === 'modalCloseBtn') closeModal();
       else if (id === 'landmarkConfirmBtn') confirmLandmarkCard();

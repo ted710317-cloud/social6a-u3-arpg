@@ -32,18 +32,32 @@
 </head>
 <body>
   <div class="rpg-shell">
-    <!-- 🧪 教師開發測試專用工具列（僅存在於 teacher-test.html） -->
+    <!-- 🧪 教師開發測試專用單行精簡控制列＋懸浮下拉選單（不壓縮遊戲畫面） -->
     <div class="teacher-test-bar" id="teacherTestBar" role="region" aria-label="教師開發測試工具列">
-      <span class="teacher-test-badge">🧪 教師開發測試版（不寫入學生雲端）</span>
-      <button type="button" class="teacher-test-btn is-primary" id="testQuickEnterBtn">🚀 一鍵快速進場</button>
-      <button type="button" class="teacher-test-btn" data-test-zone="zone_1_energy">1區・能源</button>
-      <button type="button" class="teacher-test-btn" data-test-zone="zone_2_biotech">2區・生技</button>
-      <button type="button" class="teacher-test-btn" data-test-zone="zone_3_media">3區・媒體</button>
-      <button type="button" class="teacher-test-btn" data-test-zone="zone_4_ai_sec">4區・資安</button>
-      <button type="button" class="teacher-test-btn" data-test-zone="zone_5_future">5區・未來巨龍</button>
-      <button type="button" class="teacher-test-btn" id="testWarpBossBtn">👑 傳送至本區魔王旁</button>
-      <button type="button" class="teacher-test-btn" id="testDefeatBossBtn">⚔️ 測試擊敗本區魔王</button>
-      <button type="button" class="teacher-test-btn" id="testHealCoinsBtn">❤️ 補滿血＋500🪙</button>
+      <div class="teacher-test-bar-row">
+        <span class="teacher-test-badge">🧪 教師測試<span class="teacher-test-note">（不寫入學生雲端）</span></span>
+        <div class="teacher-test-quick-actions">
+          <button type="button" class="teacher-test-btn is-primary" id="testQuickEnterBtn">🚀 快速進場</button>
+          <button type="button" class="teacher-test-btn is-toggle" id="testMenuToggleBtn" aria-expanded="false" aria-controls="testMenuDrawer">▾ 測試選單</button>
+        </div>
+      </div>
+      <div class="teacher-test-dropdown hidden" id="testMenuDrawer" role="menu" aria-label="教師測試功能選單">
+        <div class="teacher-test-dropdown-note">🧪 教師開發測試沙盒（不寫入正式班級雲端存檔）</div>
+        <div class="teacher-test-dropdown-grid">
+          <button type="button" class="teacher-test-btn is-primary" data-test-quick-enter="1">🚀 一鍵快速進場</button>
+          <button type="button" class="teacher-test-btn" id="testHealCoinsBtn">❤️ 補滿血＋500🪙</button>
+          <button type="button" class="teacher-test-btn" id="testWarpBossBtn">👑 傳送至本區魔王旁</button>
+          <button type="button" class="teacher-test-btn" id="testDefeatBossBtn">⚔️ 測試擊敗本區魔王</button>
+        </div>
+        <div class="teacher-test-dropdown-label">🗺️ 關卡快速跳轉</div>
+        <div class="teacher-test-dropdown-grid">
+          <button type="button" class="teacher-test-btn" data-test-zone="zone_1_energy">1區・能源</button>
+          <button type="button" class="teacher-test-btn" data-test-zone="zone_2_biotech">2區・生技</button>
+          <button type="button" class="teacher-test-btn" data-test-zone="zone_3_media">3區・媒體</button>
+          <button type="button" class="teacher-test-btn" data-test-zone="zone_4_ai_sec">4區・資安</button>
+          <button type="button" class="teacher-test-btn" data-test-zone="zone_5_future">5區・未來巨龍</button>
+        </div>
+      </div>
     </div>
 
     <div class="switch-console">
