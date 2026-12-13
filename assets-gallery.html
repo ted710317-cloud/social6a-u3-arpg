@@ -176,6 +176,7 @@
       const heroCards = (content.HEROES || []).map(function (h) {
         const portrait = art.PORTRAITS && art.PORTRAITS[h.id];
         const body = (art.HERO_BODIES && art.HERO_BODIES[h.id]) || {};
+        const dragonBody = (art.HERO_DRAGON_BODIES && art.HERO_DRAGON_BODIES[h.id]) || {};
         return '<article class="asset-card">' +
           '<div class="card-title-row"><span class="card-name">' + esc(h.fullName || h.name) + '</span><span class="card-badge">' + esc(h.archetype || h.id) + '</span></div>' +
           '<div class="thumb-strip">' +
@@ -183,13 +184,16 @@
             thumbCell('正面 down', body.down, true) +
             thumbCell('背面 up', body.up, true) +
             thumbCell('側面 right', body.right, true) +
+            thumbCell('黑龍重甲 down', dragonBody.down, true) +
+            thumbCell('黑龍重甲 up', dragonBody.up, true) +
+            thumbCell('黑龍重甲 right', dragonBody.right, true) +
           '</div>' +
-          '<div class="path-code">' + esc([portrait, body.down, body.up, body.right].filter(Boolean).join(' ｜ ')) + '</div>' +
+          '<div class="path-code">' + esc([portrait, body.down, dragonBody.down].filter(Boolean).join(' ｜ ')) + '</div>' +
         '</article>';
       }).join('');
 
       html += '<section class="section-block" data-section="heroes">' +
-        '<h2 class="section-title"><span>🖼️ 遊戲封面與 3 位出戰主角</span><span class="card-badge">封面 + 3 位主角（各 4 張圖）</span></h2>' +
+        '<h2 class="section-title"><span>🖼️ 遊戲封面與 3 位出戰主角</span><span class="card-badge">封面 + 3 位主角（含黑龍重甲三向造型）</span></h2>' +
         '<div class="asset-card" style="margin-bottom:12px;">' +
           '<div class="card-title-row"><span class="card-name">遊戲封面圖（assets/cover.jpg）</span><span class="card-badge">1280×720</span></div>' +
           '<div class="cover-well"><img src="assets/cover.jpg" alt="遊戲封面"></div>' +

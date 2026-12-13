@@ -55,6 +55,27 @@
       },
     },
 
+    HERO_DRAGON_BODIES: {
+      zhen: {
+        name: '朕老師（黑龍重甲）',
+        down: 'assets/sprites/heroes/zhen_dragon-down.png',
+        up: 'assets/sprites/heroes/zhen_dragon-up.png',
+        right: 'assets/sprites/heroes/zhen_dragon-right.png',
+      },
+      boy: {
+        name: '男學生・阿凱（黑龍重甲）',
+        down: 'assets/sprites/heroes/boy_dragon-down.png',
+        up: 'assets/sprites/heroes/boy_dragon-up.png',
+        right: 'assets/sprites/heroes/boy_dragon-right.png',
+      },
+      girl: {
+        name: '女學生・小蓮（黑龍重甲）',
+        down: 'assets/sprites/heroes/girl_dragon-down.png',
+        up: 'assets/sprites/heroes/girl_dragon-up.png',
+        right: 'assets/sprites/heroes/girl_dragon-right.png',
+      },
+    },
+
     EQUIP_LAYERS: {
       eq_head_ar: {
         slot: 'head',

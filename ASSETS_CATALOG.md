@@ -2,7 +2,7 @@
 
 線上視覺化圖片一覽網頁：[assets-gallery.html](https://ted710317-cloud.github.io/social6a-u3-arpg/assets-gallery.html)
 
-資料來源：`js/art_manifest.js`、`data/world_content.js`（共 236 項 PNG 清單登錄資源 ＋ 遊戲封面 `assets/cover.jpg`）。
+資料來源：`js/art_manifest.js`、`data/world_content.js`（共 245 項 PNG 清單登錄資源 ＋ 遊戲封面 `assets/cover.jpg`）。
 
 ---
 
@@ -23,6 +23,14 @@
 | `zhen` | 朕老師 | ⚖️ 均衡領隊型 | `assets/portraits/hero-zhen-portrait.png` | `assets/sprites/heroes/zhen-down.png`<br>`assets/sprites/heroes/zhen-up.png`<br>`assets/sprites/heroes/zhen-right.png` |
 | `boy` | 男學生・阿凱 | ⚡ 疾風先鋒型 | `assets/portraits/hero-boy-portrait.png` | `assets/sprites/heroes/boy-down.png`<br>`assets/sprites/heroes/boy-up.png`<br>`assets/sprites/heroes/boy-right.png` |
 | `girl` | 女學生・小蓮 | 🛡️ 韌性探索型 | `assets/portraits/hero-girl-portrait.png` | `assets/sprites/heroes/girl-down.png`<br>`assets/sprites/heroes/girl-up.png`<br>`assets/sprites/heroes/girl-right.png` |
+
+### 2.1 三位主角專屬「黑龍重甲」一體成形造型（穿戴 `eq_cape_dragon_armor` 時自動切換）
+
+| ID | 角色造型 | 規格 | 紙娃娃三向圖（down / up / right） |
+|---|---|---|---|
+| `zhen_dragon` | 朕老師（黑龍重甲） | 192×192 RGBA | `assets/sprites/heroes/zhen_dragon-down.png`<br>`assets/sprites/heroes/zhen_dragon-up.png`<br>`assets/sprites/heroes/zhen_dragon-right.png` |
+| `boy_dragon` | 男學生・阿凱（黑龍重甲） | 192×192 RGBA | `assets/sprites/heroes/boy_dragon-down.png`<br>`assets/sprites/heroes/boy_dragon-up.png`<br>`assets/sprites/heroes/boy_dragon-right.png` |
+| `girl_dragon` | 女學生・小蓮（黑龍重甲） | 192×192 RGBA | `assets/sprites/heroes/girl_dragon-down.png`<br>`assets/sprites/heroes/girl_dragon-up.png`<br>`assets/sprites/heroes/girl_dragon-right.png` |
 
 ---
 
