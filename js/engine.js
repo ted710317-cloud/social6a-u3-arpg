@@ -4021,6 +4021,13 @@
 
   /* ---------- 初始化與 60fps 主迴圈 ---------- */
   function init() {
+    try {
+      const ua = navigator.userAgent || '';
+      const isIphone = /iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && window.innerWidth <= 719);
+      if (isIphone && !window.navigator.standalone && document.body) {
+        document.body.classList.add('is-ios-safari');
+      }
+    } catch (_e) {}
     preloadAllArt();
     setupControls();
 

@@ -1344,22 +1344,26 @@ button, input, select, textarea {
 
 @media (orientation: portrait) and (max-width: 719px) {
   :root { --analog-base-size: 84px; --analog-knob-size: 36px; --ab-btn-size: 44px; }
+  html, body { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
   body:has(.rpg-shell):not(:has(.title-overlay:not(.hidden))):not(:has(.battle-overlay:not(.hidden))) {
-    height: 100dvh; max-height: 100dvh; overflow: hidden;
+    height: 100dvh; height: 100svh; max-height: 100dvh; max-height: 100svh; overflow: hidden;
   }
   .rpg-shell {
-    height: 100dvh; max-height: 100dvh; overflow: hidden;
-    justify-content: flex-start; box-sizing: border-box; width: 100%;
+    height: 100dvh; height: 100svh; max-height: 100dvh; max-height: 100svh; overflow: hidden;
+    justify-content: flex-start; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
     padding: max(4px, env(safe-area-inset-top)) 4px max(4px, env(safe-area-inset-bottom));
     gap: 0;
   }
+  body.is-ios-safari .rpg-shell {
+    padding-bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 20px));
+  }
   .rpg-shell:has(.title-overlay:not(.hidden)),
   .rpg-shell:has(.battle-overlay:not(.hidden)) {
-    height: auto; max-height: none; min-height: 100dvh; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    height: auto; max-height: none; min-height: 100svh; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
   }
   .orientation-hint, .portrait-rotate-overlay, .teacher-watermark-bar { display: none !important; }
   .switch-console {
-    width: 100%; max-width: 100%; height: 100%; min-height: 0; box-sizing: border-box;
+    width: 100%; max-width: 100%; min-width: 0; height: 100%; min-height: 0; box-sizing: border-box;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: "screen screen" "left right";
@@ -1429,21 +1433,21 @@ button, input, select, textarea {
   .battle-quiz-panel .dq-btn { min-height: 34px; padding: 4px 10px; font-size: 0.82rem; }
   .explanation-box, .wrong-hint-banner { padding: 8px 10px; font-size: 0.9rem; line-height: 1.42; }
   .switch-screen {
-    grid-area: screen; width: 100%; height: 100%; min-height: 0;
+    grid-area: screen; width: 100%; max-width: 100%; min-width: 0; height: 100%; min-height: 0; box-sizing: border-box;
     border-radius: 14px; border-width: 3px; padding: 4px; gap: 4px; overflow: hidden;
   }
   .switch-console:has(.title-overlay:not(.hidden)) .switch-screen,
   .switch-console:has(.battle-overlay:not(.hidden)) .switch-screen {
     height: auto; overflow: visible;
   }
-  .rpg-stage { width: 100%; flex: 1 1 auto; min-height: 0; }
-  .rpg-topbar { padding: 3px 6px; gap: 4px; flex-wrap: nowrap; }
+  .rpg-stage { width: 100%; max-width: 100%; min-width: 0; flex: 1 1 auto; min-height: 0; }
+  .rpg-topbar { padding: 3px 6px; gap: 4px; flex-wrap: nowrap; min-width: 0; max-width: 100%; box-sizing: border-box; }
   .rpg-topbar .seal-stamp { display: none; }
   .topbar-left { flex: 1; min-width: 0; flex-wrap: nowrap; gap: 4px; }
   .topbar-right { flex-shrink: 0; flex-wrap: nowrap; gap: 3px; }
-  .rpg-title { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .zone-pill, .timer-pill, .top-mini-pill { padding: 2px 5px; font-size: 0.66rem; white-space: nowrap; }
-  .zelda-hud { grid-template-columns: 0.9fr 1.2fr; gap: 3px 6px; padding: 3px 6px; }
+  .rpg-title { display: none; }
+  .zone-pill, .timer-pill, .top-mini-pill { padding: 2px 5px; font-size: 0.68rem; white-space: nowrap; }
+  .zelda-hud { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr); gap: 3px 6px; padding: 3px 6px; min-width: 0; max-width: 100%; box-sizing: border-box; }
   .zelda-item-frame { width: 28px; height: 28px; }
   .zelda-item-frame img { width: 22px; height: 22px; }
   .zelda-magic-label { font-size: 0.65rem; }
@@ -1455,7 +1459,7 @@ button, input, select, textarea {
   .z-heart { width: 12px; height: 11px; }
   .zelda-hud-counters { gap: 4px; }
   .z-counter { padding: 2px 6px; font-size: 0.7rem; gap: 3px; }
-  .game-viewport { flex: 1 1 auto; min-height: 0; height: 100%; padding: 4px; overflow: hidden; -webkit-overflow-scrolling: auto; }
+  .game-viewport { flex: 1 1 auto; min-height: 0; min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; height: 100%; padding: 4px; overflow: hidden; -webkit-overflow-scrolling: auto; }
   .game-viewport:has(.title-overlay:not(.hidden)),
   .game-viewport:has(.battle-overlay:not(.hidden)) {
     height: auto; max-height: none; overflow: visible;
@@ -1544,27 +1548,33 @@ button, input, select, textarea {
 
   /* 地標卡、NPC 對話框、共用彈窗：全螢幕可滑動，不被下方握把遮擋 */
   .landmark-overlay { position: fixed; inset: 8px; z-index: 75; padding: 0; }
-  .landmark-card { max-height: calc(100dvh - 16px); overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 10px 12px; gap: 6px; }
+  body.is-ios-safari .landmark-overlay { bottom: max(44px, calc(env(safe-area-inset-bottom, 0px) + 22px)); }
+  .landmark-card { max-height: calc(100svh - 16px); overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 10px 12px; gap: 6px; }
   .landmark-art-box { width: 92px; height: 92px; margin: 0 auto; }
   .landmark-title { font-size: 1.06rem; }
   .landmark-block { padding: 7px 9px; font-size: 0.88rem; line-height: 1.45; }
   .dialog-overlay {
     position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); top: auto;
-    width: auto; max-width: calc(100vw - 16px); box-sizing: border-box;
-    z-index: 90; max-height: calc(100dvh - 16px); margin: 0;
+    width: auto; max-width: calc(100vw - 16px); min-width: 0; box-sizing: border-box;
+    z-index: 90; max-height: calc(100svh - 16px); margin: 0;
+  }
+  body.is-ios-safari .dialog-overlay {
+    bottom: max(44px, calc(env(safe-area-inset-bottom, 0px) + 22px));
+    max-height: calc(100svh - 56px);
   }
   .dialog-box {
-    width: 100%; max-width: 100%; box-sizing: border-box;
-    max-height: calc(100dvh - 16px); overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    max-height: 100%; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
     padding: 10px 12px; gap: 6px;
   }
-  .dialog-main-row { gap: 10px; min-width: 0; width: 100%; }
+  .dialog-main-row { gap: 10px; min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
   .dialog-portrait-wrap { width: 48px; height: 48px; }
-  .dialog-content-col { flex: 1 1 0; min-width: 0; }
-  .dialog-speaker { font-size: 0.96rem; }
-  .dialog-text { font-size: 0.96rem; line-height: 1.48; overflow-wrap: anywhere; word-break: break-word; }
-  .dialog-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+  .dialog-content-col { flex: 1 1 0; min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .dialog-speaker { font-size: 0.96rem; min-width: 0; overflow-wrap: anywhere; }
+  .dialog-text { font-size: 0.96rem; line-height: 1.48; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+  .dialog-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; }
   .dialog-prompt { font-size: 0.84rem; white-space: normal; }
   .modal-backdrop { padding: 8px; }
-  .modal-dialog { max-height: calc(100dvh - 16px); padding: 12px; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  body.is-ios-safari .modal-backdrop { padding-bottom: max(44px, calc(env(safe-area-inset-bottom, 0px) + 22px)); }
+  .modal-dialog { max-height: calc(100svh - 16px); padding: 12px; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 }
