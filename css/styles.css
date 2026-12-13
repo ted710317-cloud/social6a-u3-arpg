@@ -1174,27 +1174,41 @@ button, input, select, textarea {
 }
 
 @media (orientation: portrait) and (max-width: 719px) {
-  :root { --analog-base-size: 92px; --analog-knob-size: 40px; --ab-btn-size: 52px; }
-  .rpg-shell { height: auto; min-height: 100dvh; justify-content: flex-start; padding: 6px; overflow-y: auto; }
-  .orientation-hint { display: flex; padding: 5px 10px; font-size: 0.74rem; width: 100%; }
+  :root { --analog-base-size: 84px; --analog-knob-size: 36px; --ab-btn-size: 44px; }
+  .rpg-shell { height: auto; min-height: 100dvh; justify-content: flex-start; padding: 4px; gap: 0; overflow-y: auto; }
+  .orientation-hint, .portrait-rotate-overlay, .teacher-watermark-bar { display: none !important; }
   .switch-console {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "hint hint" "screen screen" "left right";
-    gap: 8px; border-radius: 18px; overflow: visible; touch-action: pan-y;
+    grid-template-areas: "screen screen" "left right";
+    gap: 6px; border-radius: 16px; overflow: visible; touch-action: pan-y;
   }
   .switch-screen {
-    grid-area: screen; width: 100%; border-radius: 16px; border-width: 4px; padding: 6px; gap: 5px;
+    grid-area: screen; width: 100%; border-radius: 14px; border-width: 3px; padding: 4px; gap: 4px;
     overflow: visible;
   }
   .rpg-stage { width: 100%; }
-  .rpg-topbar { padding: 4px 8px; gap: 4px; }
-  .rpg-title { font-size: 0.82rem; }
-  .zone-pill, .timer-pill, .top-mini-pill { padding: 2px 7px; font-size: 0.7rem; }
-  .zelda-hud { gap: 4px 6px; padding: 4px 8px; }
-  .game-viewport { min-height: 220px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  .rpg-topbar { padding: 3px 6px; gap: 4px; flex-wrap: nowrap; }
+  .rpg-topbar .seal-stamp { display: none; }
+  .topbar-left { flex: 1; min-width: 0; flex-wrap: nowrap; gap: 4px; }
+  .topbar-right { flex-shrink: 0; flex-wrap: nowrap; gap: 3px; }
+  .rpg-title { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .zone-pill, .timer-pill, .top-mini-pill { padding: 2px 5px; font-size: 0.66rem; white-space: nowrap; }
+  .zelda-hud { grid-template-columns: 0.9fr 1.2fr; gap: 3px 6px; padding: 3px 6px; }
+  .zelda-item-frame { width: 28px; height: 28px; }
+  .zelda-item-frame img { width: 22px; height: 22px; }
+  .zelda-magic-label { font-size: 0.65rem; }
+  .zelda-magic-track { height: 6px; }
+  .zelda-life-header { gap: 4px; }
+  .zelda-life-title { font-size: 0.6rem; }
+  .zelda-hp-num { font-size: 0.64rem; }
+  .zelda-hearts-row { gap: 1px; flex-wrap: nowrap; overflow: hidden; }
+  .z-heart { width: 12px; height: 11px; }
+  .zelda-hud-counters { gap: 4px; }
+  .z-counter { padding: 2px 6px; font-size: 0.7rem; gap: 3px; }
+  .game-viewport { min-height: 185px; padding: 4px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   .game-viewport:not(:has(.title-overlay:not(.hidden))):not(:has(.battle-overlay:not(.hidden))) {
     aspect-ratio: 16 / 10;
-    max-height: 48dvh;
+    max-height: 225px;
   }
   .game-viewport:has(.title-overlay:not(.hidden)),
   .game-viewport:has(.battle-overlay:not(.hidden)) {
@@ -1204,14 +1218,17 @@ button, input, select, textarea {
   .title-overlay { align-items: flex-start; padding: 4px; }
   .cover-title-card { max-height: none; overflow: visible; }
   .joycon-left, .joycon-right {
-    border-radius: 18px; padding: 10px 8px; gap: 8px; border-left: none; border-right: none;
-    touch-action: pan-y;
+    border-radius: 16px; padding: 6px; gap: 5px; border-left: none; border-right: none;
+    touch-action: pan-y; justify-content: space-between;
   }
   .joycon-left { grid-area: left; }
   .joycon-right { grid-area: right; }
-  .joycon-rail-badge, .keyboard-hint, #analogStatusPill { display: none; }
-  .joycon-btn, .joycon-mini-btn { min-height: 38px; font-size: 0.76rem; padding: 4px 6px; }
-  .switch-ab-cluster { width: 108px; height: 108px; }
+  .joycon-rail-badge, .keyboard-hint, .joycon-prompt-pill { display: none !important; }
+  .joycon-util-stack:first-of-type { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .joycon-btn { min-height: 30px; font-size: 0.68rem; padding: 3px 4px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .joycon-mini-btn { width: 100%; min-height: 34px; font-size: 0.74rem; padding: 4px 6px; }
+  .analog-joystick { padding: 2px; gap: 0; }
+  .switch-ab-cluster { width: 96px; height: 96px; }
   .hero-picker-grid.three-cols, .slot-cards-grid { grid-template-columns: 1fr; }
   .char-reroll-panel { grid-template-columns: 1fr; }
 }
