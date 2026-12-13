@@ -3303,10 +3303,21 @@
     if (btn) setTimeout(function () { try { btn.focus(); } catch (_e) {} }, 40);
   }
 
+  function resetViewportScroll() {
+    try {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      const gv = document.querySelector('.game-viewport');
+      if (gv) gv.scrollTop = 0;
+    } catch (_e) {}
+  }
+
   function closeWorldIntro() {
     const ov = document.getElementById('worldIntroOverlay');
     state.worldIntroActive = false;
     if (ov) ov.classList.add('hidden');
+    resetViewportScroll();
     if (state.started) AudioEngine.startBgm();
     blurActiveControl();
   }
@@ -3357,6 +3368,7 @@
     state.started = false;
     state.pendingResetAction = null;
     blurActiveControl();
+    resetViewportScroll();
     showTitlePane('slotSelectStepPane');
     renderSlotSelectUI();
     showToast('🏠 已安全存檔並返回個人冒險紀錄室！');
@@ -3387,6 +3399,7 @@
     bakeZoneTerrain(state.zoneId);
     updateHud();
     blurActiveControl();
+    resetViewportScroll();
     window.U3_SAVE.startAutoSaveLoop(buildSaveRecord);
     openWorldIntro();
   }
