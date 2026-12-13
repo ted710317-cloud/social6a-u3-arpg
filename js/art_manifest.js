@@ -147,6 +147,13 @@
         up: 'assets/sprites/equip/eq_wpn_black_dragon_sword-up.png',
         right: 'assets/sprites/equip/eq_wpn_black_dragon_sword-right.png',
       },
+      eq_wpn_bamboo_brush: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_bamboo_brush-down.png',
+        up: 'assets/sprites/equip/eq_wpn_bamboo_brush-up.png',
+        right: 'assets/sprites/equip/eq_wpn_bamboo_brush-right.png',
+      },
       eq_off_shield: {
         slot: 'offhand',
         layer: 4,
@@ -214,6 +221,7 @@
       eq_head_dragon_helm: 'assets/sprites/icons/eq_head_dragon_helm.png',
       eq_cape_dragon_armor: 'assets/sprites/icons/eq_cape_dragon_armor.png',
       eq_wpn_black_dragon_sword: 'assets/sprites/icons/eq_wpn_black_dragon_sword.png',
+      eq_wpn_bamboo_brush: 'assets/sprites/icons/eq_wpn_bamboo_brush.png',
     },
 
     NPC_SPRITES: {
@@ -326,6 +334,7 @@
       eq_wpn_fire_wand: 'assets/sprites/weapons/wpn_fire_wand.png',
       eq_wpn_ice_wand: 'assets/sprites/weapons/wpn_ice_wand.png',
       eq_wpn_black_dragon_sword: 'assets/sprites/weapons/wpn_black_dragon_sword.png',
+      eq_wpn_bamboo_brush: 'assets/sprites/weapons/wpn_bamboo_brush.png',
     },
   };
 })();

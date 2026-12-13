@@ -2355,6 +2355,9 @@
       } else if (pr.kind === 'ice' && Math.random() < 0.85) {
         const ic = Math.random() < 0.5 ? '#E0F2FE' : '#7DD3FC';
         state.particles.push({ x: pr.x - pr.vx * 0.015, y: pr.y - pr.vy * 0.015, vx: (Math.random() - 0.5) * 1.6, vy: (Math.random() - 0.5) * 1.6, color: ic, until: nowMs + 260 });
+      } else if (pr.kind === 'ink' && Math.random() < 0.9) {
+        const inkC = Math.random() < 0.5 ? '#0F172A' : (Math.random() < 0.5 ? '#1E293B' : '#64748B');
+        state.particles.push({ x: pr.x - pr.vx * 0.018, y: pr.y - pr.vy * 0.018, vx: (Math.random() - 0.5) * 1.8, vy: (Math.random() - 0.5) * 1.8, color: inkC, until: nowMs + 260 });
       }
 
       // 撞牆或超過射程
@@ -2369,6 +2372,11 @@
       // 遠距擊中草叢／木箱
       const hitProp = state.zoneProps.find(function (p) { return !p.cut && Math.hypot(p.x - pr.x, p.y - pr.y) <= 0.65; });
       if (hitProp) {
+        if (pr.kind === 'ink') {
+          for (let k = 0; k < 5; k += 1) {
+            state.particles.push({ x: hitProp.x, y: hitProp.y, vx: (Math.random() - 0.5) * 3.8, vy: (Math.random() - 0.5) * 3.8, color: k % 2 === 0 ? '#0F172A' : '#64748B', until: nowMs + 320 });
+          }
+        }
         cutPropBySlash(hitProp, nowMs);
         state.projectiles.splice(pi, 1);
         continue;
@@ -2391,6 +2399,11 @@
           hitMon.flashUntil = nowMs + 220;
           for (let k = 0; k < (isDragon ? 8 : 5); k += 1) {
             state.particles.push({ x: hitMon.x, y: hitMon.y, vx: (Math.random() - 0.5) * 4.5, vy: -1 - Math.random() * 2.5, color: isDragon ? (k % 2 === 0 ? '#EF4444' : '#FCA5A5') : '#F97316', until: nowMs + 380 });
+          }
+        } else if (pr.kind === 'ink') {
+          hitMon.flashUntil = nowMs + 180;
+          for (let k = 0; k < 6; k += 1) {
+            state.particles.push({ x: hitMon.x, y: hitMon.y, vx: (Math.random() - 0.5) * 4.2, vy: (Math.random() - 0.5) * 4.2, color: k % 2 === 0 ? '#0F172A' : '#64748B', until: nowMs + 360 });
           }
         }
         state.projectiles.splice(pi, 1);
@@ -2499,8 +2512,9 @@
     const isFireWand = hasEquippedSkill('range_fire_magic') || wId === 'eq_wpn_fire_wand';
     const isIceWand = hasEquippedSkill('range_ice_magic') || wId === 'eq_wpn_ice_wand';
     const isDragonSword = hasEquippedSkill('range_dragon_flame') || wId === 'eq_wpn_black_dragon_sword';
+    const isBambooBrush = hasEquippedSkill('range_ink') || wId === 'eq_wpn_bamboo_brush';
     const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
-    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword') ? wId : 'starter');
+    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush') ? wId : 'starter');
     const colorMap = {
       eq_wpn_ai_saber: '#38BDF8',
       eq_wpn_wave_blade: '#10B981',
@@ -2511,10 +2525,12 @@
       eq_wpn_fire_wand: '#F97316',
       eq_wpn_ice_wand: '#7DD3FC',
       eq_wpn_black_dragon_sword: '#EF4444',
+      eq_wpn_bamboo_brush: '#1E293B',
       starter: '#FACC15'
     };
     const color = colorMap[weaponKey] || '#FACC15';
-    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, weaponKey: weaponKey, isDragonFlame: isDragonSword, aimOnly: isBow, bornMs: now, until: now + 250 };
+    const secondaryColor = isDragonSword ? '#FCA5A5' : (isBambooBrush ? '#64748B' : '#FFFFFF');
+    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, secondaryColor: secondaryColor, weaponKey: weaponKey, isDragonFlame: isDragonSword, aimOnly: isBow, bornMs: now, until: now + 250 };
 
     // 1. 砍草叢／科技木箱（不跳題，掉金幣/愛心/考前速記小紙條）
     const slashX = state.px + dirVec.dx * 0.95;
@@ -2536,8 +2552,8 @@
       if (!hitMon.noQuiz) return;
     }
 
-    // 3. 若裝備遠距武器（黑龍炎魔劍／獵鷹神弓／火焰魔杖／冰晶魔杖／波紋聖劍／星願魔法杖），發射對應投射物！
-    if (isDragonSword || isBow || isFireWand || isIceWand || isWaveBlade || isStarWand) {
+    // 3. 若裝備遠距武器（黑龍炎魔劍／獵鷹神弓／火焰魔杖／冰晶魔杖／波紋聖劍／星願魔法杖／文墨竹筆），發射對應投射物！
+    if (isDragonSword || isBow || isFireWand || isIceWand || isWaveBlade || isStarWand || isBambooBrush) {
       let projCfg = null;
       if (isDragonSword) projCfg = { kind: 'dragon_flame', speed: 11.5, dist: 6.0, color: '#EF4444' };
       else if (isBow) projCfg = { kind: 'arrow', speed: 13.0, dist: 6.5, color: '#22D3EE' };
@@ -2545,6 +2561,7 @@
       else if (isIceWand) projCfg = { kind: 'ice', speed: 10.5, dist: 5.5, color: '#7DD3FC' };
       else if (isStarWand) projCfg = { kind: 'star', speed: 10.0, dist: 4.5, color: '#F472B6' };
       else if (isWaveBlade) projCfg = { kind: 'wave', speed: 10.0, dist: 4.5, color: '#34D399' };
+      else if (isBambooBrush) projCfg = { kind: 'ink', speed: 9.5, dist: 3.0, color: '#1E293B' };
       if (projCfg) {
         state.projectiles.push({
           x: state.px + dirVec.dx * 0.65,
@@ -2991,7 +3008,7 @@
         ctx.beginPath();
         ctx.arc(cx, cy, (sa.isDragonFlame ? 62 : 56) + p * 14, sa.angle - 1.1, curAngle + 0.15);
         ctx.stroke();
-        ctx.strokeStyle = sa.isDragonFlame ? '#FCA5A5' : '#FFFFFF';
+        ctx.strokeStyle = sa.secondaryColor || (sa.isDragonFlame ? '#FCA5A5' : '#FFFFFF');
         ctx.lineWidth = sa.isDragonFlame ? 5.5 : 4.5;
         ctx.beginPath();
         ctx.arc(cx, cy, (sa.isDragonFlame ? 66 : 60) + p * 14, sa.angle - 0.9, curAngle + 0.15);
@@ -3113,6 +3130,33 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+      } else if (pr.kind === 'ink') {
+        const pulse = 1 + Math.sin((nowMs - pr.bornMs) * 0.03) * 0.14;
+        ctx.rotate(pr.angle);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(-2, 0, 20 * pulse, 15 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.moveTo(18 * pulse, 0);
+        ctx.quadraticCurveTo(2, -13 * pulse, -14, -7 * pulse);
+        ctx.quadraticCurveTo(-19, 0, -14, 7 * pulse);
+        ctx.quadraticCurveTo(2, 13 * pulse, 18 * pulse, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#64748B';
+        ctx.beginPath();
+        ctx.arc(4, -3, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath();
+        ctx.arc(-20, -6, 3, 0, Math.PI * 2);
+        ctx.arc(-22, 5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         ctx.rotate(pr.angle);
         ctx.strokeStyle = '#34D399';

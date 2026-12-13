@@ -108,9 +108,21 @@
     }
   ];
 
-  // 16 件科技與多元風格裝備（weapon 8 + head 3 + offhand 2 + cape 2 + aura 1；所有 hpBonus 皆為 10 的倍數以對齊半顆心制）
+  // 20 件科技與多元風格裝備（weapon 10 + head 4 + offhand 2 + cape 3 + aura 1；所有 hpBonus 皆為 10 的倍數以對齊半顆心制）
   const EQUIPMENT = [
-    // --- 武器類 (8) ---
+    // --- 武器類 (10) ---
+    {
+      id: "eq_wpn_bamboo_brush",
+      slot: "weapon",
+      name: "文墨竹筆",
+      spriteKey: "eq_wpn_bamboo_brush",
+      price: 55,
+      atkBonus: 3,
+      hpBonus: 0,
+      desc: "青綠雅緻竹筆，揮毫時可向前發射墨汁彈進行約 3 格遠距攻擊，輕巧靈活！",
+      eduConcept: "數位寫作與言論負責：提筆如在網路留言，先查證思考再落墨，展現素養風範。",
+      skillKey: "range_ink"
+    },
     {
       id: "eq_wpn_ai_saber",
       slot: "weapon",

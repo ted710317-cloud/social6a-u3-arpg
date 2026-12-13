@@ -2,7 +2,7 @@
 
 線上視覺化圖片一覽網頁：[assets-gallery.html](https://ted710317-cloud.github.io/social6a-u3-arpg/assets-gallery.html)
 
-資料來源：`js/art_manifest.js`、`data/world_content.js`（共 231 項 PNG 清單登錄資源 ＋ 遊戲封面 `assets/cover.jpg`）。
+資料來源：`js/art_manifest.js`、`data/world_content.js`（共 236 項 PNG 清單登錄資源 ＋ 遊戲封面 `assets/cover.jpg`）。
 
 ---
 
@@ -26,7 +26,7 @@
 
 ---
 
-## 3. 武器與裝備（19 件裝備 ＋ 1 把初始武器圖示／揮砍）
+## 3. 武器與裝備（20 件裝備 ＋ 1 把初始武器圖示／揮砍）
 
 ### 3.1 初始預設武器（未裝備商店武器時）
 
@@ -34,10 +34,11 @@
 |---|---|---|---|
 | `starter` | 數位初心短劍（預設武器） | `assets/sprites/icons/starter.png` | `assets/sprites/weapons/wpn_starter_sword.png` |
 
-### 3.2 武器類（9 把）
+### 3.2 武器類（10 把）
 
 | ID | 名稱 | 取得方式 | 圖示（64×64） | 紙娃娃穿戴圖層（192×192） | 揮砍武器圖（96×96） |
 |---|---|---|---|---|---|
+| `eq_wpn_bamboo_brush` | 文墨竹筆 | 商店 55 金幣 | `assets/sprites/icons/eq_wpn_bamboo_brush.png` | `assets/sprites/equip/eq_wpn_bamboo_brush-{down,up,right}.png` | `assets/sprites/weapons/wpn_bamboo_brush.png` |
 | `eq_wpn_ai_saber` | AI 思辨光劍 | 商店 65 金幣 | `assets/sprites/icons/eq_wpn_ai_saber.png` | `assets/sprites/equip/eq_wpn_ai_saber-{down,up,right}.png` | `assets/sprites/weapons/wpn_ai_saber.png` |
 | `eq_wpn_wave_blade` | 極光波紋聖劍 | 商店 95 金幣 | `assets/sprites/icons/eq_wpn_wave_blade.png` | `assets/sprites/equip/eq_wpn_wave_blade-{down,up,right}.png` | `assets/sprites/weapons/wpn_wave_blade.png` |
 | `eq_wpn_crimson_blade` | 烈焰科技重劍 | 商店 110 金幣 | `assets/sprites/icons/eq_wpn_crimson_blade.png` | `assets/sprites/equip/eq_wpn_crimson_blade-{down,up,right}.png` | `assets/sprites/weapons/wpn_crimson_blade.png` |
