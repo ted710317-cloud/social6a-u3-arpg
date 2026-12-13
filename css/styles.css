@@ -1200,21 +1200,35 @@ button, input, select, textarea {
   .switch-console:has(.battle-overlay:not(.hidden)) {
     height: auto; grid-template-rows: auto; grid-template-areas: "screen screen"; overflow: visible;
   }
+  .switch-console:has(.battle-overlay:not(.hidden)) .rpg-topbar,
+  .switch-console:has(.battle-overlay:not(.hidden)) .zelda-hud,
   .switch-console:has(.battle-overlay:not(.hidden)) .joycon-left,
   .switch-console:has(.battle-overlay:not(.hidden)) .joycon-right {
     display: none;
   }
   .battle-overlay {
-    padding: 6px; gap: 6px; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    padding: 4px; gap: 4px; max-height: calc(100dvh - 14px);
+    overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
   }
-  .battle-overlay .monster-stage { min-height: 44px !important; gap: 3px 8px; }
-  .battle-overlay .monster-name { font-size: 0.94rem; }
-  .battle-quiz-panel, .battle-anim-panel { padding: 8px 10px; gap: 6px; margin: 0; }
+  .battle-overlay .monster-stage {
+    min-height: 0 !important; flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 2px 6px; gap: 8px; flex-shrink: 0;
+  }
+  .battle-overlay .monster-header { flex: 1; min-width: 0; justify-content: flex-start; gap: 6px; }
+  .battle-overlay .monster-name { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .battle-overlay .monster-hp-bar { width: 88px !important; flex-shrink: 0; height: 8px; }
+  .battle-quiz-panel, .battle-anim-panel { padding: 6px 8px; gap: 5px; margin: 0; }
   .speed-meter-wrap { padding: 3px 6px; gap: 2px; }
-  .quiz-question { font-size: 1.02rem; line-height: 1.42; }
-  .quiz-options { gap: 6px; }
-  .dq-option-btn { padding: 8px 10px; min-height: 40px; font-size: 0.94rem; line-height: 1.38; }
-  .explanation-box, .wrong-hint-banner { padding: 8px 10px; font-size: 0.92rem; line-height: 1.45; }
+  .speed-meter-head { font-size: 0.72rem; line-height: 1.25; }
+  .speed-meter-track { height: 6px; }
+  .quiz-tools-row { gap: 4px; }
+  .quiz-mini-chip { padding: 1px 6px; font-size: 0.68rem; }
+  .quiz-toggle-btn { padding: 2px 7px; font-size: 0.72rem; min-height: 24px; }
+  .quiz-question { font-size: 0.94rem; line-height: 1.35; margin: 2px 0; }
+  .quiz-options { gap: 5px; }
+  .dq-option-btn { padding: 6px 10px; min-height: 36px; font-size: 0.88rem; line-height: 1.32; }
+  .battle-quiz-panel .dq-btn { min-height: 34px; padding: 4px 10px; font-size: 0.82rem; }
+  .explanation-box, .wrong-hint-banner { padding: 8px 10px; font-size: 0.9rem; line-height: 1.42; }
   .switch-screen {
     grid-area: screen; width: 100%; height: 100%; min-height: 0;
     border-radius: 14px; border-width: 3px; padding: 4px; gap: 4px; overflow: hidden;
