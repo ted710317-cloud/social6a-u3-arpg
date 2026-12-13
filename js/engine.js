@@ -207,7 +207,7 @@
     return [
       { id: 'zhen', name: '朕老師', fullName: '朕老師', archetype: '⚖️ 均衡領隊型', baseStats: [4, 4, 5, 3], desc: '思辨穩定、攻血均衡' },
       { id: 'boy', name: '阿凱', fullName: '男學生・阿凱', archetype: '⚡ 疾風先鋒型', baseStats: [5, 3, 5, 3], desc: '高攻極速、搶快輸出' },
-      { id: 'girl', name: '小晴', fullName: '女學生・小晴', archetype: '🛡️ 韌性探索型', baseStats: [3, 5, 3, 5], desc: '厚血容錯、幸運尋寶' }
+      { id: 'girl', name: '小蓮', fullName: '女學生・小蓮', archetype: '🛡️ 韌性探索型', baseStats: [3, 5, 3, 5], desc: '厚血容錯、幸運尋寶' }
     ];
   }
 

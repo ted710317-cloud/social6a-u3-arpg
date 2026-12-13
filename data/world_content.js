@@ -96,8 +96,8 @@
     },
     {
       id: "girl",
-      name: "小晴",
-      fullName: "女學生・小晴",
+      name: "小蓮",
+      fullName: "女學生・小蓮",
       title: "韌性探索少女",
       archetype: "🛡️ 韌性探索型",
       color: "#F43F5E",
@@ -780,7 +780,7 @@
     },
     {
       id: "npc_friend",
-      name: "同學小晴友・小樂",
+      name: "小蓮的好友・小樂",
       roleTitle: "社群同溫層觀察員",
       zoneId: "zone_3_media",
       spriteKey: "npc_friend",

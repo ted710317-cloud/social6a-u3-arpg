@@ -48,7 +48,7 @@
         right: 'assets/sprites/heroes/boy-right.png',
       },
       girl: {
-        name: '女學生・小晴',
+        name: '女學生・小蓮',
         down: 'assets/sprites/heroes/girl-down.png',
         up: 'assets/sprites/heroes/girl-up.png',
         right: 'assets/sprites/heroes/girl-right.png',
