@@ -247,6 +247,8 @@
       mon_ewaste_golem: 'assets/sprites/monsters/mon_ewaste_golem.png',
       mon_screen_ghost: 'assets/sprites/monsters/mon_screen_ghost.png',
       boss_tech_dragon: 'assets/sprites/monsters/boss_tech_dragon.png',
+      mon_basic_slime: 'assets/sprites/monsters/mon_basic_slime.png',
+      mon_goblin_archer: 'assets/sprites/monsters/mon_goblin_archer.png',
     },
 
     MONSTER_PORTRAITS: {
@@ -284,6 +286,7 @@
       heart_half: 'assets/sprites/props/heart_half.png',
       coin_0: 'assets/sprites/props/coin_0.png',
       coin_1: 'assets/sprites/props/coin_1.png',
+      enemy_arrow: 'assets/sprites/props/enemy_arrow.png',
     },
 
     WEAPON_SWING_SPRITES: {

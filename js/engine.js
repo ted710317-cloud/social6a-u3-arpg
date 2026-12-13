@@ -99,6 +99,8 @@
   /* ---------- 遊戲全域狀態 ---------- */
   const state = {
     started: false,
+    classCode: '607',
+    teacherClassCode: '607',
     seatNo: '',
     pinHash: '',
     accountRecord: null,
@@ -155,6 +157,7 @@
     zoneChests: [],
     drops: [],
     projectiles: [],
+    enemyProjectiles: [],
     particles: [],
     ripples: [],
     floatTexts: [],
@@ -656,6 +659,7 @@
   function buildExportPayload() {
     const slotRec = buildSlotRecord();
     return {
+      classCode: state.classCode || '607',
       seatNo: state.seatNo,
       pinHash: state.pinHash,
       slotId: slotRec.slotId,
@@ -666,21 +670,24 @@
   }
 
   function buildSaveRecord() {
-    if (!state.accountRecord || state.accountRecord.seatNo !== state.seatNo) {
+    const cc = state.classCode || '607';
+    if (!state.accountRecord || state.accountRecord.seatNo !== state.seatNo || (state.accountRecord.classCode || '607') !== cc) {
       state.accountRecord = window.U3_SAVE
-        ? window.U3_SAVE.createEmptyAccount(state.seatNo, state.pinHash)
-        : { schemaVersion: 2, seatNo: state.seatNo, pinHash: state.pinHash, updatedAt: Date.now(), slots: { '1': null, '2': null, '3': null } };
+        ? window.U3_SAVE.createEmptyAccount(state.seatNo, state.pinHash, cc)
+        : { schemaVersion: 2, classCode: cc, seatNo: state.seatNo, pinHash: state.pinHash, updatedAt: Date.now(), slots: { '1': null, '2': null, '3': null } };
     }
     const sid = String(state.activeSlotId || '1');
     if (!state.accountRecord.slots) state.accountRecord.slots = { '1': null, '2': null, '3': null };
     state.accountRecord.schemaVersion = 2;
+    state.accountRecord.classCode = cc;
     state.accountRecord.pinHash = state.pinHash;
     state.accountRecord.updatedAt = Date.now();
     state.accountRecord.slots[sid] = buildSlotRecord();
     return state.accountRecord;
   }
 
-  function applySlotRecord(rec, seatNo, pinHash) {
+  function applySlotRecord(rec, seatNo, pinHash, classCode) {
+    state.classCode = classCode || state.classCode || '607';
     state.seatNo = seatNo || state.seatNo;
     state.pinHash = pinHash || state.pinHash;
     state.activeSlotId = String((rec && rec.slotId) || state.activeSlotId || '1');
@@ -786,11 +793,12 @@
     const mobs = listFromCollection(getContent().MONSTERS).filter(function (m) { return m.zoneId === zoneId && !m.isBoss; });
     const boss = listFromCollection(getContent().BOSSES).find(function (b) { return b.zoneId === zoneId; })
       || listFromCollection(getContent().MONSTERS).find(function (m) { return m.zoneId === zoneId && m.isBoss; });
+    const basicDefs = listFromCollection(getContent().BASIC_MOBS);
 
     const wantedAvailable = hasWantedWrongInZone(zoneId);
     let wantedAssigned = false;
 
-    return (zMap.monsterSpawns || []).map(function (sp, idx) {
+    const quizList = (zMap.monsterSpawns || []).map(function (sp, idx) {
       if (sp.isBoss) {
         if (!boss) return null;
         const alreadyDefeated = state.defeatedBosses.indexOf(boss.id) !== -1;
@@ -802,6 +810,8 @@
           hp: Number(boss.hp || 160),
           maxHp: Number(boss.hp || 160),
           isBoss: true,
+          noQuiz: false,
+          isRanged: false,
           defeated: alreadyDefeated,
           isWanted: false,
           patrolRadius: 0.9,
@@ -823,6 +833,8 @@
         hp: mHp,
         maxHp: mHp,
         isBoss: false,
+        noQuiz: false,
+        isRanged: false,
         defeated: false,
         isWanted: isWanted,
         patrolRadius: 2.2,
@@ -831,6 +843,35 @@
         knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0
       };
     }).filter(Boolean);
+
+    const nowMs = performance.now();
+    const basicList = (zMap.basicMobSpawns || []).map(function (sp, idx) {
+      const def = basicDefs.find(function (b) { return b.id === sp.mobId; }) || basicDefs[0];
+      if (!def) return null;
+      const mHp = Number(def.hp || 45);
+      return {
+        uid: zoneId + '_bm_' + idx,
+        def: def,
+        x: sp.x, y: sp.y,
+        spawnX: sp.x, spawnY: sp.y,
+        hp: mHp,
+        maxHp: mHp,
+        isBoss: false,
+        noQuiz: true,
+        isRanged: !!def.isRanged,
+        defeated: false,
+        isWanted: false,
+        patrolRadius: 1.8,
+        patrolAngle: idx * 2.1,
+        pauseUntil: 0,
+        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0,
+        shootCooldownUntil: nowMs + 1400 + idx * 550,
+        aimWarnUntil: 0,
+        aimAngle: 0
+      };
+    }).filter(Boolean);
+
+    return quizList.concat(basicList);
   }
 
   function enterZone(zoneId, spawnMode) {
@@ -844,6 +885,7 @@
     state.lockedPortalLatch = null;
     state.drops = [];
     state.projectiles = [];
+    state.enemyProjectiles = [];
     state.particles = [];
     state.ripples = [];
     state.floatTexts = [];
@@ -1044,6 +1086,7 @@
     if (!lm) return;
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     state.keysDown = {};
+    state.enemyProjectiles = [];
     state.activeLandmark = lm;
     AudioEngine.playCodex();
 
@@ -1112,6 +1155,7 @@
   function openDialog(speaker, pages, portraitSrc, onDone) {
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     state.keysDown = {};
+    state.enemyProjectiles = [];
     state.dialog = { speaker: speaker, pages: pages, idx: 0, portraitSrc: portraitSrc || '', onDone: onDone || null };
     renderDialog();
   }
@@ -1262,6 +1306,7 @@
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     state.keysDown = {};
     state.projectiles = [];
+    state.enemyProjectiles = [];
     AudioEngine.bgmMode = 'battle';
 
     const q = pickWeightedQuestion(state.zoneId, monObj.isWanted);
@@ -1359,9 +1404,13 @@
       AudioEngine.playVictory();
       const zDef = getZoneDef(state.zoneId);
       const softCap = Number(zDef.softCapLv || 10);
-      let expGain = Number(monObj.def.exp || 30);
-      if (!monObj.isBoss && state.level >= softCap) expGain = Math.max(1, Math.round(expGain * 0.15));
-      const coinBase = Number(monObj.def.coins || 18) * (monObj.isWanted ? 2 : 1);
+      let expGain = Number(monObj.def.exp || (monObj.noQuiz ? 5 : 30));
+      if (monObj.noQuiz) {
+        if (state.level >= softCap) expGain = 1;
+      } else if (!monObj.isBoss && state.level >= softCap) {
+        expGain = Math.max(1, Math.round(expGain * 0.15));
+      }
+      const coinBase = Number(monObj.def.coins || (monObj.noQuiz ? 4 : 18)) * (monObj.isWanted ? 2 : 1);
       const coinGain = Math.round(coinBase * getCoinMultiplier());
 
       state.exp += expGain;
@@ -1379,7 +1428,8 @@
 
       // 在地圖噴出金幣與愛心掉落物
       spawnDrop(monObj.x, monObj.y, 'coin', coinGain);
-      if (state.hp < getMaxHp() || Math.random() < 0.6) {
+      const heartDropChance = monObj.noQuiz ? (state.hp < getMaxHp() ? 0.45 : 0.22) : (state.hp < getMaxHp() ? 1 : 0.6);
+      if (Math.random() < heartDropChance) {
         spawnDrop(monObj.x + 0.3, monObj.y - 0.2, monObj.isBoss ? 'heart_full' : 'heart_half', monObj.isBoss ? 20 : 10);
       }
       if (hasEquippedSkill('wing_shield_heal') || state.equipped.offhand === 'eq_off_wing_shield') {
@@ -1388,7 +1438,7 @@
       }
       spawnFloatText(monObj.x, monObj.y - 0.9, '+' + expGain + ' EXP', '#38BDF8');
       updateHud();
-      saveProgress(monObj.isBoss);
+      saveProgress(!!monObj.isBoss);
     }
   }
 
@@ -1694,15 +1744,22 @@
     }
 
     if (state.modalType === 'teacher') {
+      const teacherCc = (window.U3_SAVE && window.U3_SAVE.resolveClassCode(state.teacherClassCode || state.classCode)) || '607';
+      state.teacherClassCode = teacherCc;
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 607 班教師進度儀表板</h2><div style="display:flex;gap:8px;"><button type="button" class="dq-btn dq-btn-gold" id="exportCsvBtn">📥 匯出全班 CSV</button><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div></div>' +
-        '<div id="teacherDashBody" style="padding:12px;text-align:center;">⏳ 正在從 Firebase 載入全班進度…</div>';
+        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 ' + escapeHtml(teacherCc) + ' 班教師進度儀表板</h2><div style="display:flex;gap:8px;"><button type="button" class="dq-btn dq-btn-gold" id="exportCsvBtn">📥 匯出全班 CSV</button><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div></div>' +
+        '<div class="teacher-filter-bar">' +
+          '<label for="teacherClassInput" style="font-weight:800;color:var(--dq-gold-bright);">🏫 查詢班級：</label>' +
+          '<input id="teacherClassInput" class="dq-input" type="text" maxlength="8" value="' + escapeHtml(teacherCc) + '" placeholder="如 607、601">' +
+          '<button type="button" class="dq-btn dq-btn-primary" id="teacherLoadClassBtn" style="min-height:38px;padding:6px 12px;">🔍 切換班級</button>' +
+        '</div>' +
+        '<div id="teacherDashBody" style="padding:12px;text-align:center;">⏳ 正在從 Firebase 載入 ' + escapeHtml(teacherCc) + ' 班進度…</div>';
 
-      window.U3_SAVE.loadAllStudentsOnce().then(function (students) {
+      window.U3_SAVE.loadAllStudentsOnce(teacherCc).then(function (students) {
         const body = document.getElementById('teacherDashBody');
         if (!body) return;
         window.__U3_LAST_STUDENTS = students;
-        if (!students.length) { body.innerHTML = '<div style="padding:16px;">目前尚無學生存檔紀錄。</div>'; return; }
+        if (!students.length) { body.innerHTML = '<div style="padding:16px;">' + escapeHtml(teacherCc) + ' 班目前尚無學生存檔紀錄。</div>'; return; }
         const rowsHtml = students.map(function (st) {
           const p = st.progress || {};
           const acc = p.totalAnswered > 0 ? Math.round((p.totalCorrect / p.totalAnswered) * 100) + '%' : '-';
@@ -1842,6 +1899,31 @@
     if (state.modalType && modalEl && modalEl.classList.contains('hidden')) state.modalType = null;
   }
 
+  function hasLineOfSight(x0, y0, x1, y1) {
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const steps = Math.max(1, Math.ceil(dist / 0.3));
+    for (let i = 1; i < steps; i += 1) {
+      const t = i / steps;
+      const cx = x0 + (x1 - x0) * t;
+      const cy = y0 + (y1 - y0) * t;
+      const tx = Math.round(cx);
+      const ty = Math.round(cy);
+      if (!window.U3_MAPS.isTileWalkable(state.zoneId, tx, ty)) return false;
+      if (state.zoneProps.some(function (p) { return !p.cut && Math.hypot(p.x - cx, p.y - cy) <= 0.48; })) return false;
+    }
+    return true;
+  }
+
+  function hitMonsterByAttack(monObj, extraDmg) {
+    if (!monObj || monObj.defeated) return;
+    if (monObj.noQuiz) {
+      const dmg = getBaseAtk() + Number(extraDmg || 0);
+      applyDamageAndKnockbackToMonster(monObj, dmg, false, '⚔️');
+      return;
+    }
+    triggerQuizFreezeForMonster(monObj);
+  }
+
   function updateWorld(dt, nowMs) {
     syncOverlayGuards();
     if (!state.started || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
@@ -1957,6 +2039,31 @@
         }
       }
 
+      // 弓箭哥布林遠距射箭 AI（0.5s 預警 + 3.0s 冷卻 + 遮蔽偵測）
+      if (m.noQuiz && m.isRanged && nowMs >= m.knockUntil) {
+        if (m.aimWarnUntil > 0) {
+          if (nowMs >= m.aimWarnUntil) {
+            m.aimWarnUntil = 0;
+            m.shootCooldownUntil = nowMs + 3000;
+            state.enemyProjectiles.push({
+              x: m.x + Math.cos(m.aimAngle) * 0.45,
+              y: m.y + Math.sin(m.aimAngle) * 0.45,
+              vx: Math.cos(m.aimAngle) * 5.8,
+              vy: Math.sin(m.aimAngle) * 5.8,
+              angle: m.aimAngle,
+              distLeft: 6.5,
+              bornMs: nowMs
+            });
+          }
+        } else if (nowMs >= (m.shootCooldownUntil || 0)) {
+          const dToHero = Math.hypot(state.px - m.x, state.py - m.y);
+          if (dToHero <= 6.5 && dToHero >= 1.1 && hasLineOfSight(m.x, m.y, state.px, state.py)) {
+            m.aimWarnUntil = nowMs + 500;
+            m.aimAngle = Math.atan2(state.py - m.y, state.px - m.x);
+          }
+        }
+      }
+
       // 擦撞扣 10 HP（半顆心）+ 彈開 + 1.5s 無敵閃爍，不強迫開題
       const distToHero = Math.hypot(m.x - state.px, m.y - state.py);
       if (distToHero < 0.62 && nowMs > state.invulnUntil) {
@@ -2041,7 +2148,7 @@
       if (hitMon) {
         if (pr.kind === 'ice') {
           hitMon.slowUntil = performance.now() + 3000;
-          hitMon.iceSlowPending = true;
+          if (!hitMon.noQuiz) hitMon.iceSlowPending = true;
           spawnFloatText(hitMon.x, hitMon.y - 0.7, '❄️ 冰凍減速 3s', '#7DD3FC');
           for (let k = 0; k < 5; k += 1) {
             state.particles.push({ x: hitMon.x, y: hitMon.y, vx: (Math.random() - 0.5) * 3.5, vy: (Math.random() - 0.5) * 3.5, color: '#BAE6FD', until: nowMs + 360 });
@@ -2053,8 +2160,46 @@
           }
         }
         state.projectiles.splice(pi, 1);
-        triggerQuizFreezeForMonster(hitMon);
+        hitMonsterByAttack(hitMon, pr.kind === 'fire' ? 5 : 0);
         if (state.battle) break;
+      }
+    }
+
+    // 5.5 敵方箭矢（哥布林弓箭手）飛行、地形遮蔽與玩家命中判定
+    for (let ei = state.enemyProjectiles.length - 1; ei >= 0; ei -= 1) {
+      const epr = state.enemyProjectiles[ei];
+      const stepDist = Math.hypot(epr.vx, epr.vy) * dt;
+      epr.x += epr.vx * dt;
+      epr.y += epr.vy * dt;
+      epr.distLeft -= stepDist;
+
+      const blockedWall = epr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(epr.x), Math.round(epr.y));
+      const blockedProp = state.zoneProps.some(function (p) { return !p.cut && Math.hypot(p.x - epr.x, p.y - epr.y) <= 0.58; });
+      if (blockedWall || blockedProp) {
+        for (let k = 0; k < 3; k += 1) {
+          state.particles.push({ x: epr.x, y: epr.y, vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5, color: '#D97706', until: nowMs + 220 });
+        }
+        state.enemyProjectiles.splice(ei, 1);
+        continue;
+      }
+
+      if (Math.hypot(state.px - epr.x, state.py - epr.y) <= 0.42) {
+        state.enemyProjectiles.splice(ei, 1);
+        if (nowMs > state.invulnUntil) {
+          state.invulnUntil = nowMs + 1500;
+          state.hp = Math.max(0, state.hp - 10);
+          AudioEngine.playHurt();
+          spawnFloatText(state.px, state.py - 0.6, '-10 ❤️', '#EF4444');
+          const pushX = state.px + Math.cos(epr.angle) * 0.35;
+          const pushY = state.py + Math.sin(epr.angle) * 0.35;
+          if (isPosFreeForHero(pushX, pushY)) { state.px = pushX; state.py = pushY; }
+          updateHud();
+          if (state.hp <= 0) {
+            state.battle = { monObj: { def: { name: '箭手小哥布林', isBoss: false }, hp: 0, maxHp: 65, isBoss: false }, phase: 'defeat' };
+            renderBattleOverlay();
+            break;
+          }
+        }
       }
     }
 
@@ -2141,14 +2286,15 @@
       }
     });
 
-    // 2. 近戰砍中巡邏怪物／Boss -> 觸發 QUIZ_FREEZE（僅殘血 <= 15 HP 直接補刀）
+    // 2. 近戰砍中巡邏怪物／Boss（免答題怪直接揮砍扣血＋擊退；答題怪觸發 QUIZ_FREEZE）
     const hitMon = state.zoneMonsters.find(function (m) {
       if (m.defeated) return false;
       return Math.hypot(m.x - slashX, m.y - slashY) <= (m.isBoss ? 1.45 : 1.25);
     });
     if (hitMon) {
-      triggerQuizFreezeForMonster(hitMon);
-      return;
+      hitMonsterByAttack(hitMon, hasEquippedSkill('heavy_cleave') ? 5 : 0);
+      if (state.battle) return;
+      if (!hitMon.noQuiz) return;
     }
 
     // 3. 若裝備遠距武器（獵鷹神弓／火焰魔杖／冰晶魔杖／波紋聖劍／星願魔法杖），發射對應投射物！
@@ -2412,23 +2558,34 @@
       }
     });
 
-    // 7. 巡邏怪物與 Boss
+    // 7. 巡邏怪物與 Boss（免答題怪無光環、縮小尺寸＋⚔️；答題怪保留試煉光環＋❓）
     state.zoneMonsters.forEach(function (m) {
       if (m.defeated) return;
       const mx = Math.round((m.x - camX) * DRAW_TILE);
       const my = Math.round((m.y - camY) * DRAW_TILE);
-      if (m.isWanted) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.9)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, DRAW_TILE * 0.48, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+      if (!m.noQuiz) {
+        if (m.isWanted) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.9)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, DRAW_TILE * 0.48, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (!m.isBoss) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(mx + DRAW_TILE / 2, my + DRAW_TILE - 8, DRAW_TILE * 0.38, DRAW_TILE * 0.14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
       const isSlowed = m.slowUntil && nowMs < m.slowUntil;
       const img = getLoadedImg(art.MONSTER_SPRITES && art.MONSTER_SPRITES[m.def.spriteKey || m.def.id]);
-      const size = m.isBoss ? Math.round(DRAW_TILE * 1.48) : Math.round(DRAW_TILE * 1.2);
+      const scale = m.noQuiz ? (m.isRanged ? 0.95 : 0.82) : (m.isBoss ? 1.48 : 1.2);
+      const size = Math.round(DRAW_TILE * scale);
       const ox = mx + (DRAW_TILE - size) / 2;
       const oy = my + (DRAW_TILE - size) + bob * 0.4;
       if (isSlowed) {
@@ -2437,7 +2594,7 @@
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.88)';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, DRAW_TILE * 0.46, 0, Math.PI * 2);
+        ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, DRAW_TILE * 0.44, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
@@ -2447,24 +2604,38 @@
       else if (isSlowed) ctx.filter = 'hue-rotate(15deg) saturate(1.25) brightness(1.12)';
       if (img) ctx.drawImage(img, ox, oy, size, size);
       else {
-        ctx.fillStyle = m.isBoss ? '#EF4444' : '#8B5CF6';
+        ctx.fillStyle = m.noQuiz ? '#22C55E' : (m.isBoss ? '#EF4444' : '#8B5CF6');
         ctx.beginPath();
         ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, size * 0.35, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
+
+      const isAiming = m.noQuiz && m.aimWarnUntil && nowMs < m.aimWarnUntil;
+      ctx.save();
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
       if (isSlowed) {
-        ctx.save();
-        ctx.font = 'bold 16px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('❄️', mx + DRAW_TILE / 2, oy - 12);
-        ctx.restore();
+        ctx.fillText('❄️', mx + DRAW_TILE / 2, oy - 14);
+      } else if (isAiming) {
+        ctx.fillStyle = '#FB923C';
+        ctx.fillText('🏹!', mx + DRAW_TILE / 2, oy - 6);
+      } else if (m.noQuiz) {
+        ctx.fillStyle = '#4ADE80';
+        ctx.fillText('⚔️', mx + DRAW_TILE / 2, oy - 4);
+      } else if (!m.isBoss) {
+        ctx.fillStyle = '#FDE047';
+        ctx.fillText('❓', mx + DRAW_TILE / 2, oy - 4);
       }
+      ctx.restore();
+
       if (m.hp < m.maxHp) {
+        const barW = m.noQuiz ? 40 : 52;
+        const barX = mx + Math.round((DRAW_TILE - barW) / 2);
         ctx.fillStyle = '#0F172A';
-        ctx.fillRect(mx + 14, oy - 8, 52, 6);
-        ctx.fillStyle = '#EF4444';
-        ctx.fillRect(mx + 15, oy - 7, Math.round(50 * (m.hp / m.maxHp)), 4);
+        ctx.fillRect(barX, oy - 10, barW, 6);
+        ctx.fillStyle = m.noQuiz ? '#22C55E' : '#EF4444';
+        ctx.fillRect(barX + 1, oy - 9, Math.round((barW - 2) * (m.hp / m.maxHp)), 4);
       }
     });
 
@@ -2646,6 +2817,29 @@
       ctx.restore();
     });
 
+    // 10.5 敵方箭矢（哥布林弓箭手）渲染
+    const enemyArrowImg = getLoadedImg(propsArt.enemy_arrow);
+    state.enemyProjectiles.forEach(function (epr) {
+      const px = Math.round((epr.x - camX) * DRAW_TILE + DRAW_TILE / 2);
+      const py = Math.round((epr.y - camY) * DRAW_TILE + DRAW_TILE / 2);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(epr.angle + Math.PI / 2);
+      if (enemyArrowImg) {
+        ctx.drawImage(enemyArrowImg, -20, -20, 40, 40);
+      } else {
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 16);
+        ctx.lineTo(0, -14);
+        ctx.stroke();
+        ctx.fillStyle = '#EF4444';
+        ctx.fillRect(-5, 10, 10, 6);
+      }
+      ctx.restore();
+    });
+
     // 11. 碎葉粒子與漂浮數字
     state.particles.forEach(function (pt) {
       ctx.fillStyle = pt.color;
@@ -2728,10 +2922,11 @@
   }
 
   function renderSlotSelectUI() {
+    const cc = state.classCode || '607';
     const titleEl = document.getElementById('slotSelectTitle');
-    if (titleEl) titleEl.textContent = '🎓 座號 ' + state.seatNo + ' 的專屬冒險紀錄室';
+    if (titleEl) titleEl.textContent = '🎓 ' + cc + ' 班 · 座號 ' + state.seatNo + ' 的專屬冒險紀錄室';
 
-    const acc = state.accountRecord || (window.U3_SAVE ? window.U3_SAVE.createEmptyAccount(state.seatNo, state.pinHash) : { slots: {} });
+    const acc = state.accountRecord || (window.U3_SAVE ? window.U3_SAVE.createEmptyAccount(state.seatNo, state.pinHash, cc) : { slots: {} });
     const slots = acc.slots || {};
     const totalLandmarks = listFromCollection(getContent().LANDMARKS).length || 14;
 
@@ -2825,6 +3020,7 @@
     state.started = true;
     state.drops = [];
     state.projectiles = [];
+    state.enemyProjectiles = [];
     state.particles = [];
     state.ripples = [];
     state.floatTexts = [];
@@ -2984,40 +3180,50 @@
 
     document.getElementById('loginForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
+      const rawClassEl = document.getElementById('playerClassInput');
+      const classCode = window.U3_SAVE.normalizeClassCode(rawClassEl ? rawClassEl.value : '607');
+      if (rawClassEl) rawClassEl.value = classCode;
       const seat = window.U3_SAVE.normalizeSeatNo(document.getElementById('playerSeatInput').value);
       const pin = String(document.getElementById('playerPinInput').value || '').trim();
       const errEl = document.getElementById('loginErrorMsg');
       errEl.classList.add('hidden');
 
-      if (!seat) { errEl.textContent = '請輸入有效座號（01～26，測試可用 99）'; errEl.classList.remove('hidden'); return; }
+      if (!/^[A-Z0-9_-]{3,8}$/.test(classCode)) { errEl.textContent = '班級代碼須為 3～8 碼英文或數字（如 607、601）'; errEl.classList.remove('hidden'); return; }
+      if (!seat) { errEl.textContent = '請輸入有效座號（01～40，測試可用 99）'; errEl.classList.remove('hidden'); return; }
       if (!/^\d{4}$/.test(pin)) { errEl.textContent = 'PIN 碼須為 4 位數字（例：1234）'; errEl.classList.remove('hidden'); return; }
 
       const btn = document.getElementById('loginSubmitBtn');
       btn.disabled = true;
       btn.textContent = '⏳ 正在比對雲端進度…';
 
-      const pinHash = window.U3_SAVE.hashPin(seat, pin);
-      window.U3_SAVE.loadStudentStateOnce(seat).then(function (res) {
+      const pinHash = window.U3_SAVE.hashPin(seat, pin, classCode);
+      window.U3_SAVE.loadStudentStateOnce(seat, classCode).then(function (res) {
         btn.disabled = false;
         btn.innerHTML = '<span class="dq-cursor" aria-hidden="true">▶</span>讀取進度 ／ 進入創角';
 
         if (res.record && res.record.pinHash && res.record.pinHash !== pinHash) {
-          errEl.textContent = '座號 ' + seat + ' 的 4 位數 PIN 碼不正確，請重新輸入！';
+          errEl.textContent = classCode + ' 班座號 ' + seat + ' 的 4 位數 PIN 碼不正確，請重新輸入！';
           errEl.classList.remove('hidden');
           return;
         }
 
-        const acc = res.record || window.U3_SAVE.createEmptyAccount(seat, pinHash);
+        const acc = res.record || window.U3_SAVE.createEmptyAccount(seat, pinHash, classCode);
         if (!acc.pinHash) acc.pinHash = pinHash;
+        acc.classCode = classCode;
         state.accountRecord = acc;
+        state.classCode = classCode;
+        state.teacherClassCode = classCode;
         state.seatNo = seat;
         state.pinHash = acc.pinHash;
         state.pendingResetAction = null;
         window.U3_SAVE.saveNowLocal(acc);
 
+        const badge = document.getElementById('coverClassBadge');
+        if (badge) badge.textContent = classCode + ' 班專屬';
+
         showTitlePane('slotSelectStepPane');
         renderSlotSelectUI();
-        showToast(res.record ? ('☁️ 歡迎回來，座號 ' + seat + '！請選擇紀錄檔') : ('🎓 已為座號 ' + seat + ' 建立專屬冒險紀錄室！'));
+        showToast(res.record ? ('☁️ 歡迎回來，' + classCode + ' 班座號 ' + seat + '！') : ('🎓 已為 ' + classCode + ' 班座號 ' + seat + ' 建立冒險紀錄室！'));
       });
     });
 
@@ -3081,13 +3287,13 @@
       if (!act || !window.U3_SAVE) return;
       state.pendingResetAction = null;
       if (act.type === 'all') {
-        window.U3_SAVE.resetAllSlots(state.seatNo, state.accountRecord).then(function (acc) {
+        window.U3_SAVE.resetAllSlots(state.seatNo, state.accountRecord, state.classCode).then(function (acc) {
           if (acc) state.accountRecord = acc;
           renderSlotSelectUI();
-          showToast('🗑️ 已清空座號 ' + state.seatNo + ' 全部 3 個紀錄檔！');
+          showToast('🗑️ 已清空 ' + state.classCode + ' 班座號 ' + state.seatNo + ' 全部 3 個紀錄檔！');
         });
       } else if (act.type === 'slot') {
-        window.U3_SAVE.resetSlot(state.seatNo, act.slotId, state.accountRecord).then(function (acc) {
+        window.U3_SAVE.resetSlot(state.seatNo, act.slotId, state.accountRecord, state.classCode).then(function (acc) {
           if (acc) state.accountRecord = acc;
           renderSlotSelectUI();
           showToast('🗑️ 已重置紀錄檔 ' + act.slotId + '！');
@@ -3106,7 +3312,7 @@
         state.draftPrevStats = null;
         AudioEngine.playCursor();
         showTitlePane('charCreateStepPane');
-        document.getElementById('charCreateWelcomeLabel').textContent = '🎭 座號 ' + state.seatNo + '・紀錄檔 ' + sid + ' 新勇者！請選角與骰出均衡能力';
+        document.getElementById('charCreateWelcomeLabel').textContent = '🎭 ' + state.classCode + ' 班 · 座號 ' + state.seatNo + '・紀錄檔 ' + sid + ' 新勇者！請選角與骰出均衡能力';
         renderCharCreateUI(false);
         return;
       }
@@ -3118,7 +3324,7 @@
         if (!slot) return;
         state.activeSlotId = sid;
         state.pendingResetAction = null;
-        applySlotRecord(slot, state.seatNo, state.pinHash);
+        applySlotRecord(slot, state.seatNo, state.pinHash, state.classCode);
         window.U3_SAVE.markLoadReady();
         AudioEngine.playVictory();
         enterGameWithCurrentState();
@@ -3229,23 +3435,30 @@
             txt,
             state.started ? state.seatNo : '',
             state.started ? state.activeSlotId : '',
-            state.started ? state.pinHash : ''
+            state.started ? state.pinHash : '',
+            state.started ? state.classCode : ''
           );
           state.accountRecord = imp.accountRec;
           state.activeSlotId = imp.slotId;
-          applySlotRecord(imp.slotRecord, imp.accountRec.seatNo, imp.accountRec.pinHash);
+          applySlotRecord(imp.slotRecord, imp.accountRec.seatNo, imp.accountRec.pinHash, imp.accountRec.classCode);
           window.U3_SAVE.markLoadReady();
           closeModal();
           enterGameWithCurrentState();
           saveProgress(true);
-          showToast('✅ 存檔碼已匯入至座號 ' + imp.accountRec.seatNo + ' 紀錄檔 ' + imp.slotId + '！');
+          showToast('✅ 存檔碼已匯入至 ' + imp.accountRec.classCode + ' 班座號 ' + imp.accountRec.seatNo + ' 紀錄檔 ' + imp.slotId + '！');
         } catch (err) { showToast('❌ ' + err.message); }
+      } else if (id === 'teacherLoadClassBtn') {
+        const inp = document.getElementById('teacherClassInput');
+        const nextCc = window.U3_SAVE ? window.U3_SAVE.resolveClassCode(inp ? inp.value : '607') : '607';
+        state.teacherClassCode = nextCc;
+        renderModal();
       } else if (id === 'exportCsvBtn') {
-        const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || []);
+        const tc = state.teacherClassCode || state.classCode || '607';
+        const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || [], tc);
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = '607_社會第三單元_薩爾達ARPG進度表.csv'; a.click();
+        a.href = url; a.download = tc + '班_社會第三單元_薩爾達ARPG進度表.csv'; a.click();
         URL.revokeObjectURL(url);
       } else if (id === 'dismissPortraitOverlayBtn') document.body.classList.add('allow-portrait-preview');
       else if (id === 'tryLandscapeLockBtn') {
@@ -3291,13 +3504,22 @@
     preloadAllArt();
     setupControls();
 
+    const params = new URLSearchParams(window.location.search);
+    const paramClass = params.get('class') && window.U3_SAVE ? window.U3_SAVE.normalizeClassCode(params.get('class')) : '';
+    const initClass = paramClass || (window.U3_SAVE ? window.U3_SAVE.getLastClass() : '607') || '607';
+    state.classCode = initClass;
+    state.teacherClassCode = initClass;
+    const classInput = document.getElementById('playerClassInput');
+    if (classInput) classInput.value = initClass;
+    const badge = document.getElementById('coverClassBadge');
+    if (badge) badge.textContent = initClass + ' 班專屬';
+
     const lastSeat = window.U3_SAVE ? window.U3_SAVE.getLastSeat() : '';
     if (lastSeat) {
       const seatInput = document.getElementById('playerSeatInput');
       if (seatInput) seatInput.value = lastSeat;
     }
 
-    const params = new URLSearchParams(window.location.search);
     if (params.get('mode') === 'teacher') openModal('teacher');
 
     let lastMs = performance.now();

@@ -96,6 +96,11 @@
         { x: 19, y: 8, isBoss: false, slotIndex: 0 },
         { x: 9, y: 13, isBoss: false, slotIndex: 1 },
         { x: 21, y: 6, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 7, y: 4 },
+        { mobId: 'mon_basic_slime', x: 8, y: 8 },
+        { mobId: 'mon_goblin_archer', x: 18, y: 11 }
       ]
     },
 
@@ -170,6 +175,11 @@
         { x: 4, y: 10, isBoss: false, slotIndex: 0 },
         { x: 19, y: 10, isBoss: false, slotIndex: 1 },
         { x: 20, y: 4, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 6, y: 1 },
+        { mobId: 'mon_basic_slime', x: 10, y: 6 },
+        { mobId: 'mon_goblin_archer', x: 15, y: 11 }
       ]
     },
 
@@ -243,6 +253,11 @@
         { x: 4, y: 10, isBoss: false, slotIndex: 0 },
         { x: 19, y: 10, isBoss: false, slotIndex: 1 },
         { x: 20, y: 4, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 13, y: 5 },
+        { mobId: 'mon_basic_slime', x: 7, y: 10 },
+        { mobId: 'mon_goblin_archer', x: 15, y: 11 }
       ]
     },
 
@@ -316,6 +331,12 @@
         { x: 4, y: 10, isBoss: false, slotIndex: 0 },
         { x: 19, y: 10, isBoss: false, slotIndex: 1 },
         { x: 20, y: 4, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 15, y: 1 },
+        { mobId: 'mon_basic_slime', x: 6, y: 8 },
+        { mobId: 'mon_goblin_archer', x: 17, y: 8 },
+        { mobId: 'mon_goblin_archer', x: 16, y: 12 }
       ]
     },
 
@@ -389,6 +410,12 @@
         { x: 4, y: 10, isBoss: false, slotIndex: 0 },
         { x: 19, y: 10, isBoss: false, slotIndex: 1 },
         { x: 19, y: 4, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 9, y: 1 },
+        { mobId: 'mon_basic_slime', x: 5, y: 7 },
+        { mobId: 'mon_goblin_archer', x: 16, y: 10 },
+        { mobId: 'mon_goblin_archer', x: 14, y: 13 }
       ]
     }
   };

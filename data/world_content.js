@@ -900,6 +900,34 @@
     }
   ];
 
+  // 免答題動作小怪（全 5 區共 17 隻：練劍賺零用錢＋遠距木箭閃躲）
+  const BASIC_MOBS = [
+    {
+      id: "mon_basic_slime",
+      name: "草地小史萊姆",
+      spriteKey: "mon_basic_slime",
+      hp: 45,
+      atk: 10,
+      exp: 5,
+      coins: 4,
+      noQuiz: true,
+      isRanged: false,
+      desc: "免答題基礎小怪，爽快練劍賺零用錢！"
+    },
+    {
+      id: "mon_goblin_archer",
+      name: "箭手小哥布林",
+      spriteKey: "mon_goblin_archer",
+      hp: 65,
+      atk: 10,
+      exp: 8,
+      coins: 7,
+      noQuiz: true,
+      isRanged: true,
+      desc: "會發射木箭的免答題小怪，考驗走位閃躲！"
+    }
+  ];
+
   const U3_CONTENT = {
     ZONES: ZONES,
     HEROES: HEROES,
@@ -909,7 +937,8 @@
     BOSSES: BOSSES,
     NPCS: NPCS,
     QUICK_NOTES: QUICK_NOTES,
-    CHESTS: CHESTS
+    CHESTS: CHESTS,
+    BASIC_MOBS: BASIC_MOBS
   };
 
   root.U3_CONTENT = U3_CONTENT;

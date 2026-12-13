@@ -158,21 +158,25 @@
                     </g>
                   </svg>
                   <div class="cover-top-badges">
-                    <span class="seal-stamp">607 班專屬</span>
+                    <span class="seal-stamp" id="coverClassBadge">607 班專屬</span>
                     <span class="zone-pill">☁️ 跨裝置雲端存檔</span>
                   </div>
                 </div>
 
-                <!-- 步驟 1：座號＋PIN 登入面板 -->
+                <!-- 步驟 1：班級＋座號＋PIN 登入面板 -->
                 <div class="cover-lobby-body" id="loginStepPane">
                   <h1 class="title-hero-heading sr-only">迎向科技發展新挑戰 ARPG</h1>
                   <p class="cover-subtitle">
-                    輸入 <strong>班級座號（01～26）</strong> 與自訂 <strong>4 位數 PIN 碼</strong>；若已有雲端存檔將自動接關！
+                    輸入 <strong>班級（如 607、601）</strong>、<strong>座號（01～40）</strong> 與自訂 <strong>4 位數 PIN 碼</strong>；各班資料獨立儲存！
                   </p>
                   <form class="lobby-form" id="loginForm">
-                    <div class="lobby-row">
+                    <div class="lobby-row three-cols">
                       <div>
-                        <label for="playerSeatInput" class="lobby-label">座號（01～26，測試可用 99）</label>
+                        <label for="playerClassInput" class="lobby-label">班級代碼（預設 607）</label>
+                        <input id="playerClassInput" class="dq-input" type="text" maxlength="8" value="607" placeholder="例：607" required>
+                      </div>
+                      <div>
+                        <label for="playerSeatInput" class="lobby-label">座號（01～40，測試可用 99）</label>
                         <input id="playerSeatInput" class="dq-input" type="text" inputmode="numeric" maxlength="4" placeholder="例：05" required>
                       </div>
                       <div>

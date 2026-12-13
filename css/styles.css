@@ -702,6 +702,9 @@ button, input, select, textarea {
 .lobby-label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--dq-gold-bright); }
 .lobby-form { display: flex; flex-direction: column; gap: 10px; }
 .lobby-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lobby-row.three-cols { grid-template-columns: minmax(90px, 0.85fr) minmax(110px, 1fr) minmax(130px, 1.15fr); }
+.teacher-filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.teacher-filter-bar .dq-input { width: 130px; min-height: 38px; padding: 6px 10px; }
 .lobby-secondary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .login-error-msg {
   padding: 8px 12px; border-radius: 8px; background: rgba(224, 79, 62, 0.25);
@@ -1141,7 +1144,7 @@ button, input, select, textarea {
 @media (max-width: 680px) {
   .landmark-card-body { grid-template-columns: 1fr; }
   .landmark-art-box { width: 104px; height: 104px; margin: 0 auto; }
-  .landmark-compare-grid, .quiz-options, .codex-grid, .equip-grid, .lobby-row, .lobby-secondary-actions, .reroll-actions-row, .slot-cards-grid {
+  .landmark-compare-grid, .quiz-options, .codex-grid, .equip-grid, .lobby-row, .lobby-row.three-cols, .lobby-secondary-actions, .reroll-actions-row, .slot-cards-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * 六上社會第三單元 ARPG — 雲端存檔（Firebase RTDB）＋ 本機雙寫 ＋ 3 紀錄檔管理 ＋ 離線存檔碼 ＋ 教師 CSV 匯出
+ * 六上社會第三單元 ARPG — 雲端存檔（Firebase RTDB）＋ 本機雙寫 ＋ 多班級隔離 ＋ 3 紀錄檔管理 ＋ 離線存檔碼 ＋ 教師 CSV 匯出
  * 檔案：js/save.js
  * 匯出：window.U3_SAVE
  */
@@ -17,9 +17,13 @@
     measurementId: 'G-00K9V4RPP0'
   };
 
+  const DEFAULT_CLASS = '607';
   const RTDB_STUDENTS_PATH = 'lingyi_607/social_u3_arpg/students';
+  const RTDB_CLASSES_PREFIX = 'lingyi_607/social_u3_arpg/classes';
   const LOCAL_PREFIX = 'social6a_u3_arpg_save_v1_';
+  const LOCAL_CLASS_PREFIX = 'social6a_u3_arpg_save_v2_';
   const LOCAL_LAST_SEAT_KEY = 'social6a_u3_arpg_last_seat_v1';
+  const LOCAL_LAST_CLASS_KEY = 'social6a_u3_arpg_last_class_v1';
   const SCHEMA_VERSION = 2;
   const SLOT_IDS = ['1', '2', '3'];
   const THROTTLE_MS = 45000;
@@ -57,6 +61,20 @@
     return [];
   }
 
+  function normalizeClassCode(raw) {
+    const cleaned = String(raw || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[.#$\[\]\/\s]+/g, '')
+      .replace(/[^A-Z0-9_-]/g, '')
+      .slice(0, 8);
+    return cleaned;
+  }
+
+  function resolveClassCode(raw) {
+    return normalizeClassCode(raw) || DEFAULT_CLASS;
+  }
+
   function normalizeSeatNo(raw) {
     const digits = String(raw || '').replace(/\D+/g, '');
     if (!digits) return '';
@@ -70,6 +88,18 @@
     return SLOT_IDS.indexOf(s) !== -1 ? s : '1';
   }
 
+  function getRtdbStudentsPath(classCode) {
+    const cc = resolveClassCode(classCode);
+    return cc === DEFAULT_CLASS ? RTDB_STUDENTS_PATH : (RTDB_CLASSES_PREFIX + '/' + cc + '/students');
+  }
+
+  function getLocalSaveKey(seatNo, classCode) {
+    const cc = resolveClassCode(classCode);
+    const s = normalizeSeatNo(seatNo);
+    if (!s) return '';
+    return cc === DEFAULT_CLASS ? (LOCAL_PREFIX + s) : (LOCAL_CLASS_PREFIX + cc + '_' + s);
+  }
+
   function fnv1a(str) {
     let h = 0x811c9dc5;
     for (let i = 0; i < str.length; i += 1) {
@@ -79,8 +109,10 @@
     return (h >>> 0).toString(16).padStart(8, '0');
   }
 
-  function hashPin(seatNo, pin4) {
-    const s = normalizeSeatNo(seatNo) + '::u3pin::' + String(pin4 || '').trim();
+  function hashPin(seatNo, pin4, classCode) {
+    const cc = resolveClassCode(classCode);
+    const base = normalizeSeatNo(seatNo) + '::u3pin::' + String(pin4 || '').trim();
+    const s = cc === DEFAULT_CLASS ? base : (cc + '::' + base);
     return fnv1a(s) + fnv1a('r2:' + s);
   }
 
@@ -133,9 +165,10 @@
     };
   }
 
-  function createEmptyAccount(seatNo, pinHash) {
+  function createEmptyAccount(seatNo, pinHash, classCode) {
     return {
       schemaVersion: SCHEMA_VERSION,
+      classCode: resolveClassCode(classCode),
       seatNo: normalizeSeatNo(seatNo || ''),
       pinHash: String(pinHash || ''),
       updatedAt: Date.now(),
@@ -146,10 +179,11 @@
   /**
    * 統一規格化為 v2 帳號存檔；若讀入舊版 v1（根層含 heroBuild 且無 slots），自動無痛遷移至 slots['1']
    */
-  function normalizeSaveRecord(raw) {
+  function normalizeSaveRecord(raw, fallbackClassCode) {
     if (!raw || typeof raw !== 'object') return null;
     const seatNo = normalizeSeatNo(raw.seatNo || '');
     if (!seatNo) return null;
+    const classCode = resolveClassCode(raw.classCode || fallbackClassCode);
     const pinHash = String(raw.pinHash || '');
     const updatedAt = Number(raw.updatedAt || 0);
 
@@ -162,6 +196,7 @@
       }, '1');
       return {
         schemaVersion: SCHEMA_VERSION,
+        classCode: classCode,
         seatNo: seatNo,
         pinHash: pinHash,
         updatedAt: updatedAt,
@@ -172,6 +207,7 @@
     const rawSlots = raw.slots || {};
     return {
       schemaVersion: SCHEMA_VERSION,
+      classCode: classCode,
       seatNo: seatNo,
       pinHash: pinHash,
       updatedAt: updatedAt,
@@ -183,13 +219,14 @@
     };
   }
 
-  function readLocalSave(seatNo) {
-    const s = normalizeSeatNo(seatNo);
-    if (!s) return null;
+  function readLocalSave(seatNo, classCode) {
+    const cc = resolveClassCode(classCode);
+    const key = getLocalSaveKey(seatNo, cc);
+    if (!key) return null;
     try {
-      const txt = localStorage.getItem(LOCAL_PREFIX + s);
+      const txt = localStorage.getItem(key);
       if (!txt) return null;
-      return normalizeSaveRecord(JSON.parse(txt));
+      return normalizeSaveRecord(JSON.parse(txt), cc);
     } catch (_err) {
       return null;
     }
@@ -197,9 +234,14 @@
 
   function writeLocalSave(record) {
     if (!record || !record.seatNo) return false;
+    const cc = resolveClassCode(record.classCode);
+    record.classCode = cc;
+    const key = getLocalSaveKey(record.seatNo, cc);
+    if (!key) return false;
     try {
-      localStorage.setItem(LOCAL_PREFIX + record.seatNo, JSON.stringify(record));
+      localStorage.setItem(key, JSON.stringify(record));
       localStorage.setItem(LOCAL_LAST_SEAT_KEY, record.seatNo);
+      localStorage.setItem(LOCAL_LAST_CLASS_KEY, cc);
       return true;
     } catch (_err) {
       return false;
@@ -214,14 +256,23 @@
     }
   }
 
+  function getLastClass() {
+    try {
+      return resolveClassCode(localStorage.getItem(LOCAL_LAST_CLASS_KEY) || DEFAULT_CLASS);
+    } catch (_err) {
+      return DEFAULT_CLASS;
+    }
+  }
+
   /**
    * 啟動讀取單筆學生帳號存檔（含 4 秒超時保護與 localStorage 較新比對）
-   * 在此函式完成前，loadCompleted 保持 false，禁止任何自動覆寫雲端
+   * 607 班嚴格保留既有 Firebase RTDB 路徑；其他班級完全隔離至 classes/{classCode}/students/{seatNo}
    */
-  function loadStudentStateOnce(seatNo) {
+  function loadStudentStateOnce(seatNo, classCode) {
     loadCompleted = false;
+    const cc = resolveClassCode(classCode);
     const s = normalizeSeatNo(seatNo);
-    const localRec = readLocalSave(s);
+    const localRec = readLocalSave(s, cc);
     const db = ensureRtdb();
 
     if (!s) {
@@ -242,11 +293,11 @@
         resolve({ record: localRec, source: localRec ? 'local_timeout' : 'none' });
       }, 4000);
 
-      db.ref(RTDB_STUDENTS_PATH + '/' + s).once('value').then(function (snap) {
+      db.ref(getRtdbStudentsPath(cc) + '/' + s).once('value').then(function (snap) {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        const cloudRec = normalizeSaveRecord(snap.val());
+        const cloudRec = normalizeSaveRecord(snap.val(), cc);
         loadCompleted = true;
 
         if (cloudRec && localRec) {
@@ -298,7 +349,7 @@
 
     dirty = false;
     lastCloudWriteMs = now;
-    return db.ref(RTDB_STUDENTS_PATH + '/' + record.seatNo).set(record).then(function () {
+    return db.ref(getRtdbStudentsPath(record.classCode) + '/' + record.seatNo).set(record).then(function () {
       return true;
     }).catch(function () {
       dirty = true;
@@ -311,16 +362,18 @@
     const sid = normalizeSlotId(slotId);
     if (!accountRecord.slots) accountRecord.slots = { '1': null, '2': null, '3': null };
     accountRecord.schemaVersion = SCHEMA_VERSION;
+    accountRecord.classCode = resolveClassCode(accountRecord.classCode);
     accountRecord.slots[sid] = normalizeSlotRecord(slotData, sid);
     saveNowLocal(accountRecord);
     if (forceCloud) flushCloudSave(accountRecord, true);
     return accountRecord;
   }
 
-  function resetSlot(seatNo, slotId, existingAccount) {
+  function resetSlot(seatNo, slotId, existingAccount, classCode) {
+    const cc = resolveClassCode((existingAccount && existingAccount.classCode) || classCode);
     const s = normalizeSeatNo(seatNo);
     const sid = normalizeSlotId(slotId);
-    const acc = existingAccount ? normalizeSaveRecord(existingAccount) : readLocalSave(s);
+    const acc = existingAccount ? normalizeSaveRecord(existingAccount, cc) : readLocalSave(s, cc);
     if (!acc) return Promise.resolve(null);
     acc.slots[sid] = null;
     loadCompleted = true;
@@ -328,9 +381,10 @@
     return flushCloudSave(acc, true).then(function () { return acc; });
   }
 
-  function resetAllSlots(seatNo, existingAccount) {
+  function resetAllSlots(seatNo, existingAccount, classCode) {
+    const cc = resolveClassCode((existingAccount && existingAccount.classCode) || classCode);
     const s = normalizeSeatNo(seatNo);
-    const acc = existingAccount ? normalizeSaveRecord(existingAccount) : readLocalSave(s);
+    const acc = existingAccount ? normalizeSaveRecord(existingAccount, cc) : readLocalSave(s, cc);
     if (!acc) return Promise.resolve(null);
     acc.slots = { '1': null, '2': null, '3': null };
     loadCompleted = true;
@@ -365,7 +419,7 @@
     return 'U3SAVE1:' + chk + ':' + b64;
   }
 
-  function importSaveCode(codeStr, targetSeatNo, targetSlotId, targetPinHash) {
+  function importSaveCode(codeStr, targetSeatNo, targetSlotId, targetPinHash, targetClassCode) {
     const txt = String(codeStr || '').trim();
     if (!txt.startsWith('U3SAVE1:')) {
       throw new Error('存檔碼格式不正確（須以 U3SAVE1: 開頭）');
@@ -378,6 +432,7 @@
       throw new Error('存檔碼校驗失敗，請確認是否複製完整');
     }
     const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const cc = resolveClassCode(targetClassCode || (parsed && parsed.classCode) || DEFAULT_CLASS);
     const seat = normalizeSeatNo(targetSeatNo || (parsed && parsed.seatNo) || '');
     const slotId = normalizeSlotId(targetSlotId || (parsed && parsed.slotId) || '1');
     const slotRec = normalizeSlotRecord(parsed, slotId);
@@ -385,8 +440,8 @@
       throw new Error('存檔碼內容無效');
     }
 
-    const existing = readLocalSave(seat);
-    const acc = existing || createEmptyAccount(seat, targetPinHash || String((parsed && parsed.pinHash) || ''));
+    const existing = readLocalSave(seat, cc);
+    const acc = existing || createEmptyAccount(seat, targetPinHash || String((parsed && parsed.pinHash) || ''), cc);
     if (targetPinHash) acc.pinHash = targetPinHash;
     else if (!acc.pinHash && parsed && parsed.pinHash) acc.pinHash = String(parsed.pinHash);
     acc.slots[slotId] = slotRec;
@@ -401,6 +456,7 @@
       const slot = acc.slots[sid];
       if (slot && slot.heroBuild && slot.heroBuild.buildLocked) {
         outList.push({
+          classCode: resolveClassCode(acc.classCode),
           seatNo: acc.seatNo,
           slotId: sid,
           displaySeat: acc.seatNo + ' (檔' + sid + ')',
@@ -412,14 +468,16 @@
     });
   }
 
-  function loadAllStudentsOnce() {
+  function loadAllStudentsOnce(classCode) {
+    const cc = resolveClassCode(classCode);
     const db = ensureRtdb();
     const localMap = {};
+    const prefix = cc === DEFAULT_CLASS ? LOCAL_PREFIX : (LOCAL_CLASS_PREFIX + cc + '_');
     try {
       for (let i = 0; i < localStorage.length; i += 1) {
         const k = localStorage.key(i);
-        if (k && k.indexOf(LOCAL_PREFIX) === 0) {
-          const rec = normalizeSaveRecord(JSON.parse(localStorage.getItem(k)));
+        if (k && k.indexOf(prefix) === 0) {
+          const rec = normalizeSaveRecord(JSON.parse(localStorage.getItem(k)), cc);
           if (rec && rec.seatNo) localMap[rec.seatNo] = rec;
         }
       }
@@ -437,10 +495,10 @@
       return Promise.resolve(toSortedSlots(localMap));
     }
 
-    return db.ref(RTDB_STUDENTS_PATH).once('value').then(function (snap) {
+    return db.ref(getRtdbStudentsPath(cc)).once('value').then(function (snap) {
       const val = snap.val() || {};
       Object.keys(val).forEach(function (seat) {
-        const rec = normalizeSaveRecord(val[seat]);
+        const rec = normalizeSaveRecord(val[seat], cc);
         if (rec && rec.seatNo) localMap[rec.seatNo] = rec;
       });
       return toSortedSlots(localMap);
@@ -449,9 +507,10 @@
     });
   }
 
-  function exportClassCsv(students) {
+  function exportClassCsv(students, classCode) {
+    const cc = resolveClassCode(classCode);
     const rows = [
-      ['座號', '主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '答題正確率', '最後更新時間'].join(',')
+      ['班級', '座號', '主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '答題正確率', '最後更新時間'].join(',')
     ];
     (students || []).forEach(function (st) {
       const p = st.progress || {};
@@ -462,6 +521,7 @@
       const acc = totalQ > 0 ? Math.round((okQ / totalQ) * 100) + '%' : '0%';
       const dt = st.updatedAt ? new Date(st.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
       rows.push([
+        '"' + resolveClassCode(st.classCode || cc) + '"',
         '"' + (st.displaySeat || st.seatNo) + '"',
         '"' + (st.heroBuild ? st.heroBuild.heroId : '') + '"',
         p.level || 1,
@@ -476,18 +536,23 @@
     return '\uFEFF' + rows.join('\n');
   }
 
-  function resetStudentSave(seatNo) {
+  function resetStudentSave(seatNo, classCode) {
+    const cc = resolveClassCode(classCode);
     const s = normalizeSeatNo(seatNo);
-    if (!s) return Promise.resolve(false);
-    try { localStorage.removeItem(LOCAL_PREFIX + s); } catch (_err) {}
+    const key = getLocalSaveKey(s, cc);
+    if (!s || !key) return Promise.resolve(false);
+    try { localStorage.removeItem(key); } catch (_err) {}
     const db = ensureRtdb();
     if (!db) return Promise.resolve(true);
-    return db.ref(RTDB_STUDENTS_PATH + '/' + s).remove().then(function () { return true; }).catch(function () { return false; });
+    return db.ref(getRtdbStudentsPath(cc) + '/' + s).remove().then(function () { return true; }).catch(function () { return false; });
   }
 
   window.U3_SAVE = {
+    DEFAULT_CLASS: DEFAULT_CLASS,
     SCHEMA_VERSION: SCHEMA_VERSION,
     SLOT_IDS: SLOT_IDS,
+    normalizeClassCode: normalizeClassCode,
+    resolveClassCode: resolveClassCode,
     normalizeSeatNo: normalizeSeatNo,
     normalizeSlotId: normalizeSlotId,
     normalizeList: normalizeList,
@@ -505,6 +570,7 @@
     startAutoSaveLoop: startAutoSaveLoop,
     stopAutoSaveLoop: stopAutoSaveLoop,
     getLastSeat: getLastSeat,
+    getLastClass: getLastClass,
     readLocalSave: readLocalSave,
     exportSaveCode: exportSaveCode,
     importSaveCode: importSaveCode,
