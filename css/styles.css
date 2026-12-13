@@ -682,8 +682,8 @@ button, input, select, textarea {
   padding: 8px;
 }
 
-.title-card { width: 100%; max-width: 660px; }
-.cover-title-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.title-card { width: 100%; max-width: 690px; max-height: 100%; overflow-y: auto; }
+.cover-title-card { padding: 0; overflow-y: auto; display: flex; flex-direction: column; }
 
 .cover-hero-banner {
   position: relative; width: 100%; aspect-ratio: 680 / 180; max-height: 168px;
@@ -706,6 +706,57 @@ button, input, select, textarea {
   padding: 8px 12px; border-radius: 8px; background: rgba(224, 79, 62, 0.25);
   border: 1.5px solid var(--dq-danger); color: #FECACA; font-size: 0.86rem; font-weight: 700;
 }
+
+/* 個人座號 3 紀錄檔管理室 */
+.slot-room-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.slot-room-title { font-size: 1rem; font-weight: 900; color: var(--dq-gold-bright); }
+.slot-room-sub { font-size: 0.8rem; color: rgba(248, 246, 238, 0.86); margin-top: 2px; }
+.slot-room-top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.slot-room-top-actions .dq-btn { min-height: 36px; padding: 5px 10px; font-size: 0.78rem; }
+.slot-danger-btn {
+  background: rgba(224, 79, 62, 0.22); border-color: var(--dq-danger); color: #FECACA;
+}
+.slot-danger-btn:hover { background: rgba(224, 79, 62, 0.42); color: #FFFFFF; }
+.slot-confirm-box {
+  padding: 10px 12px; border-radius: 10px; background: rgba(127, 29, 29, 0.45);
+  border: 2px solid #F87171; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.slot-confirm-text { font-size: 0.86rem; font-weight: 800; color: #FEE2E2; }
+.slot-confirm-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.slot-confirm-actions .dq-btn { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; }
+
+.slot-cards-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+.slot-card {
+  padding: 10px; border-radius: 12px; background: #131A26;
+  border: 2px solid rgba(248, 246, 238, 0.32); display: flex; flex-direction: column; gap: 8px;
+}
+.slot-card.is-filled {
+  border-color: var(--dq-gold);
+  background: linear-gradient(180deg, #1B2538 0%, #121824 100%);
+}
+.slot-card.is-empty { border-style: dashed; opacity: 0.92; justify-content: space-between; min-height: 170px; }
+.slot-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.slot-badge {
+  padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+  background: rgba(245, 198, 59, 0.18); border: 1px solid var(--dq-gold); color: var(--dq-gold-bright);
+}
+.slot-card.is-empty .slot-badge { background: rgba(148, 163, 184, 0.16); border-color: #94A3B8; color: #CBD5E1; }
+.slot-hero-row { display: flex; align-items: center; gap: 8px; }
+.slot-avatar-frame {
+  width: 50px; height: 50px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+  background: #090C12; border: 1.5px solid var(--dq-gold); display: flex; align-items: center; justify-content: center;
+}
+.slot-avatar-frame img { width: 100%; height: 100%; object-fit: contain; }
+.slot-hero-name { font-size: 0.88rem; font-weight: 800; color: #FAF6EE; }
+.slot-hero-lv { font-size: 0.78rem; font-weight: 800; color: var(--dq-gold-bright); }
+.slot-meta-list { font-size: 0.76rem; line-height: 1.45; color: rgba(248, 246, 238, 0.86); }
+.slot-card-actions { display: flex; gap: 6px; margin-top: auto; }
+.slot-card-actions .dq-btn { min-height: 36px; padding: 4px 8px; font-size: 0.78rem; }
+.slot-card-actions .dq-btn-primary { flex: 1; }
 
 /* 三大主角選角與均衡重骰介面 */
 .char-create-head {
@@ -1087,7 +1138,7 @@ button, input, select, textarea {
 @media (max-width: 680px) {
   .landmark-card-body { grid-template-columns: 1fr; }
   .landmark-art-box { width: 104px; height: 104px; margin: 0 auto; }
-  .landmark-compare-grid, .quiz-options, .codex-grid, .equip-grid, .lobby-row, .lobby-secondary-actions, .reroll-actions-row {
+  .landmark-compare-grid, .quiz-options, .codex-grid, .equip-grid, .lobby-row, .lobby-secondary-actions, .reroll-actions-row, .slot-cards-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -1112,6 +1163,6 @@ button, input, select, textarea {
   body.allow-portrait-preview .switch-screen { grid-area: screen; min-height: 400px; border-radius: 16px; }
   body.allow-portrait-preview .joycon-left { grid-area: left; border-radius: 18px; border-right: none; padding: 10px 8px; }
   body.allow-portrait-preview .joycon-right { grid-area: right; border-radius: 18px; border-left: none; padding: 10px 8px; }
-  body.allow-portrait-preview .hero-picker-grid.three-cols { grid-template-columns: 1fr; }
+  body.allow-portrait-preview .hero-picker-grid.three-cols, body.allow-portrait-preview .slot-cards-grid { grid-template-columns: 1fr; }
   body.allow-portrait-preview .char-reroll-panel { grid-template-columns: 1fr; }
 }

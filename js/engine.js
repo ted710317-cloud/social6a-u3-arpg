@@ -101,6 +101,9 @@
     started: false,
     seatNo: '',
     pinHash: '',
+    accountRecord: null,
+    activeSlotId: '1',
+    pendingResetAction: null,
     heroBuild: {
       heroId: 'zhen',
       stats: { pAtk: 4, pHp: 6, pFocus: 6, pLuck: 4 },
@@ -608,12 +611,10 @@
     state.bakedZoneId = zoneId;
   }
 
-  /* ---------- 存檔打包與載入 ---------- */
-  function buildSaveRecord() {
+  /* ---------- 存檔打包與載入（v2 多紀錄檔架構） ---------- */
+  function buildSlotRecord() {
     return {
-      schemaVersion: 1,
-      seatNo: state.seatNo,
-      pinHash: state.pinHash,
+      slotId: String(state.activeSlotId || '1'),
       updatedAt: Date.now(),
       heroBuild: {
         heroId: state.heroBuild.heroId,
@@ -652,18 +653,49 @@
     };
   }
 
-  function applySaveRecord(rec) {
-    state.seatNo = rec.seatNo;
-    state.pinHash = rec.pinHash;
-    state.heroBuild = {
-      heroId: rec.heroBuild.heroId || 'zhen',
-      stats: Object.assign({ pAtk: 5, pHp: 5, pFocus: 5, pLuck: 5 }, rec.heroBuild.stats || {}),
-      buildLocked: !!rec.heroBuild.buildLocked,
-      lockedAt: Number(rec.heroBuild.lockedAt || Date.now())
+  function buildExportPayload() {
+    const slotRec = buildSlotRecord();
+    return {
+      seatNo: state.seatNo,
+      pinHash: state.pinHash,
+      slotId: slotRec.slotId,
+      updatedAt: slotRec.updatedAt,
+      heroBuild: slotRec.heroBuild,
+      progress: slotRec.progress
     };
-    const p = rec.progress || {};
+  }
+
+  function buildSaveRecord() {
+    if (!state.accountRecord || state.accountRecord.seatNo !== state.seatNo) {
+      state.accountRecord = window.U3_SAVE
+        ? window.U3_SAVE.createEmptyAccount(state.seatNo, state.pinHash)
+        : { schemaVersion: 2, seatNo: state.seatNo, pinHash: state.pinHash, updatedAt: Date.now(), slots: { '1': null, '2': null, '3': null } };
+    }
+    const sid = String(state.activeSlotId || '1');
+    if (!state.accountRecord.slots) state.accountRecord.slots = { '1': null, '2': null, '3': null };
+    state.accountRecord.schemaVersion = 2;
+    state.accountRecord.pinHash = state.pinHash;
+    state.accountRecord.updatedAt = Date.now();
+    state.accountRecord.slots[sid] = buildSlotRecord();
+    return state.accountRecord;
+  }
+
+  function applySlotRecord(rec, seatNo, pinHash) {
+    state.seatNo = seatNo || state.seatNo;
+    state.pinHash = pinHash || state.pinHash;
+    state.activeSlotId = String((rec && rec.slotId) || state.activeSlotId || '1');
+    state.heroBuild = {
+      heroId: (rec && rec.heroBuild && rec.heroBuild.heroId) || 'zhen',
+      stats: Object.assign({ pAtk: 5, pHp: 5, pFocus: 5, pLuck: 5 }, (rec && rec.heroBuild && rec.heroBuild.stats) || {}),
+      buildLocked: !!(rec && rec.heroBuild && rec.heroBuild.buildLocked),
+      lockedAt: Number((rec && rec.heroBuild && rec.heroBuild.lockedAt) || Date.now())
+    };
+    const p = (rec && rec.progress) || {};
     state.level = Math.max(1, Number(p.level || 1));
     state.exp = Math.max(0, Number(p.exp || 0));
+    state.magic = 0;
+    state.correctStreak = 0;
+    state.recentQIds = [];
     state.equipped = Object.assign({ head: null, weapon: null, offhand: null, cape: null, aura: null }, p.equipped || {});
     state.hp = Math.min(getMaxHp(), Math.max(10, Number(p.hp || getMaxHp())));
     state.coins = Math.max(0, Number(p.coins || 0));
@@ -1628,6 +1660,7 @@
           '<button type="button" class="dq-btn notebook-tab-btn ' + (state.modalTab === 'landmarks' ? 'is-active' : '') + '" data-codex-tab="landmarks">🏛️ 課本知識地標 (' + Object.keys(state.readLandmarks).length + '/' + lms.length + ')</button>' +
           '<button type="button" class="dq-btn notebook-tab-btn ' + (state.modalTab === 'wrong' ? 'is-active' : '') + '" data-codex-tab="wrong">📝 待訂正錯題 (' + wrongQs.length + ')</button>' +
           '<button type="button" class="dq-btn notebook-tab-btn" id="openSaveCodeInModalBtn">🔑 離線存檔碼</button>' +
+          '<button type="button" class="dq-btn notebook-tab-btn" id="returnHomeCodexBtn">🏠 返回主畫面</button>' +
         '</div>' +
         (state.modalTab === 'wrong' ? tabWrong : tabLm);
       return;
@@ -1652,7 +1685,7 @@
     }
 
     if (state.modalType === 'savecode') {
-      const code = state.started ? window.U3_SAVE.exportSaveCode(buildSaveRecord()) : '';
+      const code = state.started ? window.U3_SAVE.exportSaveCode(buildExportPayload()) : '';
       content.innerHTML =
         '<div class="modal-header"><h2 class="dq-window-title">🔑 離線存檔碼（無網路備援）</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
         (code ? '<div style="margin-bottom:12px;"><div class="lobby-label">📤 複製你的專屬存檔碼：</div><textarea id="exportSaveText" class="dq-input" rows="3" readonly>' + escapeHtml(code) + '</textarea><button type="button" class="dq-btn dq-btn-gold" id="copySaveCodeBtn" style="margin-top:6px;">📋 一鍵複製存檔碼</button></div>' : '') +
@@ -1673,7 +1706,7 @@
         const rowsHtml = students.map(function (st) {
           const p = st.progress || {};
           const acc = p.totalAnswered > 0 ? Math.round((p.totalCorrect / p.totalAnswered) * 100) + '%' : '-';
-          return '<tr><td><strong>' + escapeHtml(st.seatNo) + '</strong></td>' +
+          return '<tr><td><strong>' + escapeHtml(st.displaySeat || st.seatNo) + '</strong></td>' +
             '<td>' + escapeHtml(getHeroDef(st.heroBuild.heroId).name) + '</td>' +
             '<td>Lv.' + (p.level || 1) + '</td>' +
             '<td>' + escapeHtml(getZoneDef(p.zone).name) + '</td>' +
@@ -2685,8 +2718,117 @@
     document.getElementById('poolBalanceBadge').textContent = '⚖️ 總戰力平衡：' + sum + ' / 20 ★';
   }
 
+  function showTitlePane(paneId) {
+    const ov = document.getElementById('titleOverlay');
+    if (ov) ov.classList.remove('hidden');
+    ['loginStepPane', 'slotSelectStepPane', 'charCreateStepPane'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', id !== paneId);
+    });
+  }
+
+  function renderSlotSelectUI() {
+    const titleEl = document.getElementById('slotSelectTitle');
+    if (titleEl) titleEl.textContent = '🎓 座號 ' + state.seatNo + ' 的專屬冒險紀錄室';
+
+    const acc = state.accountRecord || (window.U3_SAVE ? window.U3_SAVE.createEmptyAccount(state.seatNo, state.pinHash) : { slots: {} });
+    const slots = acc.slots || {};
+    const totalLandmarks = listFromCollection(getContent().LANDMARKS).length || 14;
+
+    const confirmBox = document.getElementById('slotConfirmBox');
+    const confirmText = document.getElementById('slotConfirmText');
+    if (confirmBox && confirmText) {
+      if (state.pendingResetAction) {
+        if (state.pendingResetAction.type === 'all') {
+          confirmText.textContent = '⚠️ 確定要清空座號 ' + state.seatNo + ' 的「全部 3 個紀錄檔」嗎？此操作無法復原！';
+        } else {
+          const sid = state.pendingResetAction.slotId;
+          const targetSlot = slots[sid];
+          const heroName = targetSlot && targetSlot.heroBuild ? getHeroDef(targetSlot.heroBuild.heroId).name : '此紀錄檔';
+          const lv = targetSlot && targetSlot.progress ? (targetSlot.progress.level || 1) : 1;
+          confirmText.textContent = '⚠️ 確定要清空「紀錄檔 ' + sid + '（' + heroName + ' Lv.' + lv + '）」嗎？清空後將重新建立角色。';
+        }
+        confirmBox.classList.remove('hidden');
+      } else {
+        confirmBox.classList.add('hidden');
+      }
+    }
+
+    const grid = document.getElementById('slotCardsGrid');
+    if (!grid) return;
+    const art = getArt();
+    const slotIds = ['1', '2', '3'];
+    grid.innerHTML = slotIds.map(function (sid) {
+      const slot = slots[sid];
+      if (!slot || !slot.heroBuild || !slot.heroBuild.buildLocked) {
+        return '<div class="slot-card is-empty">' +
+          '<div class="slot-card-top"><span class="slot-badge">紀錄檔 ' + sid + '</span><span style="font-size:0.74rem;color:#94A3B8;">空白欄位</span></div>' +
+          '<div style="font-size:0.84rem;color:rgba(248,246,238,0.78);line-height:1.45;">尚未建立勇者紀錄，可自由挑選角色與 20★ 能力出發！</div>' +
+          '<div class="slot-card-actions">' +
+            '<button type="button" class="dq-btn dq-btn-primary" data-create-slot="' + sid + '">➕ 建立新勇者紀錄</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      const hb = slot.heroBuild;
+      const p = slot.progress || {};
+      const heroDef = getHeroDef(hb.heroId);
+      const zoneDef = getZoneDef(p.zone || 'zone_1_energy');
+      const portraitSrc = (art.PORTRAITS && art.PORTRAITS[hb.heroId]) || '';
+      const readCnt = Object.keys(p.readLandmarks || {}).length;
+      const bossCnt = (p.defeatedBosses || []).length;
+      const coins = Number(p.coins || 0);
+
+      return '<div class="slot-card is-filled">' +
+        '<div class="slot-card-top"><span class="slot-badge">紀錄檔 ' + sid + '</span><span class="slot-hero-lv">Lv.' + (p.level || 1) + '</span></div>' +
+        '<div class="slot-hero-row">' +
+          '<div class="slot-avatar-frame">' + (portraitSrc ? '<img src="' + escapeHtml(portraitSrc) + '" alt="' + escapeHtml(heroDef.name) + '">' : '⚔️') + '</div>' +
+          '<div>' +
+            '<div class="slot-hero-name">' + escapeHtml(heroDef.name) + '</div>' +
+            '<div style="font-size:0.74rem;color:#BAE6FD;">📍 ' + escapeHtml(zoneDef.name) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="slot-meta-list">📖 地標 ' + readCnt + '/' + totalLandmarks + ' ・ 👑 Boss ' + bossCnt + '/5<br>🪙 金幣 ' + coins + '</div>' +
+        '<div class="slot-card-actions">' +
+          '<button type="button" class="dq-btn dq-btn-primary" data-play-slot="' + sid + '">▶ 繼續冒險</button>' +
+          '<button type="button" class="dq-btn slot-danger-btn" data-reset-slot="' + sid + '" aria-label="重置紀錄檔 ' + sid + '">🗑️ 重置</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function returnToSlotHome() {
+    if (state.started) saveProgress(true);
+    if (window.U3_SAVE) window.U3_SAVE.stopAutoSaveLoop();
+    AudioEngine.stopBgm();
+    closeModal();
+    state.battle = null;
+    renderBattleOverlay();
+    state.dialog = null;
+    renderDialog();
+    state.activeLandmark = null;
+    clearTimeout(state.landmarkUnlockTimer);
+    const lmOv = document.getElementById('landmarkOverlay');
+    if (lmOv) lmOv.classList.add('hidden');
+    if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    state.keysDown = {};
+    state.tapNudge = null;
+    state.started = false;
+    state.pendingResetAction = null;
+    blurActiveControl();
+    showTitlePane('slotSelectStepPane');
+    renderSlotSelectUI();
+    showToast('🏠 已安全存檔並返回個人冒險紀錄室！');
+  }
+
   function enterGameWithCurrentState() {
     state.started = true;
+    state.drops = [];
+    state.projectiles = [];
+    state.particles = [];
+    state.ripples = [];
+    state.floatTexts = [];
+    state.lockedPortalLatch = null;
     composeHeroSprites();
     document.getElementById('titleOverlay').classList.add('hidden');
     const zMap = window.U3_MAPS.getZoneMap(state.zoneId);
@@ -2859,27 +3001,23 @@
         btn.disabled = false;
         btn.innerHTML = '<span class="dq-cursor" aria-hidden="true">▶</span>讀取進度 ／ 進入創角';
 
-        if (res.record && res.record.heroBuild && res.record.heroBuild.buildLocked) {
-          if (res.record.pinHash && res.record.pinHash !== pinHash) {
-            errEl.textContent = '座號 ' + seat + ' 的 4 位數 PIN 碼不正確，請重新輸入！';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          applySaveRecord(res.record);
-          showToast('☁️ 歡迎回來，座號 ' + seat + '！已恢復進度');
-          enterGameWithCurrentState();
+        if (res.record && res.record.pinHash && res.record.pinHash !== pinHash) {
+          errEl.textContent = '座號 ' + seat + ' 的 4 位數 PIN 碼不正確，請重新輸入！';
+          errEl.classList.remove('hidden');
           return;
         }
 
+        const acc = res.record || window.U3_SAVE.createEmptyAccount(seat, pinHash);
+        if (!acc.pinHash) acc.pinHash = pinHash;
+        state.accountRecord = acc;
         state.seatNo = seat;
-        state.pinHash = pinHash;
-        state.draftHeroId = 'zhen';
-        state.draftStats = rollBalancedStats('zhen');
-        state.draftPrevStats = null;
-        document.getElementById('loginStepPane').classList.add('hidden');
-        document.getElementById('charCreateStepPane').classList.remove('hidden');
-        document.getElementById('charCreateWelcomeLabel').textContent = '🎭 座號 ' + seat + ' 新勇者！請選角與骰出均衡能力';
-        renderCharCreateUI(false);
+        state.pinHash = acc.pinHash;
+        state.pendingResetAction = null;
+        window.U3_SAVE.saveNowLocal(acc);
+
+        showTitlePane('slotSelectStepPane');
+        renderSlotSelectUI();
+        showToast(res.record ? ('☁️ 歡迎回來，座號 ' + seat + '！請選擇紀錄檔') : ('🎓 已為座號 ' + seat + ' 建立專屬冒險紀錄室！'));
       });
     });
 
@@ -2912,8 +3050,89 @@
     });
 
     document.getElementById('backToLoginBtn').addEventListener('click', function () {
-      document.getElementById('charCreateStepPane').classList.add('hidden');
-      document.getElementById('loginStepPane').classList.remove('hidden');
+      showTitlePane('slotSelectStepPane');
+      renderSlotSelectUI();
+    });
+
+    document.getElementById('logoutToLoginBtn').addEventListener('click', function () {
+      state.accountRecord = null;
+      state.seatNo = '';
+      state.pinHash = '';
+      state.pendingResetAction = null;
+      const pinEl = document.getElementById('playerPinInput');
+      if (pinEl) pinEl.value = '';
+      showTitlePane('loginStepPane');
+    });
+
+    document.getElementById('resetAllSlotsBtn').addEventListener('click', function () {
+      state.pendingResetAction = { type: 'all' };
+      AudioEngine.playCursor();
+      renderSlotSelectUI();
+    });
+
+    document.getElementById('cancelResetActionBtn').addEventListener('click', function () {
+      state.pendingResetAction = null;
+      AudioEngine.playCursor();
+      renderSlotSelectUI();
+    });
+
+    document.getElementById('confirmResetActionBtn').addEventListener('click', function () {
+      const act = state.pendingResetAction;
+      if (!act || !window.U3_SAVE) return;
+      state.pendingResetAction = null;
+      if (act.type === 'all') {
+        window.U3_SAVE.resetAllSlots(state.seatNo, state.accountRecord).then(function (acc) {
+          if (acc) state.accountRecord = acc;
+          renderSlotSelectUI();
+          showToast('🗑️ 已清空座號 ' + state.seatNo + ' 全部 3 個紀錄檔！');
+        });
+      } else if (act.type === 'slot') {
+        window.U3_SAVE.resetSlot(state.seatNo, act.slotId, state.accountRecord).then(function (acc) {
+          if (acc) state.accountRecord = acc;
+          renderSlotSelectUI();
+          showToast('🗑️ 已重置紀錄檔 ' + act.slotId + '！');
+        });
+      }
+    });
+
+    document.getElementById('slotCardsGrid').addEventListener('click', function (ev) {
+      const createBtn = ev.target.closest('[data-create-slot]');
+      if (createBtn) {
+        const sid = createBtn.getAttribute('data-create-slot');
+        state.activeSlotId = sid;
+        state.pendingResetAction = null;
+        state.draftHeroId = 'zhen';
+        state.draftStats = rollBalancedStats('zhen');
+        state.draftPrevStats = null;
+        AudioEngine.playCursor();
+        showTitlePane('charCreateStepPane');
+        document.getElementById('charCreateWelcomeLabel').textContent = '🎭 座號 ' + state.seatNo + '・紀錄檔 ' + sid + ' 新勇者！請選角與骰出均衡能力';
+        renderCharCreateUI(false);
+        return;
+      }
+
+      const playBtn = ev.target.closest('[data-play-slot]');
+      if (playBtn) {
+        const sid = playBtn.getAttribute('data-play-slot');
+        const slot = state.accountRecord && state.accountRecord.slots && state.accountRecord.slots[sid];
+        if (!slot) return;
+        state.activeSlotId = sid;
+        state.pendingResetAction = null;
+        applySlotRecord(slot, state.seatNo, state.pinHash);
+        window.U3_SAVE.markLoadReady();
+        AudioEngine.playVictory();
+        enterGameWithCurrentState();
+        showToast('🚀 已載入紀錄檔 ' + sid + '，繼續冒險！');
+        return;
+      }
+
+      const resetBtn = ev.target.closest('[data-reset-slot]');
+      if (resetBtn) {
+        const sid = resetBtn.getAttribute('data-reset-slot');
+        state.pendingResetAction = { type: 'slot', slotId: sid };
+        AudioEngine.playCursor();
+        renderSlotSelectUI();
+      }
     });
 
     document.getElementById('confirmStartBtn').addEventListener('click', function () {
@@ -2923,10 +3142,11 @@
       state.zoneId = 'zone_1_energy'; state.px = 2; state.py = 4;
       state.equipped = { head: null, weapon: null, offhand: null, cape: null, aura: null };
       state.inventory = []; state.defeatedBosses = []; state.openedChests = []; state.readLandmarks = {}; state.questionStats = {};
+      state.slowReadMode = false; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.recentQIds = [];
       window.U3_SAVE.markLoadReady();
       enterGameWithCurrentState();
       saveProgress(true);
-      showToast('🚀 能力已鎖定！按下 [A] 或空白鍵即可揮劍冒險！');
+      showToast('🚀 紀錄檔 ' + state.activeSlotId + ' 已鎖定出發！按 [A] 或空白鍵揮劍冒險！');
     });
 
     document.addEventListener('click', function (ev) {
@@ -2941,6 +3161,7 @@
       } else if (id === 'openEquipBtn' && state.started) openModal('equip');
       else if (id === 'openCodexBtn' && state.started) openModal('codex');
       else if (id === 'zoneWarpBtn' && state.started) openModal('warp');
+      else if ((id === 'returnHomeTopBtn' || id === 'returnHomeCodexBtn') && state.started) returnToSlotHome();
       else if (id === 'openTeacherBtn' || id === 'openTeacherFromTitleBtn') openModal('teacher');
       else if (id === 'openSaveCodeFromTitleBtn' || id === 'openSaveCodeInModalBtn') openModal('savecode');
       else if (id === 'modalCloseBtn') closeModal();
@@ -3004,13 +3225,20 @@
       } else if (id === 'doImportSaveBtn') {
         const txt = (document.getElementById('importSaveText') || {}).value;
         try {
-          const rec = window.U3_SAVE.importSaveCode(txt);
-          applySaveRecord(rec);
+          const imp = window.U3_SAVE.importSaveCode(
+            txt,
+            state.started ? state.seatNo : '',
+            state.started ? state.activeSlotId : '',
+            state.started ? state.pinHash : ''
+          );
+          state.accountRecord = imp.accountRec;
+          state.activeSlotId = imp.slotId;
+          applySlotRecord(imp.slotRecord, imp.accountRec.seatNo, imp.accountRec.pinHash);
           window.U3_SAVE.markLoadReady();
           closeModal();
           enterGameWithCurrentState();
           saveProgress(true);
-          showToast('✅ 存檔碼匯入成功！');
+          showToast('✅ 存檔碼已匯入至座號 ' + imp.accountRec.seatNo + ' 紀錄檔 ' + imp.slotId + '！');
         } catch (err) { showToast('❌ ' + err.message); }
       } else if (id === 'exportCsvBtn') {
         const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || []);

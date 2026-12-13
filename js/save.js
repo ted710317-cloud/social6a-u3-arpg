@@ -1,5 +1,5 @@
 /**
- * 六上社會第三單元 ARPG — 雲端存檔（Firebase RTDB）＋ 本機雙寫 ＋ 離線存檔碼 ＋ 教師 CSV 匯出
+ * 六上社會第三單元 ARPG — 雲端存檔（Firebase RTDB）＋ 本機雙寫 ＋ 3 紀錄檔管理 ＋ 離線存檔碼 ＋ 教師 CSV 匯出
  * 檔案：js/save.js
  * 匯出：window.U3_SAVE
  */
@@ -20,7 +20,8 @@
   const RTDB_STUDENTS_PATH = 'lingyi_607/social_u3_arpg/students';
   const LOCAL_PREFIX = 'social6a_u3_arpg_save_v1_';
   const LOCAL_LAST_SEAT_KEY = 'social6a_u3_arpg_last_seat_v1';
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
+  const SLOT_IDS = ['1', '2', '3'];
   const THROTTLE_MS = 45000;
 
   let rtdb = null;
@@ -64,6 +65,11 @@
     return num < 10 ? '0' + num : String(num);
   }
 
+  function normalizeSlotId(raw) {
+    const s = String(raw || '1').trim();
+    return SLOT_IDS.indexOf(s) !== -1 ? s : '1';
+  }
+
   function fnv1a(str) {
     let h = 0x811c9dc5;
     for (let i = 0; i < str.length; i += 1) {
@@ -78,15 +84,14 @@
     return fnv1a(s) + fnv1a('r2:' + s);
   }
 
-  function normalizeSaveRecord(raw) {
+  function normalizeSlotRecord(raw, slotId) {
     if (!raw || typeof raw !== 'object') return null;
-    const p = raw.progress || {};
     const hb = raw.heroBuild || {};
+    if (!hb.buildLocked) return null;
+    const p = raw.progress || {};
     const st = hb.stats || {};
     return {
-      schemaVersion: Number(raw.schemaVersion || SCHEMA_VERSION),
-      seatNo: normalizeSeatNo(raw.seatNo || ''),
-      pinHash: String(raw.pinHash || ''),
+      slotId: normalizeSlotId(raw.slotId || slotId),
       updatedAt: Number(raw.updatedAt || 0),
       heroBuild: {
         heroId: String(hb.heroId || 'zhen'),
@@ -96,7 +101,7 @@
           pFocus: Number(st.pFocus || 5),
           pLuck: Number(st.pLuck || 5)
         },
-        buildLocked: !!hb.buildLocked,
+        buildLocked: true,
         lockedAt: Number(hb.lockedAt || 0)
       },
       progress: {
@@ -124,6 +129,56 @@
         slowReadMode: !!p.slowReadMode,
         totalAnswered: Number(p.totalAnswered || 0),
         totalCorrect: Number(p.totalCorrect || 0)
+      }
+    };
+  }
+
+  function createEmptyAccount(seatNo, pinHash) {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      seatNo: normalizeSeatNo(seatNo || ''),
+      pinHash: String(pinHash || ''),
+      updatedAt: Date.now(),
+      slots: { '1': null, '2': null, '3': null }
+    };
+  }
+
+  /**
+   * 統一規格化為 v2 帳號存檔；若讀入舊版 v1（根層含 heroBuild 且無 slots），自動無痛遷移至 slots['1']
+   */
+  function normalizeSaveRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const seatNo = normalizeSeatNo(raw.seatNo || '');
+    if (!seatNo) return null;
+    const pinHash = String(raw.pinHash || '');
+    const updatedAt = Number(raw.updatedAt || 0);
+
+    if (raw.heroBuild && !raw.slots) {
+      const migrated1 = normalizeSlotRecord({
+        slotId: '1',
+        updatedAt: updatedAt,
+        heroBuild: raw.heroBuild,
+        progress: raw.progress
+      }, '1');
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        seatNo: seatNo,
+        pinHash: pinHash,
+        updatedAt: updatedAt,
+        slots: { '1': migrated1, '2': null, '3': null }
+      };
+    }
+
+    const rawSlots = raw.slots || {};
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      seatNo: seatNo,
+      pinHash: pinHash,
+      updatedAt: updatedAt,
+      slots: {
+        '1': normalizeSlotRecord(rawSlots['1'], '1'),
+        '2': normalizeSlotRecord(rawSlots['2'], '2'),
+        '3': normalizeSlotRecord(rawSlots['3'], '3')
       }
     };
   }
@@ -160,7 +215,7 @@
   }
 
   /**
-   * 啟動讀取單筆學生存檔（含 4 秒超時保護與 localStorage 較新比對）
+   * 啟動讀取單筆學生帳號存檔（含 4 秒超時保護與 localStorage 較新比對）
    * 在此函式完成前，loadCompleted 保持 false，禁止任何自動覆寫雲端
    */
   function loadStudentStateOnce(seatNo) {
@@ -251,6 +306,38 @@
     });
   }
 
+  function saveSlotRecord(accountRecord, slotId, slotData, forceCloud) {
+    if (!accountRecord || !accountRecord.seatNo) return accountRecord;
+    const sid = normalizeSlotId(slotId);
+    if (!accountRecord.slots) accountRecord.slots = { '1': null, '2': null, '3': null };
+    accountRecord.schemaVersion = SCHEMA_VERSION;
+    accountRecord.slots[sid] = normalizeSlotRecord(slotData, sid);
+    saveNowLocal(accountRecord);
+    if (forceCloud) flushCloudSave(accountRecord, true);
+    return accountRecord;
+  }
+
+  function resetSlot(seatNo, slotId, existingAccount) {
+    const s = normalizeSeatNo(seatNo);
+    const sid = normalizeSlotId(slotId);
+    const acc = existingAccount ? normalizeSaveRecord(existingAccount) : readLocalSave(s);
+    if (!acc) return Promise.resolve(null);
+    acc.slots[sid] = null;
+    loadCompleted = true;
+    saveNowLocal(acc);
+    return flushCloudSave(acc, true).then(function () { return acc; });
+  }
+
+  function resetAllSlots(seatNo, existingAccount) {
+    const s = normalizeSeatNo(seatNo);
+    const acc = existingAccount ? normalizeSaveRecord(existingAccount) : readLocalSave(s);
+    if (!acc) return Promise.resolve(null);
+    acc.slots = { '1': null, '2': null, '3': null };
+    loadCompleted = true;
+    saveNowLocal(acc);
+    return flushCloudSave(acc, true).then(function () { return acc; });
+  }
+
   function startAutoSaveLoop(getterFn) {
     activeStateGetter = getterFn;
     if (flushTimer) clearInterval(flushTimer);
@@ -271,14 +358,14 @@
     activeStateGetter = null;
   }
 
-  function exportSaveCode(record) {
-    const json = JSON.stringify(record);
+  function exportSaveCode(slotPayload) {
+    const json = JSON.stringify(slotPayload);
     const b64 = btoa(unescape(encodeURIComponent(json)));
     const chk = fnv1a('u3code::' + b64);
     return 'U3SAVE1:' + chk + ':' + b64;
   }
 
-  function importSaveCode(codeStr) {
+  function importSaveCode(codeStr, targetSeatNo, targetSlotId, targetPinHash) {
     const txt = String(codeStr || '').trim();
     if (!txt.startsWith('U3SAVE1:')) {
       throw new Error('存檔碼格式不正確（須以 U3SAVE1: 開頭）');
@@ -290,13 +377,39 @@
     if (fnv1a('u3code::' + b64) !== chk) {
       throw new Error('存檔碼校驗失敗，請確認是否複製完整');
     }
-    const json = decodeURIComponent(escape(atob(b64)));
-    const rec = normalizeSaveRecord(JSON.parse(json));
-    if (!rec || !rec.seatNo || !rec.heroBuild.buildLocked) {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const seat = normalizeSeatNo(targetSeatNo || (parsed && parsed.seatNo) || '');
+    const slotId = normalizeSlotId(targetSlotId || (parsed && parsed.slotId) || '1');
+    const slotRec = normalizeSlotRecord(parsed, slotId);
+    if (!seat || !slotRec || !slotRec.heroBuild || !slotRec.heroBuild.buildLocked) {
       throw new Error('存檔碼內容無效');
     }
-    writeLocalSave(rec);
-    return rec;
+
+    const existing = readLocalSave(seat);
+    const acc = existing || createEmptyAccount(seat, targetPinHash || String((parsed && parsed.pinHash) || ''));
+    if (targetPinHash) acc.pinHash = targetPinHash;
+    else if (!acc.pinHash && parsed && parsed.pinHash) acc.pinHash = String(parsed.pinHash);
+    acc.slots[slotId] = slotRec;
+    acc.updatedAt = Date.now();
+    writeLocalSave(acc);
+    return { accountRec: acc, slotId: slotId, slotRecord: slotRec };
+  }
+
+  function flattenAccountSlots(acc, outList) {
+    if (!acc || !acc.seatNo || !acc.slots) return;
+    SLOT_IDS.forEach(function (sid) {
+      const slot = acc.slots[sid];
+      if (slot && slot.heroBuild && slot.heroBuild.buildLocked) {
+        outList.push({
+          seatNo: acc.seatNo,
+          slotId: sid,
+          displaySeat: acc.seatNo + ' (檔' + sid + ')',
+          updatedAt: Number(slot.updatedAt || acc.updatedAt || 0),
+          heroBuild: slot.heroBuild,
+          progress: slot.progress
+        });
+      }
+    });
   }
 
   function loadAllStudentsOnce() {
@@ -312,8 +425,16 @@
       }
     } catch (_err) {}
 
+    function toSortedSlots(mapObj) {
+      const rows = [];
+      Object.keys(mapObj).sort().forEach(function (k) {
+        flattenAccountSlots(mapObj[k], rows);
+      });
+      return rows;
+    }
+
     if (!db) {
-      return Promise.resolve(Object.keys(localMap).sort().map(function (k) { return localMap[k]; }));
+      return Promise.resolve(toSortedSlots(localMap));
     }
 
     return db.ref(RTDB_STUDENTS_PATH).once('value').then(function (snap) {
@@ -322,9 +443,9 @@
         const rec = normalizeSaveRecord(val[seat]);
         if (rec && rec.seatNo) localMap[rec.seatNo] = rec;
       });
-      return Object.keys(localMap).sort().map(function (k) { return localMap[k]; });
+      return toSortedSlots(localMap);
     }).catch(function () {
-      return Object.keys(localMap).sort().map(function (k) { return localMap[k]; });
+      return toSortedSlots(localMap);
     });
   }
 
@@ -341,7 +462,7 @@
       const acc = totalQ > 0 ? Math.round((okQ / totalQ) * 100) + '%' : '0%';
       const dt = st.updatedAt ? new Date(st.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
       rows.push([
-        '"' + st.seatNo + '"',
+        '"' + (st.displaySeat || st.seatNo) + '"',
         '"' + (st.heroBuild ? st.heroBuild.heroId : '') + '"',
         p.level || 1,
         '"' + (p.zone || '') + '"',
@@ -365,13 +486,22 @@
   }
 
   window.U3_SAVE = {
+    SCHEMA_VERSION: SCHEMA_VERSION,
+    SLOT_IDS: SLOT_IDS,
     normalizeSeatNo: normalizeSeatNo,
+    normalizeSlotId: normalizeSlotId,
     normalizeList: normalizeList,
     hashPin: hashPin,
+    createEmptyAccount: createEmptyAccount,
+    normalizeSaveRecord: normalizeSaveRecord,
+    normalizeSlotRecord: normalizeSlotRecord,
     loadStudentStateOnce: loadStudentStateOnce,
     markLoadReady: markLoadReady,
     saveNowLocal: saveNowLocal,
     flushCloudSave: flushCloudSave,
+    saveSlotRecord: saveSlotRecord,
+    resetSlot: resetSlot,
+    resetAllSlots: resetAllSlots,
     startAutoSaveLoop: startAutoSaveLoop,
     stopAutoSaveLoop: stopAutoSaveLoop,
     getLastSeat: getLastSeat,
