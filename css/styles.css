@@ -1003,8 +1003,9 @@ button, input, select, textarea {
 }
 .equip-card.is-equipped { border-color: var(--dq-success); background: rgba(15, 118, 110, 0.24); }
 .equip-card-head { display: flex; align-items: center; gap: 8px; }
-.equip-icon-box { width: 44px; height: 44px; border-radius: 8px; background: #0B0E14; border: 1px solid rgba(248, 246, 238, 0.25); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.equip-icon-box { width: 48px; height: 48px; border-radius: 8px; background: #0B0E14; border: 1px solid rgba(248, 246, 238, 0.25); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px; }
 .equip-icon-box img { width: 100%; height: 100%; object-fit: contain; }
+.equip-slot-tag { display: inline-block; padding: 1px 6px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); border: 1px solid #38BDF8; color: #BAE6FD; font-size: 0.68rem; font-weight: 800; margin-left: 4px; vertical-align: middle; }
 
 .codex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .codex-card { padding: 10px 12px; border-radius: 12px; background: #141B25; border: 2px solid rgba(248, 246, 238, 0.22); display: flex; flex-direction: column; gap: 6px; }

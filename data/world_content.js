@@ -108,74 +108,200 @@
     }
   ];
 
+  // 16 件科技與多元風格裝備（weapon 8 + head 3 + offhand 2 + cape 2 + aura 1；所有 hpBonus 皆為 10 的倍數以對齊半顆心制）
   const EQUIPMENT = [
-    {
-      id: "eq_head_ar",
-      slot: "head",
-      name: "AR 真相護目鏡",
-      spriteKey: "eq_head_ar",
-      price: 60,
-      atkBonus: 2,
-      hpBonus: 10,
-      desc: "戰鬥時預覽題目難度與關聯地標提示，一眼看穿資訊迷霧。",
-      eduConcept: "媒體識讀與來源查證：先看清背景脈絡，再做出理性判斷。",
-      skillKey: "preview_tag"
-    },
+    // --- 武器類 (8) ---
     {
       id: "eq_wpn_ai_saber",
       slot: "weapon",
       name: "AI 思辨光劍",
       spriteKey: "eq_wpn_ai_saber",
-      price: 110,
-      atkBonus: 8,
+      price: 65,
+      atkBonus: 5,
       hpBonus: 0,
-      desc: "電光藍長刃，延長「極速會心一擊」判定時間 +1.5 秒並大幅提升斬擊傷害。",
+      desc: "電光藍長刃，延長「極速會心一擊」判定時間 +1.5 秒並提升斬擊傷害。",
       eduConcept: "人機協作素養：善用人工智慧工具輔助思考，仍由人類掌握最終判斷。",
       skillKey: "extend_quick_ms"
+    },
+    {
+      id: "eq_wpn_wave_blade",
+      slot: "weapon",
+      name: "極光波紋聖劍",
+      spriteKey: "eq_wpn_wave_blade",
+      price: 95,
+      atkBonus: 6,
+      hpBonus: 10,
+      desc: "揮劍時可射出遠距翡翠光波擊中巡邏怪物，同時強化體力！",
+      eduConcept: "潔淨能源與遠距科技：如同綠能電網與遠距傳輸，將守護力量延伸至遠方。",
+      skillKey: "range_wave"
+    },
+    {
+      id: "eq_wpn_crimson_blade",
+      slot: "weapon",
+      name: "烈焰科技重劍",
+      spriteKey: "eq_wpn_crimson_blade",
+      price: 110,
+      atkBonus: 9,
+      hpBonus: 0,
+      desc: "近戰高爆發科技重劍，具備全武器最高的 +9 攻擊力與猛烈斬擊威力！",
+      eduConcept: "高能量科技雙面刃：強大火力與運算力須搭配精準倫理控制，方能發揮正向力量。",
+      skillKey: "heavy_cleave"
     },
     {
       id: "eq_wpn_magnifier",
       slot: "weapon",
       name: "事實查核放大鏡錘",
       spriteKey: "eq_wpn_magnifier",
-      price: 95,
-      atkBonus: 6,
+      price: 75,
+      atkBonus: 4,
       hpBonus: 0,
       desc: "亮金警示巨錘，每場戰鬥可主動發動 1 次「50/50 刪去錯誤選項」。",
       eduConcept: "事實查核「停、看、聽」：比對權威來源，過濾不實謠言。",
       skillKey: "remove_wrong_opt"
     },
     {
+      id: "eq_wpn_star_wand",
+      slot: "weapon",
+      name: "星願數據魔法杖",
+      spriteKey: "eq_wpn_star_wand",
+      price: 85,
+      atkBonus: 5,
+      hpBonus: 10,
+      desc: "可愛星光魔法杖，可射出遠距星光魔法波並延長快答判定 +1.0 秒！",
+      eduConcept: "大數據與精準思考：從海量資訊中辨識關鍵線索，從容做出正確選擇。",
+      skillKey: "range_star_wave"
+    },
+    {
+      id: "eq_wpn_bow",
+      slot: "weapon",
+      name: "精準獵鷹神弓",
+      spriteKey: "eq_wpn_bow",
+      price: 90,
+      atkBonus: 6,
+      hpBonus: 0,
+      desc: "遠距離射出高速箭矢（射程 6.5 格），精準鎖定巡邏怪物並從遠處發動攻勢！",
+      eduConcept: "精準查證與資訊鎖定：在網路海量訊息中鎖定權威原始來源，不被誤導。",
+      skillKey: "range_bow"
+    },
+    {
+      id: "eq_wpn_fire_wand",
+      slot: "weapon",
+      name: "熾焰熱能魔法杖",
+      spriteKey: "eq_wpn_fire_wand",
+      price: 100,
+      atkBonus: 7,
+      hpBonus: 10,
+      desc: "射出熾熱火球魔法（射程 5.5 格、高傷害燃燒光束），並增加半顆心體力！",
+      eduConcept: "火力與熱能發電雙面刃：強大熱能驅動電力發展，也須兼顧減碳與空氣品質。",
+      skillKey: "range_fire_magic"
+    },
+    {
+      id: "eq_wpn_ice_wand",
+      slot: "weapon",
+      name: "極地冰晶魔法杖",
+      spriteKey: "eq_wpn_ice_wand",
+      price: 100,
+      atkBonus: 5,
+      hpBonus: 20,
+      desc: "射出冰晶魔法彈（射程 5.5 格）並使怪物冰凍減速（移速減半 3 秒），加 1 顆心體力！",
+      eduConcept: "數位冷靜思考：面對網路誇張標題先「停、看、聽」冷靜降溫，不衝動轉傳。",
+      skillKey: "range_ice_magic"
+    },
+    // --- 頭部／帽子／頭盔類 (3) ---
+    {
+      id: "eq_head_ar",
+      slot: "head",
+      name: "AR 藍綠極光風鏡",
+      spriteKey: "eq_head_ar",
+      price: 55,
+      atkBonus: 2,
+      hpBonus: 10,
+      desc: "參考朕老師招牌藍綠風鏡設計，戰鬥時可預覽題目難度與關聯地標提示！",
+      eduConcept: "媒體識讀與來源查證：戴上理性透鏡看清背景脈絡，不被標題帶偏。",
+      skillKey: "preview_tag"
+    },
+    {
+      id: "eq_head_knight_helm",
+      slot: "head",
+      name: "數位勇者頭盔",
+      spriteKey: "eq_head_knight_helm",
+      price: 80,
+      atkBonus: 3,
+      hpBonus: 20,
+      desc: "堅固的藍銀數位頭盔，大幅增加 +1 顆心體力上限與 +3 攻擊力！",
+      eduConcept: "數位公民責任感：在網路世界保持謹慎自律，為自己的言行築起防護。",
+      skillKey: "helm_guard"
+    },
+    {
+      id: "eq_head_star_beret",
+      slot: "head",
+      name: "櫻粉星徽貝雷帽",
+      spriteKey: "eq_head_star_beret",
+      price: 65,
+      atkBonus: 1,
+      hpBonus: 20,
+      desc: "點綴閃亮星徽的可愛粉紅貝雷帽，增加 +1 顆心體力且答對金幣獎勵 +15%！",
+      eduConcept: "尊重智慧財產與創用 CC：欣賞原創設計之美，正向支持合法創作生態。",
+      skillKey: "beret_luck"
+    },
+    // --- 副手盾牌類 (2) ---
+    {
       id: "eq_off_shield",
       slot: "offhand",
-      name: "雙重驗證六角護盾",
+      name: "雙重驗證聖盾",
       spriteKey: "eq_off_shield",
-      price: 85,
+      price: 70,
       atkBonus: 0,
       hpBonus: 20,
-      desc: "螢光綠能量盾，每場戰鬥可免費抵擋 1 次答錯反擊扣血。",
+      desc: "藍金科技聖盾，增加 +1 顆心體力且每場戰鬥可免費抵擋 1 次答錯反擊扣血。",
       eduConcept: "個人資安防護：高強度密碼搭配雙重驗證（2FA），降低帳號被盜風險。",
-      skillKey: "block_one_mistake"
+      skillKey: "block_wrong_once"
     },
+    {
+      id: "eq_off_wing_shield",
+      slot: "offhand",
+      name: "天使羽翼守護盾",
+      spriteKey: "eq_off_wing_shield",
+      price: 95,
+      atkBonus: 1,
+      hpBonus: 20,
+      desc: "飾有純白羽翼的可愛守護盾，抵擋 1 次答錯反擊且每次答對回復 +5 HP！",
+      eduConcept: "生命倫理與同理守護：以善良與法律規範守護萬物尊嚴，遠離網路霸凌。",
+      skillKey: "wing_shield_heal"
+    },
+    // --- 背部披風類 (2) ---
     {
       id: "eq_cape_ethics",
       slot: "cape",
       name: "數位足跡倫理披風",
       spriteKey: "eq_cape_ethics",
       price: 80,
-      atkBonus: 2,
+      atkBonus: 1,
       hpBonus: 10,
-      desc: "皇室紫金邊披風，答對題目金幣獎勵 +25%，並減少初次受擊傷害。",
-      eduConcept: "智慧財產權與網路禮儀：尊重原創與創用 CC，留下友善數位足跡。",
+      desc: "皇室紫金邊披風，答對題目金幣獎勵 +25%，並強化攻擊與體力。",
+      eduConcept: "數位足跡與網路禮儀：凡走過必留下軌跡，在網路空間也應守法有禮。",
       skillKey: "coin_boost_25"
     },
+    {
+      id: "eq_cape_pink_ribbon",
+      slot: "cape",
+      name: "櫻粉星願輕披風",
+      spriteKey: "eq_cape_pink_ribbon",
+      price: 85,
+      atkBonus: 1,
+      hpBonus: 20,
+      desc: "柔美蝴蝶結粉紅披風，增加 +1 顆心體力且答對題目金幣獎勵 +20%！",
+      eduConcept: "溫暖科技與數位共融：消弭城鄉與世代數位落差，讓科技充滿人情溫度。",
+      skillKey: "pink_cape_boost"
+    },
+    // --- 光環類 (1) ---
     {
       id: "eq_aura_drone",
       slot: "aura",
       name: "斷聯永續浮游晶片",
       spriteKey: "eq_aura_drone",
-      price: 130,
-      atkBonus: 4,
+      price: 110,
+      atkBonus: 3,
       hpBonus: 10,
       desc: "身旁伴飛的翠綠無人機光球，連續答對 5 題時自動回復 +15 HP。",
       eduConcept: "健康上網與環境永續：懂得適時與螢幕斷聯、實踐資源循環才能走得長遠。",

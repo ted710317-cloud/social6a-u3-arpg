@@ -130,6 +130,7 @@
     slashAnim: null,
     lastSlashMs: 0,
     stepProtectUntil: 0,
+    lockedPortalLatch: null,
     rippleCooldown: 0,
 
     equipped: { head: null, weapon: null, offhand: null, cape: null, aura: null },
@@ -150,6 +151,7 @@
     zoneProps: [],
     zoneChests: [],
     drops: [],
+    projectiles: [],
     particles: [],
     ripples: [],
     floatTexts: [],
@@ -252,6 +254,7 @@
     const pFocus = Number((state.heroBuild && state.heroBuild.stats && state.heroBuild.stats.pFocus) || 5);
     let bonus = Math.max(0, pFocus - 3) * 400;
     if (hasEquippedSkill('extend_quick_ms') || state.equipped.weapon === 'eq_wpn_ai_saber') bonus += 1500;
+    if (hasEquippedSkill('range_star_wave') || state.equipped.weapon === 'eq_wpn_star_wand') bonus += 1000;
     if (state.slowReadMode) bonus += 2000;
     return bonus;
   }
@@ -260,7 +263,15 @@
     const pLuck = Number((state.heroBuild && state.heroBuild.stats && state.heroBuild.stats.pLuck) || 5);
     let mul = 1 + Math.max(0, pLuck - 3) * 0.05;
     if (hasEquippedSkill('coin_boost_25') || state.equipped.cape === 'eq_cape_ethics') mul += 0.25;
+    if (hasEquippedSkill('pink_cape_boost') || state.equipped.cape === 'eq_cape_pink_ribbon') mul += 0.20;
+    if (hasEquippedSkill('beret_luck') || state.equipped.head === 'eq_head_star_beret') mul += 0.15;
     return mul;
+  }
+
+  function getHeroMoveSpeed() {
+    let mul = 1;
+    if (hasEquippedSkill('pink_cape_boost') || state.equipped.cape === 'eq_cape_pink_ribbon') mul += 0.12;
+    return PLAYER_SPEED * mul;
   }
 
   function hasEquippedSkill(skillKey) {
@@ -380,6 +391,7 @@
     Object.keys(art.MONSTER_SPRITES || {}).forEach(function (k) { loadImageCached(art.MONSTER_SPRITES[k]); });
     Object.keys(art.NPC_SPRITES || {}).forEach(function (k) { loadImageCached(art.NPC_SPRITES[k]); });
     Object.keys(art.PROP_SPRITES || {}).forEach(function (k) { loadImageCached(art.PROP_SPRITES[k]); });
+    Object.keys(art.EQUIP_ICONS || {}).forEach(function (k) { loadImageCached(art.EQUIP_ICONS[k]); });
     Object.keys(art.WEAPON_SWING_SPRITES || {}).forEach(function (k) { loadImageCached(art.WEAPON_SWING_SPRITES[k]); });
     Object.keys(art.TILESETS || {}).forEach(function (zid) {
       const ts = art.TILESETS[zid] || {};
@@ -763,7 +775,7 @@
           patrolRadius: 0.9,
           patrolAngle: idx * 1.3,
           pauseUntil: 0,
-          knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0
+          knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0
         };
       }
       const def = mobs[sp.slotIndex % Math.max(1, mobs.length)] || mobs[0];
@@ -784,7 +796,7 @@
         patrolRadius: 2.2,
         patrolAngle: idx * 1.7,
         pauseUntil: 0,
-        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0
+        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0
       };
     }).filter(Boolean);
   }
@@ -797,7 +809,9 @@
     state.px = pt.x;
     state.py = pt.y;
     state.stepProtectUntil = Date.now() + 1200;
+    state.lockedPortalLatch = null;
     state.drops = [];
+    state.projectiles = [];
     state.particles = [];
     state.ripples = [];
     state.floatTexts = [];
@@ -879,10 +893,12 @@
     if (wIcon) {
       const art = getArt();
       const wId = state.equipped.weapon;
+      const iconKey = wId || 'starter';
+      const iconImg = art.EQUIP_ICONS && art.EQUIP_ICONS[iconKey];
       const swingSrc = art.WEAPON_SWING_SPRITES && (wId ? art.WEAPON_SWING_SPRITES[wId] : art.WEAPON_SWING_SPRITES.starter);
-      const eqSrc = !swingSrc && wId && art.EQUIP_LAYERS && art.EQUIP_LAYERS[wId] ? art.EQUIP_LAYERS[wId].down : '';
-      const iconSrc = swingSrc || eqSrc;
-      wIcon.innerHTML = iconSrc ? '<img src="' + escapeHtml(iconSrc) + '" alt="">' : '🗡️';
+      const eqSrc = wId && art.EQUIP_LAYERS && art.EQUIP_LAYERS[wId] ? art.EQUIP_LAYERS[wId].down : '';
+      const finalSrc = iconImg || swingSrc || eqSrc;
+      wIcon.innerHTML = finalSrc ? '<img src="' + escapeHtml(finalSrc) + '" alt="">' : '🗡️';
       const box = document.getElementById('hudSkillBox');
       if (box) box.title = wId ? (getEquipDef(wId)?.name || '已裝備武器') : '數位初心短劍（預設武器）';
     }
@@ -1213,6 +1229,7 @@
 
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     state.keysDown = {};
+    state.projectiles = [];
     AudioEngine.bgmMode = 'battle';
 
     const q = pickWeightedQuestion(state.zoneId, monObj.isWanted);
@@ -1228,7 +1245,7 @@
       shuffledOpts: q ? shuffleArray(q.options || []) : [],
       eliminatedIdx: [],
       usedMagnifier: false,
-      shieldReady: hasEquippedSkill('block_one_mistake') || state.equipped.offhand === 'eq_off_shield',
+      shieldReady: hasEquippedSkill('block_wrong_once') || hasEquippedSkill('block_one_mistake') || hasEquippedSkill('wing_shield_heal') || state.equipped.offhand === 'eq_off_shield' || state.equipped.offhand === 'eq_off_wing_shield',
       quizStartMs: Date.now(),
       feedback: null,
       continueUnlockAt: 0
@@ -1289,6 +1306,10 @@
     const now = performance.now();
     monObj.hp = Math.max(0, monObj.hp - dmg);
     monObj.flashUntil = now + 260;
+    if (monObj.iceSlowPending) {
+      monObj.slowUntil = now + 3000;
+      monObj.iceSlowPending = false;
+    }
 
     // 計算離玩家的擊退向量
     const dx = monObj.x - state.px;
@@ -1328,6 +1349,10 @@
       spawnDrop(monObj.x, monObj.y, 'coin', coinGain);
       if (state.hp < getMaxHp() || Math.random() < 0.6) {
         spawnDrop(monObj.x + 0.3, monObj.y - 0.2, monObj.isBoss ? 'heart_full' : 'heart_half', monObj.isBoss ? 20 : 10);
+      }
+      if (hasEquippedSkill('wing_shield_heal') || state.equipped.offhand === 'eq_off_wing_shield') {
+        state.hp = Math.min(getMaxHp(), state.hp + 10);
+        spawnFloatText(state.px, state.py - 0.85, '🪽 +10 ❤️', '#F472B6');
       }
       spawnFloatText(monObj.x, monObj.y - 0.9, '+' + expGain + ' EXP', '#38BDF8');
       updateHud();
@@ -1535,17 +1560,19 @@
     if (!content || !state.modalType) return;
 
     if (state.modalType === 'equip') {
+      const SLOT_LABELS = { weapon: '武器', head: '頭部', offhand: '盾牌', cape: '披風', aura: '光環' };
       const eqs = getEquipList();
       const cardsHtml = eqs.map(function (eq) {
         const owned = state.inventory.indexOf(eq.id) !== -1;
         const equipped = state.equipped[eq.slot] === eq.id;
         const art = getArt();
-        const dirImg = art.EQUIP_LAYERS && art.EQUIP_LAYERS[eq.id] ? art.EQUIP_LAYERS[eq.id].down : '';
+        const iconSrc = (art.EQUIP_ICONS && art.EQUIP_ICONS[eq.id]) || (art.EQUIP_LAYERS && art.EQUIP_LAYERS[eq.id] ? art.EQUIP_LAYERS[eq.id].down : '');
+        const slotName = SLOT_LABELS[eq.slot] || eq.slot;
         return '<div class="equip-card ' + (equipped ? 'is-equipped' : '') + '">' +
           '<div class="equip-card-head">' +
-            '<div class="equip-icon-box">' + (dirImg ? '<img src="' + escapeHtml(dirImg) + '" alt="">' : '🛡️') + '</div>' +
-            '<div><div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(eq.name) + '</div>' +
-            '<div style="font-size:0.75rem;color:#BAE6FD;">' + escapeHtml(eq.eduConcept || eq.slot) + '</div></div>' +
+            '<div class="equip-icon-box">' + (iconSrc ? '<img src="' + escapeHtml(iconSrc) + '" alt="">' : '🛡️') + '</div>' +
+            '<div><div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(eq.name) + '<span class="equip-slot-tag">' + escapeHtml(slotName) + '</span></div>' +
+            '<div style="font-size:0.75rem;color:#BAE6FD;">' + escapeHtml(eq.eduConcept || slotName) + '</div></div>' +
           '</div>' +
           '<div style="font-size:0.82rem;color:rgba(248,246,238,0.88);">' + escapeHtml(eq.desc) + '</div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">' +
@@ -1711,6 +1738,38 @@
     return false;
   }
 
+  /** 未解鎖傳送門彈回安全格，避免對話框關閉後原地重複觸發卡死 */
+  function bounceHeroFromLockedPortal(zMap, portalX, portalY) {
+    if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    state.keysDown = {};
+    state.tapNudge = null;
+    const candidates = [];
+    if (zMap && zMap.returnSpawn && Math.hypot(zMap.returnSpawn.x - portalX, zMap.returnSpawn.y - portalY) <= 2.2) {
+      candidates.push({ x: zMap.returnSpawn.x, y: zMap.returnSpawn.y });
+    }
+    const dirVec = {
+      up: { dx: 0, dy: -1 },
+      down: { dx: 0, dy: 1 },
+      left: { dx: -1, dy: 0 },
+      right: { dx: 1, dy: 0 }
+    }[state.dir] || { dx: 1, dy: 0 };
+    candidates.push({ x: portalX - dirVec.dx * 1.15, y: portalY - dirVec.dy * 1.15 });
+    candidates.push({ x: portalX - 1.15, y: portalY });
+    candidates.push({ x: portalX, y: portalY - 1.15 });
+    candidates.push({ x: portalX, y: portalY + 1.15 });
+    candidates.push({ x: portalX + 1.15, y: portalY });
+    if (zMap && zMap.spawn) candidates.push({ x: zMap.spawn.x, y: zMap.spawn.y });
+    for (let i = 0; i < candidates.length; i += 1) {
+      const c = candidates[i];
+      if (!window.U3_MAPS.getPortalAt(state.zoneId, Math.round(c.x), Math.round(c.y)) && isPosFreeForHero(c.x, c.y)) {
+        state.px = c.x;
+        state.py = c.y;
+        return;
+      }
+    }
+    ensureHeroUnstuck();
+  }
+
   function pollGamepad() {
     if (!navigator.getGamepads) return { x: 0, y: 0 };
     let pads;
@@ -1775,7 +1834,7 @@
       ix /= Math.max(1, mag);
       iy /= Math.max(1, mag);
       state.dir = Math.abs(ix) > Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'down' : 'up');
-      const step = PLAYER_SPEED * dt;
+      const step = getHeroMoveSpeed() * dt;
       const curBlocked = countBlockedCorners(state.px, state.py);
       let moved = false;
 
@@ -1806,15 +1865,31 @@
       }
     }
 
-    // 2. 傳送門檢查
+    // 2. 傳送門檢查（含距離鎖存與彈離安全格防卡死）
+    if (state.lockedPortalLatch) {
+      const latch = state.lockedPortalLatch;
+      const zDefLatch = getZoneDef(state.zoneId);
+      const bossDefeatedNow = zDefLatch && state.defeatedBosses.indexOf(zDefLatch.bossId) !== -1;
+      if (latch.zoneId !== state.zoneId || bossDefeatedNow || Math.hypot(state.px - latch.x, state.py - latch.y) > 1.3) {
+        state.lockedPortalLatch = null;
+      }
+    }
     if (Date.now() > state.stepProtectUntil) {
       const portal = window.U3_MAPS.getPortalAt(state.zoneId, Math.round(state.px), Math.round(state.py));
       if (portal) {
         if (portal.direction === 'next' && portal.requiresBoss) {
           const zDef = getZoneDef(state.zoneId);
           if (state.defeatedBosses.indexOf(zDef.bossId) === -1) {
+            const zMapNow = window.U3_MAPS.getZoneMap(state.zoneId);
+            const ptx = (zMapNow.portals && zMapNow.portals.nextTrigger) ? zMapNow.portals.nextTrigger.x : Math.round(state.px);
+            const pty = (zMapNow.portals && zMapNow.portals.nextTrigger) ? zMapNow.portals.nextTrigger.y : Math.round(state.py);
+            const alreadyLatched = state.lockedPortalLatch && state.lockedPortalLatch.zoneId === state.zoneId && state.lockedPortalLatch.x === ptx && state.lockedPortalLatch.y === pty;
             state.stepProtectUntil = Date.now() + 1200;
-            openDialog('分區傳送門', ['🔒 須先擊敗本區守護 Boss 解除封印，才能前往下一張科技地圖！']);
+            bounceHeroFromLockedPortal(zMapNow, ptx, pty);
+            if (!alreadyLatched) {
+              state.lockedPortalLatch = { zoneId: state.zoneId, x: ptx, y: pty };
+              openDialog('分區傳送門', ['🔒 須先擊敗本區守護 Boss 解除封印，才能前往下一張科技地圖！']);
+            }
             return;
           }
         }
@@ -1838,7 +1913,8 @@
         const dy = ty - m.y;
         const d = Math.hypot(dx, dy);
         if (d > 0.05) {
-          const spd = (m.isBoss ? 0.9 : 1.45) * dt;
+          const slowMul = (m.slowUntil && nowMs < m.slowUntil) ? 0.5 : 1.0;
+          const spd = (m.isBoss ? 0.9 : 1.45) * slowMul * dt;
           const candX = m.x + (dx / d) * spd;
           const candY = m.y + (dy / d) * spd;
           if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(candX), Math.round(candY))) {
@@ -1892,7 +1968,64 @@
       }
     }
 
-    // 5. 粒子、水花、漂浮文字生命週期
+    // 5. 遠距光波／星光／弓箭／火球／冰晶彈飛行與碰撞判定
+    for (let pi = state.projectiles.length - 1; pi >= 0; pi -= 1) {
+      const pr = state.projectiles[pi];
+      const stepDist = Math.hypot(pr.vx, pr.vy) * dt;
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+      pr.distLeft -= stepDist;
+
+      if (pr.kind === 'fire' && Math.random() < 0.85) {
+        const fc = Math.random() < 0.5 ? '#F97316' : '#EF4444';
+        state.particles.push({ x: pr.x - pr.vx * 0.015, y: pr.y - pr.vy * 0.015, vx: (Math.random() - 0.5) * 1.8, vy: -0.8 - Math.random() * 1.4, color: fc, until: nowMs + 220 });
+      } else if (pr.kind === 'ice' && Math.random() < 0.85) {
+        const ic = Math.random() < 0.5 ? '#E0F2FE' : '#7DD3FC';
+        state.particles.push({ x: pr.x - pr.vx * 0.015, y: pr.y - pr.vy * 0.015, vx: (Math.random() - 0.5) * 1.6, vy: (Math.random() - 0.5) * 1.6, color: ic, until: nowMs + 260 });
+      }
+
+      // 撞牆或超過射程
+      if (pr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pr.x), Math.round(pr.y))) {
+        for (let k = 0; k < 3; k += 1) {
+          state.particles.push({ x: pr.x, y: pr.y, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, color: pr.color, until: nowMs + 260 });
+        }
+        state.projectiles.splice(pi, 1);
+        continue;
+      }
+
+      // 遠距擊中草叢／木箱
+      const hitProp = state.zoneProps.find(function (p) { return !p.cut && Math.hypot(p.x - pr.x, p.y - pr.y) <= 0.65; });
+      if (hitProp) {
+        cutPropBySlash(hitProp, nowMs);
+        state.projectiles.splice(pi, 1);
+        continue;
+      }
+
+      // 遠距擊中怪物／Boss
+      const hitMon = state.zoneMonsters.find(function (m) {
+        return !m.defeated && Math.hypot(m.x - pr.x, m.y - pr.y) <= (m.isBoss ? 0.95 : 0.78);
+      });
+      if (hitMon) {
+        if (pr.kind === 'ice') {
+          hitMon.slowUntil = performance.now() + 3000;
+          hitMon.iceSlowPending = true;
+          spawnFloatText(hitMon.x, hitMon.y - 0.7, '❄️ 冰凍減速 3s', '#7DD3FC');
+          for (let k = 0; k < 5; k += 1) {
+            state.particles.push({ x: hitMon.x, y: hitMon.y, vx: (Math.random() - 0.5) * 3.5, vy: (Math.random() - 0.5) * 3.5, color: '#BAE6FD', until: nowMs + 360 });
+          }
+        } else if (pr.kind === 'fire') {
+          hitMon.flashUntil = nowMs + 220;
+          for (let k = 0; k < 5; k += 1) {
+            state.particles.push({ x: hitMon.x, y: hitMon.y, vx: (Math.random() - 0.5) * 4, vy: -1 - Math.random() * 2, color: '#F97316', until: nowMs + 340 });
+          }
+        }
+        state.projectiles.splice(pi, 1);
+        triggerQuizFreezeForMonster(hitMon);
+        if (state.battle) break;
+      }
+    }
+
+    // 6. 粒子、水花、漂浮文字生命週期
     state.particles = state.particles.filter(function (pt) {
       pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 4 * dt;
       return nowMs < pt.until;
@@ -1903,7 +2036,33 @@
     updateContextActionPrompt();
   }
 
-  /* ---------- 手動揮劍與智能互動 ---------- */
+  /* ---------- 手動揮劍、遠距光波與智能互動 ---------- */
+  function cutPropBySlash(p, now) {
+    if (!p || p.cut) return;
+    p.cut = true;
+    for (let i = 0; i < 4; i += 1) {
+      state.particles.push({
+        x: p.x, y: p.y,
+        vx: (Math.random() - 0.5) * 4,
+        vy: -1.5 - Math.random() * 2,
+        color: p.type === 'bush' ? '#4ADE80' : '#D97706',
+        until: now + 480
+      });
+    }
+    const roll = Math.random();
+    if (roll < 0.35) spawnDrop(p.x, p.y, 'heart_half', 10);
+    else if (roll < 0.78) spawnDrop(p.x, p.y, 'coin', 4);
+    else {
+      const allNotes = listFromCollection(getContent().QUICK_NOTES);
+      const zoneNotes = allNotes.filter(function (n) { return n.zoneId === state.zoneId; });
+      const pool = zoneNotes.length ? zoneNotes : allNotes;
+      if (pool.length) {
+        const note = pool[Math.floor(Math.random() * pool.length)];
+        showToast('💡 速記紙條：' + (typeof note === 'string' ? note : note.text));
+      }
+    }
+  }
+
   function triggerSwordSlash() {
     const now = performance.now();
     if (now - state.lastSlashMs < 260) return;
@@ -1918,48 +2077,68 @@
     }[state.dir] || { dx: 0, dy: 1, angle: Math.PI / 2 };
 
     const wId = state.equipped.weapon;
-    const weaponKey = (wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier') ? wId : 'starter';
-    const color = weaponKey === 'eq_wpn_ai_saber' ? '#38BDF8' : (weaponKey === 'eq_wpn_magnifier' ? '#F43F5E' : '#FACC15');
-    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, weaponKey: weaponKey, bornMs: now, until: now + 250 };
+    const art = getArt();
+    const isWaveBlade = hasEquippedSkill('range_wave') || wId === 'eq_wpn_wave_blade';
+    const isStarWand = hasEquippedSkill('range_star_wave') || wId === 'eq_wpn_star_wand';
+    const isBow = hasEquippedSkill('range_bow') || wId === 'eq_wpn_bow';
+    const isFireWand = hasEquippedSkill('range_fire_magic') || wId === 'eq_wpn_fire_wand';
+    const isIceWand = hasEquippedSkill('range_ice_magic') || wId === 'eq_wpn_ice_wand';
+    const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
+    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand') ? wId : 'starter');
+    const colorMap = {
+      eq_wpn_ai_saber: '#38BDF8',
+      eq_wpn_wave_blade: '#10B981',
+      eq_wpn_crimson_blade: '#EF4444',
+      eq_wpn_magnifier: '#F43F5E',
+      eq_wpn_star_wand: '#F472B6',
+      eq_wpn_bow: '#22D3EE',
+      eq_wpn_fire_wand: '#F97316',
+      eq_wpn_ice_wand: '#7DD3FC',
+      starter: '#FACC15'
+    };
+    const color = colorMap[weaponKey] || '#FACC15';
+    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, weaponKey: weaponKey, aimOnly: isBow, bornMs: now, until: now + 250 };
 
     // 1. 砍草叢／科技木箱（不跳題，掉金幣/愛心/考前速記小紙條）
     const slashX = state.px + dirVec.dx * 0.95;
     const slashY = state.py + dirVec.dy * 0.95;
     state.zoneProps.forEach(function (p) {
-      if (p.cut) return;
-      if (Math.hypot(p.x - slashX, p.y - slashY) <= 0.95) {
-        p.cut = true;
-        for (let i = 0; i < 4; i += 1) {
-          state.particles.push({
-            x: p.x, y: p.y,
-            vx: (Math.random() - 0.5) * 4,
-            vy: -1.5 - Math.random() * 2,
-            color: p.type === 'bush' ? '#4ADE80' : '#D97706',
-            until: now + 480
-          });
-        }
-        const roll = Math.random();
-        if (roll < 0.35) spawnDrop(p.x, p.y, 'heart_half', 10);
-        else if (roll < 0.78) spawnDrop(p.x, p.y, 'coin', 4);
-        else {
-          const allNotes = listFromCollection(getContent().QUICK_NOTES);
-          const zoneNotes = allNotes.filter(function (n) { return n.zoneId === state.zoneId; });
-          const pool = zoneNotes.length ? zoneNotes : allNotes;
-          if (pool.length) {
-            const note = pool[Math.floor(Math.random() * pool.length)];
-            showToast('💡 速記紙條：' + (typeof note === 'string' ? note : note.text));
-          }
-        }
+      if (!p.cut && Math.hypot(p.x - slashX, p.y - slashY) <= 0.95) {
+        cutPropBySlash(p, now);
       }
     });
 
-    // 2. 砍中巡邏怪物／Boss -> 觸發 QUIZ_FREEZE（僅殘血 <= 15 HP 直接補刀）
+    // 2. 近戰砍中巡邏怪物／Boss -> 觸發 QUIZ_FREEZE（僅殘血 <= 15 HP 直接補刀）
     const hitMon = state.zoneMonsters.find(function (m) {
       if (m.defeated) return false;
       return Math.hypot(m.x - slashX, m.y - slashY) <= (m.isBoss ? 1.45 : 1.25);
     });
     if (hitMon) {
       triggerQuizFreezeForMonster(hitMon);
+      return;
+    }
+
+    // 3. 若裝備遠距武器（獵鷹神弓／火焰魔杖／冰晶魔杖／波紋聖劍／星願魔法杖），發射對應投射物！
+    if (isBow || isFireWand || isIceWand || isWaveBlade || isStarWand) {
+      let projCfg = null;
+      if (isBow) projCfg = { kind: 'arrow', speed: 13.0, dist: 6.5, color: '#22D3EE' };
+      else if (isFireWand) projCfg = { kind: 'fire', speed: 10.5, dist: 5.5, color: '#F97316' };
+      else if (isIceWand) projCfg = { kind: 'ice', speed: 10.5, dist: 5.5, color: '#7DD3FC' };
+      else if (isStarWand) projCfg = { kind: 'star', speed: 10.0, dist: 4.5, color: '#F472B6' };
+      else if (isWaveBlade) projCfg = { kind: 'wave', speed: 10.0, dist: 4.5, color: '#34D399' };
+      if (projCfg) {
+        state.projectiles.push({
+          x: state.px + dirVec.dx * 0.65,
+          y: state.py + dirVec.dy * 0.65,
+          vx: dirVec.dx * projCfg.speed,
+          vy: dirVec.dy * projCfg.speed,
+          angle: dirVec.angle,
+          kind: projCfg.kind,
+          color: projCfg.color,
+          distLeft: projCfg.dist,
+          bornMs: now
+        });
+      }
     }
   }
 
@@ -2051,6 +2230,46 @@
       ctx.stroke();
       ctx.restore();
     });
+
+    // 2.5 未解鎖傳送門視覺封印提示（紅色光環 + 鎖頭）
+    if (zMap.portals && zMap.portals.nextTrigger && zMap.portals.requiresBoss) {
+      const zDefPortal = getZoneDef(state.zoneId);
+      const bossLocked = zDefPortal && state.defeatedBosses.indexOf(zDefPortal.bossId) === -1;
+      if (bossLocked) {
+        const ntx = zMap.portals.nextTrigger.x;
+        const nty = zMap.portals.nextTrigger.y;
+        const pcx = (ntx - camX) * DRAW_TILE + DRAW_TILE / 2;
+        const pcy = (nty - camY) * DRAW_TILE + DRAW_TILE / 2;
+        const pulse = 0.72 + Math.sin(nowMs / 240) * 0.25;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(239, 68, 68, ' + pulse.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(pcx, pcy, DRAW_TILE * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(252, 165, 165, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.arc(pcx, pcy, DRAW_TILE * 0.54, nowMs / 700, nowMs / 700 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText('🔒', pcx, pcy - 2);
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#FEE2E2';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.lineWidth = 3;
+        ctx.strokeText('需擊敗魔王', pcx, pcy + DRAW_TILE * 0.48);
+        ctx.fillText('需擊敗魔王', pcx, pcy + DRAW_TILE * 0.48);
+        ctx.restore();
+      }
+    }
 
     // 3. 可砍草叢 / 木箱 / 繞路寶箱
     const propsArt = art.PROP_SPRITES || {};
@@ -2174,12 +2393,25 @@
         ctx.stroke();
         ctx.restore();
       }
+      const isSlowed = m.slowUntil && nowMs < m.slowUntil;
       const img = getLoadedImg(art.MONSTER_SPRITES && art.MONSTER_SPRITES[m.def.spriteKey || m.def.id]);
       const size = m.isBoss ? Math.round(DRAW_TILE * 1.48) : Math.round(DRAW_TILE * 1.2);
       const ox = mx + (DRAW_TILE - size) / 2;
       const oy = my + (DRAW_TILE - size) + bob * 0.4;
+      if (isSlowed) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.24)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.88)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(mx + DRAW_TILE / 2, my + DRAW_TILE / 2, DRAW_TILE * 0.46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       if (nowMs < m.flashUntil) ctx.filter = 'brightness(3)';
+      else if (isSlowed) ctx.filter = 'hue-rotate(15deg) saturate(1.25) brightness(1.12)';
       if (img) ctx.drawImage(img, ox, oy, size, size);
       else {
         ctx.fillStyle = m.isBoss ? '#EF4444' : '#8B5CF6';
@@ -2188,6 +2420,13 @@
         ctx.fill();
       }
       ctx.restore();
+      if (isSlowed) {
+        ctx.save();
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️', mx + DRAW_TILE / 2, oy - 12);
+        ctx.restore();
+      }
       if (m.hp < m.maxHp) {
         ctx.fillStyle = '#0F172A';
         ctx.fillRect(mx + 14, oy - 8, 52, 6);
@@ -2219,49 +2458,162 @@
       ctx.restore();
     }
 
-    // 9. 薩爾達式實體武器動態掃掠揮砍 ＋ 雙層劍氣弧光
+    // 9. 薩爾達式實體武器動態掃掠揮砍／獵鷹弓平舉瞄準 ＋ 雙層劍氣弧光
     if (isSlashing) {
       const sa = state.slashAnim;
       const p = Math.min(1, Math.max(0, (nowMs - sa.bornMs) / (sa.until - sa.bornMs)));
       const cx = (state.px - camX) * DRAW_TILE + DRAW_TILE / 2 + sa.dx * lungePx;
       const cy = (state.py - camY) * DRAW_TILE + DRAW_TILE / 2 + sa.dy * lungePx;
-      const curAngle = (sa.angle - 1.15) + p * 2.2;
-
-      ctx.save();
-      ctx.globalAlpha = 1 - p * 0.45;
-      ctx.strokeStyle = sa.color;
-      ctx.lineWidth = 14 * (1 - p * 0.35);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 56 + p * 14, sa.angle - 1.1, curAngle + 0.15);
-      ctx.stroke();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 60 + p * 14, sa.angle - 0.9, curAngle + 0.15);
-      ctx.stroke();
-      ctx.restore();
-
-      // 實體武器圖檔（96x96 預設朝上，握把位於 (48, 84)）
       const wSrc = art.WEAPON_SWING_SPRITES && (art.WEAPON_SWING_SPRITES[sa.weaponKey] || art.WEAPON_SWING_SPRITES.starter);
       const wImg = getLoadedImg(wSrc);
-      ctx.save();
-      ctx.translate(cx + Math.cos(curAngle) * 14, cy + Math.sin(curAngle) * 14);
-      ctx.rotate(curAngle + Math.PI / 2);
-      if (wImg) {
-        ctx.drawImage(wImg, -48, -84, 96, 96);
+
+      if (sa.aimOnly) {
+        // 弓箭：沿面朝方向平舉瞄準（不作 110° 甩動），附青色放弦微閃
+        ctx.save();
+        ctx.globalAlpha = 1 - p * 0.55;
+        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(sa.angle) * 26, cy + Math.sin(sa.angle) * 26, 16 + p * 12, sa.angle - 0.75, sa.angle + 0.75);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx + Math.cos(sa.angle) * 22, cy + Math.sin(sa.angle) * 22);
+        ctx.rotate(sa.angle + Math.PI / 2);
+        if (wImg) ctx.drawImage(wImg, -48, -56, 96, 96);
+        ctx.restore();
       } else {
-        ctx.fillStyle = sa.color;
-        ctx.fillRect(-5, -62, 10, 50);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(-2, -60, 4, 44);
-        ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(-12, -14, 24, 6);
+        const curAngle = (sa.angle - 1.15) + p * 2.2;
+        ctx.save();
+        ctx.globalAlpha = 1 - p * 0.45;
+        ctx.strokeStyle = sa.color;
+        ctx.lineWidth = 14 * (1 - p * 0.35);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 56 + p * 14, sa.angle - 1.1, curAngle + 0.15);
+        ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 60 + p * 14, sa.angle - 0.9, curAngle + 0.15);
+        ctx.stroke();
+        ctx.restore();
+
+        // 實體武器圖檔（96x96 預設朝上，握把位於 (48, 84)）
+        ctx.save();
+        ctx.translate(cx + Math.cos(curAngle) * 14, cy + Math.sin(curAngle) * 14);
+        ctx.rotate(curAngle + Math.PI / 2);
+        if (wImg) {
+          ctx.drawImage(wImg, -48, -84, 96, 96);
+        } else {
+          ctx.fillStyle = sa.color;
+          ctx.fillRect(-5, -62, 10, 50);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(-2, -60, 4, 44);
+          ctx.fillStyle = '#F59E0B';
+          ctx.fillRect(-12, -14, 24, 6);
+        }
+        ctx.restore();
       }
-      ctx.restore();
     }
 
-    // 10. 碎葉粒子與漂浮數字
+    // 10. 遠距光波／星光／弓箭／火球／冰晶彈渲染
+    state.projectiles.forEach(function (pr) {
+      const px = Math.round((pr.x - camX) * DRAW_TILE + DRAW_TILE / 2);
+      const py = Math.round((pr.y - camY) * DRAW_TILE + DRAW_TILE / 2);
+      ctx.save();
+      ctx.translate(px, py);
+      if (pr.kind === 'arrow') {
+        ctx.rotate(pr.angle);
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-22, 0);
+        ctx.lineTo(14, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#22D3EE';
+        ctx.beginPath();
+        ctx.moveTo(24, 0);
+        ctx.lineTo(8, -8);
+        ctx.lineTo(11, 0);
+        ctx.lineTo(8, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#E0F2FE';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(-26, -6);
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(-26, 6);
+        ctx.stroke();
+      } else if (pr.kind === 'fire') {
+        const pulse = 1 + Math.sin((nowMs - pr.bornMs) * 0.03) * 0.16;
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.42)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 24 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.arc(0, 0, 16 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath();
+        ctx.arc(2, 0, 8 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.kind === 'ice') {
+        ctx.rotate((nowMs - pr.bornMs) * 0.012);
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#E0F2FE';
+        ctx.lineWidth = 3.5;
+        for (let i = 0; i < 3; i += 1) {
+          const a = (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * -17, Math.sin(a) * -17);
+          ctx.lineTo(Math.cos(a) * 17, Math.sin(a) * 17);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.kind === 'star') {
+        ctx.rotate((nowMs - pr.bornMs) * 0.015);
+        ctx.fillStyle = '#F472B6';
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i += 1) {
+          const r = i % 2 === 0 ? 22 : 10;
+          const a = (i * Math.PI) / 5;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.rotate(pr.angle);
+        ctx.strokeStyle = '#34D399';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-8, 0, 26, -1.0, 1.0);
+        ctx.stroke();
+        ctx.strokeStyle = '#ECFDF5';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(-6, 0, 28, -0.85, 0.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // 11. 碎葉粒子與漂浮數字
     state.particles.forEach(function (pt) {
       ctx.fillStyle = pt.color;
       ctx.fillRect(Math.round((pt.x - camX) * DRAW_TILE + 36), Math.round((pt.y - camY) * DRAW_TILE + 36), 8, 8);
@@ -2615,6 +2967,10 @@
       } else if (id === 'battleTtsBtn' && state.battle && state.battle.q) speakText(state.battle.q.stem);
       else if (id === 'slowReadToggleBtn' && state.battle) { state.slowReadMode = !state.slowReadMode; saveProgress(false); renderBattleOverlay(); }
       else if (id === 'battleFleeBtn' && state.battle) {
+        if (state.battle.monObj && state.battle.monObj.iceSlowPending) {
+          state.battle.monObj.slowUntil = performance.now() + 3000;
+          state.battle.monObj.iceSlowPending = false;
+        }
         state.invulnUntil = performance.now() + 1000;
         state.battle = null;
         renderBattleOverlay();
@@ -2626,6 +2982,10 @@
         b.eliminatedIdx = shuffleArray(wrongs).slice(0, 2);
         renderBattleOverlay();
       } else if (id === 'battleContinueBtn' && state.battle) {
+        if (state.battle.monObj && state.battle.monObj.iceSlowPending) {
+          state.battle.monObj.slowUntil = performance.now() + 3000;
+          state.battle.monObj.iceSlowPending = false;
+        }
         state.invulnUntil = performance.now() + 1500;
         state.battle = null;
         renderBattleOverlay();
