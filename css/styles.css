@@ -1198,8 +1198,23 @@ button, input, select, textarea {
     display: none;
   }
   .switch-console:has(.battle-overlay:not(.hidden)) {
-    height: auto; grid-template-rows: auto auto; overflow: visible;
+    height: auto; grid-template-rows: auto; grid-template-areas: "screen screen"; overflow: visible;
   }
+  .switch-console:has(.battle-overlay:not(.hidden)) .joycon-left,
+  .switch-console:has(.battle-overlay:not(.hidden)) .joycon-right {
+    display: none;
+  }
+  .battle-overlay {
+    padding: 6px; gap: 6px; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  }
+  .battle-overlay .monster-stage { min-height: 44px !important; gap: 3px 8px; }
+  .battle-overlay .monster-name { font-size: 0.94rem; }
+  .battle-quiz-panel, .battle-anim-panel { padding: 8px 10px; gap: 6px; margin: 0; }
+  .speed-meter-wrap { padding: 3px 6px; gap: 2px; }
+  .quiz-question { font-size: 1.02rem; line-height: 1.42; }
+  .quiz-options { gap: 6px; }
+  .dq-option-btn { padding: 8px 10px; min-height: 40px; font-size: 0.94rem; line-height: 1.38; }
+  .explanation-box, .wrong-hint-banner { padding: 8px 10px; font-size: 0.92rem; line-height: 1.45; }
   .switch-screen {
     grid-area: screen; width: 100%; height: 100%; min-height: 0;
     border-radius: 14px; border-width: 3px; padding: 4px; gap: 4px; overflow: hidden;
