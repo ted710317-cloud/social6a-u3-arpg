@@ -17,6 +17,7 @@
   const FAST_BASE_MS = 12500;
   const UNIT4_PORTAL_POS = { x: 22, y: 4 };
   const DRAGON_SET_IDS = ['eq_head_dragon_helm', 'eq_cape_dragon_armor', 'eq_wpn_black_dragon_sword'];
+  const TEACHER_ADMIN_PIN = '03170317';
 
   function isFinalDragonMonster(m) {
     return !!(m && m.def && m.def.id === 'boss_tech_dragon');
@@ -145,6 +146,9 @@
     teacherClassCode: '607',
     seatNo: '',
     pinHash: '',
+    pinCode: '',
+    teacherPinUnlocked: false,
+    teacherPinError: '',
     accountRecord: null,
     activeSlotId: '1',
     pendingResetAction: null,
@@ -768,6 +772,7 @@
     state.accountRecord.schemaVersion = 2;
     state.accountRecord.classCode = cc;
     state.accountRecord.pinHash = state.pinHash;
+    if (state.pinCode) state.accountRecord.pinCode = state.pinCode;
     state.accountRecord.updatedAt = Date.now();
     state.accountRecord.slots[sid] = buildSlotRecord();
     return state.accountRecord;
@@ -1789,6 +1794,10 @@
   /* ---------- 共用彈窗（裝備商店、知識圖鑑、傳送門、存檔碼、教師儀表板） ---------- */
   function openModal(type) {
     state.modalType = type;
+    if (type === 'teacher') {
+      state.teacherPinUnlocked = false;
+      state.teacherPinError = '';
+    }
     const bd = document.getElementById('modalBackdrop');
     if (bd) bd.classList.remove('hidden');
     renderModal();
@@ -1796,9 +1805,85 @@
 
   function closeModal() {
     state.modalType = null;
+    state.teacherPinUnlocked = false;
+    state.teacherPinError = '';
     const bd = document.getElementById('modalBackdrop');
     if (bd) bd.classList.add('hidden');
     blurActiveControl();
+  }
+
+  function getTeacherRowPin(st, teacherCc) {
+    if (!st) return '';
+    if (st.pinCode && /^\d{4}$/.test(st.pinCode)) return st.pinCode;
+    if (st._recoveredPin) return st._recoveredPin;
+    if (window.U3_SAVE && typeof window.U3_SAVE.resolveAccountPin === 'function') {
+      st._recoveredPin = window.U3_SAVE.resolveAccountPin(st, teacherCc) || '';
+      return st._recoveredPin;
+    }
+    return '';
+  }
+
+  function renderTeacherDashBody(students, teacherCc) {
+    const body = document.getElementById('teacherDashBody');
+    if (!body) return;
+    const list = Array.isArray(students) ? students : [];
+    if (!list.length) {
+      body.innerHTML = '<div style="padding:16px;">' + escapeHtml(teacherCc) + ' 班目前尚無學生存檔紀錄。</div>';
+      return;
+    }
+    const showPin = !!state.teacherPinUnlocked;
+    const rowsHtml = list.map(function (st) {
+      const p = st.progress || {};
+      const acc = p.totalAnswered > 0 ? Math.round((p.totalCorrect / p.totalAnswered) * 100) + '%' : '-';
+      const pinVal = showPin ? (getTeacherRowPin(st, teacherCc) || '未設定') : '';
+      return '<tr><td><strong>' + escapeHtml(st.displaySeat || st.seatNo) + '</strong></td>' +
+        (showPin ? '<td class="teacher-pin-cell"><code>' + escapeHtml(pinVal) + '</code></td>' : '') +
+        '<td>' + escapeHtml(getHeroDef(st.heroBuild.heroId).name) + '</td>' +
+        '<td>Lv.' + (p.level || 1) + '</td>' +
+        '<td>' + escapeHtml(getZoneDef(p.zone).name) + '</td>' +
+        '<td>' + Object.keys(p.readLandmarks || {}).length + '</td>' +
+        '<td>' + (p.defeatedBosses || []).length + ' / 5</td>' +
+        '<td>' + acc + '</td></tr>';
+    }).join('');
+    body.innerHTML = '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號</th>' +
+      (showPin ? '<th>🔑 PIN 碼</th>' : '') +
+      '<th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+  }
+
+  function buildTeacherPinBarHtml() {
+    if (state.teacherPinUnlocked) {
+      return '<div class="teacher-pin-bar is-unlocked" id="teacherPinBar">' +
+        '<span class="teacher-pin-unlocked-badge">🔓 已解鎖查看學生 4 位數 PIN 碼</span>' +
+        '<button type="button" class="dq-btn" id="teacherHidePinBtn">🔒 隱藏密碼</button>' +
+      '</div>';
+    }
+    return '<div class="teacher-pin-bar" id="teacherPinBar">' +
+      '<label for="teacherAdminPinInput" style="font-weight:800;color:var(--dq-gold-bright);">🔐 教師管理密碼：</label>' +
+      '<input id="teacherAdminPinInput" class="dq-input" type="password" inputmode="numeric" maxlength="16" placeholder="請輸入管理密碼" autocomplete="off">' +
+      '<button type="button" class="dq-btn dq-btn-gold" id="teacherUnlockPinBtn">🔓 解鎖查看學生密碼</button>' +
+      (state.teacherPinError ? '<span class="teacher-pin-err" id="teacherPinErrMsg">' + escapeHtml(state.teacherPinError) + '</span>' : '') +
+    '</div>';
+  }
+
+  function handleTeacherPinUnlockAttempt() {
+    const inp = document.getElementById('teacherAdminPinInput');
+    const val = String(inp ? inp.value : '').trim();
+    if (val === TEACHER_ADMIN_PIN) {
+      state.teacherPinUnlocked = true;
+      state.teacherPinError = '';
+      const bar = document.getElementById('teacherPinBar');
+      if (bar) bar.outerHTML = buildTeacherPinBarHtml();
+      const tc = state.teacherClassCode || state.classCode || '607';
+      renderTeacherDashBody(window.__U3_LAST_STUDENTS || [], tc);
+      showToast('🔓 已解鎖查看學生 4 位數 PIN 碼');
+    } else {
+      state.teacherPinUnlocked = false;
+      state.teacherPinError = '管理密碼錯誤，請重新輸入';
+      const bar = document.getElementById('teacherPinBar');
+      if (bar) bar.outerHTML = buildTeacherPinBarHtml();
+      const retryInp = document.getElementById('teacherAdminPinInput');
+      if (retryInp) retryInp.focus();
+    }
   }
 
   function renderModal() {
@@ -1942,25 +2027,12 @@
           '<input id="teacherClassInput" class="dq-input" type="text" maxlength="8" value="' + escapeHtml(teacherCc) + '" placeholder="如 607、601">' +
           '<button type="button" class="dq-btn dq-btn-primary" id="teacherLoadClassBtn" style="min-height:38px;padding:6px 12px;">🔍 切換班級</button>' +
         '</div>' +
+        buildTeacherPinBarHtml() +
         '<div id="teacherDashBody" style="padding:12px;text-align:center;">⏳ 正在從 Firebase 載入 ' + escapeHtml(teacherCc) + ' 班進度…</div>';
 
       window.U3_SAVE.loadAllStudentsOnce(teacherCc).then(function (students) {
-        const body = document.getElementById('teacherDashBody');
-        if (!body) return;
         window.__U3_LAST_STUDENTS = students;
-        if (!students.length) { body.innerHTML = '<div style="padding:16px;">' + escapeHtml(teacherCc) + ' 班目前尚無學生存檔紀錄。</div>'; return; }
-        const rowsHtml = students.map(function (st) {
-          const p = st.progress || {};
-          const acc = p.totalAnswered > 0 ? Math.round((p.totalCorrect / p.totalAnswered) * 100) + '%' : '-';
-          return '<tr><td><strong>' + escapeHtml(st.displaySeat || st.seatNo) + '</strong></td>' +
-            '<td>' + escapeHtml(getHeroDef(st.heroBuild.heroId).name) + '</td>' +
-            '<td>Lv.' + (p.level || 1) + '</td>' +
-            '<td>' + escapeHtml(getZoneDef(p.zone).name) + '</td>' +
-            '<td>' + Object.keys(p.readLandmarks || {}).length + '</td>' +
-            '<td>' + (p.defeatedBosses || []).length + ' / 5</td>' +
-            '<td>' + acc + '</td></tr>';
-        }).join('');
-        body.innerHTML = '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號</th><th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+        renderTeacherDashBody(students, teacherCc);
       });
     }
   }
@@ -4095,14 +4167,16 @@
           return;
         }
 
-        const acc = res.record || window.U3_SAVE.createEmptyAccount(seat, pinHash, classCode);
+        const acc = res.record || window.U3_SAVE.createEmptyAccount(seat, pinHash, classCode, pin);
         if (!acc.pinHash) acc.pinHash = pinHash;
+        if (/^\d{4}$/.test(pin) && !acc.pinCode) acc.pinCode = pin;
         acc.classCode = classCode;
         state.accountRecord = acc;
         state.classCode = classCode;
         state.teacherClassCode = classCode;
         state.seatNo = seat;
         state.pinHash = acc.pinHash;
+        state.pinCode = acc.pinCode || pin || '';
         state.pendingResetAction = null;
         window.U3_SAVE.saveNowLocal(acc);
 
@@ -4152,6 +4226,7 @@
       state.accountRecord = null;
       state.seatNo = '';
       state.pinHash = '';
+      state.pinCode = '';
       state.pendingResetAction = null;
       const pinEl = document.getElementById('playerPinInput');
       if (pinEl) pinEl.value = '';
@@ -4431,9 +4506,19 @@
         const nextCc = window.U3_SAVE ? window.U3_SAVE.resolveClassCode(inp ? inp.value : '607') : '607';
         state.teacherClassCode = nextCc;
         renderModal();
+      } else if (id === 'teacherUnlockPinBtn') {
+        handleTeacherPinUnlockAttempt();
+      } else if (id === 'teacherHidePinBtn') {
+        state.teacherPinUnlocked = false;
+        state.teacherPinError = '';
+        const bar = document.getElementById('teacherPinBar');
+        if (bar) bar.outerHTML = buildTeacherPinBarHtml();
+        const tc = state.teacherClassCode || state.classCode || '607';
+        renderTeacherDashBody(window.__U3_LAST_STUDENTS || [], tc);
+        showToast('🔒 已隱藏學生 PIN 碼');
       } else if (id === 'exportCsvBtn') {
         const tc = state.teacherClassCode || state.classCode || '607';
-        const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || [], tc);
+        const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -4488,6 +4573,15 @@
       if (ev.target && ev.target.closest('.dialog-controls')) return;
       advanceDialog();
     });
+    const modalContentEl = document.getElementById('modalContent');
+    if (modalContentEl) {
+      modalContentEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && ev.target && ev.target.id === 'teacherAdminPinInput') {
+          ev.preventDefault();
+          handleTeacherPinUnlockAttempt();
+        }
+      });
+    }
   }
 
   function ensureTestSandboxStarted() {
@@ -4503,6 +4597,7 @@
     state.teacherClassCode = '607';
     state.seatNo = '99';
     state.pinHash = '';
+    state.pinCode = '';
     state.activeSlotId = '1';
     if (window.U3_SAVE) {
       state.accountRecord = window.U3_SAVE.createEmptyAccount('99', '', 'TEST');

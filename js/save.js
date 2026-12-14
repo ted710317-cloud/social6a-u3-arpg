@@ -110,11 +110,36 @@
     return (h >>> 0).toString(16).padStart(8, '0');
   }
 
+  function normalizePinCode(raw) {
+    const s = String(raw || '').trim();
+    return /^\d{4}$/.test(s) ? s : '';
+  }
+
   function hashPin(seatNo, pin4, classCode) {
     const cc = resolveClassCode(classCode);
     const base = normalizeSeatNo(seatNo) + '::u3pin::' + String(pin4 || '').trim();
     const s = cc === DEFAULT_CLASS ? base : (cc + '::' + base);
     return fnv1a(s) + fnv1a('r2:' + s);
+  }
+
+  function recoverPinFromHash(seatNo, pinHash, classCode) {
+    const target = String(pinHash || '').trim();
+    const seat = normalizeSeatNo(seatNo || '');
+    if (!target || !seat) return '';
+    const cc = resolveClassCode(classCode);
+    for (let i = 0; i < 10000; i += 1) {
+      const p4 = i < 10 ? '000' + i : (i < 100 ? '00' + i : (i < 1000 ? '0' + i : String(i)));
+      if (hashPin(seat, p4, cc) === target) return p4;
+    }
+    return '';
+  }
+
+  function resolveAccountPin(rec, fallbackClassCode) {
+    if (!rec || typeof rec !== 'object') return '';
+    const direct = normalizePinCode(rec.pinCode);
+    if (direct) return direct;
+    if (!rec.pinHash) return '';
+    return recoverPinFromHash(rec.seatNo, rec.pinHash, rec.classCode || fallbackClassCode);
   }
 
   function normalizeSlotRecord(raw, slotId) {
@@ -166,12 +191,13 @@
     };
   }
 
-  function createEmptyAccount(seatNo, pinHash, classCode) {
+  function createEmptyAccount(seatNo, pinHash, classCode, pinCode) {
     return {
       schemaVersion: SCHEMA_VERSION,
       classCode: resolveClassCode(classCode),
       seatNo: normalizeSeatNo(seatNo || ''),
       pinHash: String(pinHash || ''),
+      pinCode: normalizePinCode(pinCode),
       updatedAt: Date.now(),
       slots: { '1': null, '2': null, '3': null }
     };
@@ -186,6 +212,7 @@
     if (!seatNo) return null;
     const classCode = resolveClassCode(raw.classCode || fallbackClassCode);
     const pinHash = String(raw.pinHash || '');
+    const pinCode = normalizePinCode(raw.pinCode);
     const updatedAt = Number(raw.updatedAt || 0);
 
     if (raw.heroBuild && !raw.slots) {
@@ -200,6 +227,7 @@
         classCode: classCode,
         seatNo: seatNo,
         pinHash: pinHash,
+        pinCode: pinCode,
         updatedAt: updatedAt,
         slots: { '1': migrated1, '2': null, '3': null }
       };
@@ -211,6 +239,7 @@
       classCode: classCode,
       seatNo: seatNo,
       pinHash: pinHash,
+      pinCode: pinCode,
       updatedAt: updatedAt,
       slots: {
         '1': normalizeSlotRecord(rawSlots['1'], '1'),
@@ -471,6 +500,8 @@
           seatNo: acc.seatNo,
           slotId: sid,
           displaySeat: acc.seatNo + ' (檔' + sid + ')',
+          pinHash: String(acc.pinHash || ''),
+          pinCode: normalizePinCode(acc.pinCode),
           updatedAt: Number(slot.updatedAt || acc.updatedAt || 0),
           heroBuild: slot.heroBuild,
           progress: slot.progress
@@ -518,11 +549,12 @@
     });
   }
 
-  function exportClassCsv(students, classCode) {
+  function exportClassCsv(students, classCode, includePin) {
     const cc = resolveClassCode(classCode);
-    const rows = [
-      ['班級', '座號', '主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '答題正確率', '最後更新時間'].join(',')
-    ];
+    const headers = ['班級', '座號'];
+    if (includePin) headers.push('PIN碼');
+    headers.push('主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '答題正確率', '最後更新時間');
+    const rows = [headers.join(',')];
     (students || []).forEach(function (st) {
       const p = st.progress || {};
       const readCnt = Object.keys(p.readLandmarks || {}).length;
@@ -531,9 +563,15 @@
       const okQ = Number(p.totalCorrect || 0);
       const acc = totalQ > 0 ? Math.round((okQ / totalQ) * 100) + '%' : '0%';
       const dt = st.updatedAt ? new Date(st.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
-      rows.push([
+      const cols = [
         '"' + resolveClassCode(st.classCode || cc) + '"',
-        '"' + (st.displaySeat || st.seatNo) + '"',
+        '"' + (st.displaySeat || st.seatNo) + '"'
+      ];
+      if (includePin) {
+        const pinVal = st._recoveredPin || resolveAccountPin(st, cc) || '';
+        cols.push('"' + pinVal + '"');
+      }
+      cols.push(
         '"' + (st.heroBuild ? st.heroBuild.heroId : '') + '"',
         p.level || 1,
         '"' + (p.zone || '') + '"',
@@ -542,7 +580,8 @@
         p.coins || 0,
         '"' + acc + ' (' + okQ + '/' + totalQ + ')"',
         '"' + dt + '"'
-      ].join(','));
+      );
+      rows.push(cols.join(','));
     });
     return '\uFEFF' + rows.join('\n');
   }
@@ -569,6 +608,8 @@
     normalizeSlotId: normalizeSlotId,
     normalizeList: normalizeList,
     hashPin: hashPin,
+    recoverPinFromHash: recoverPinFromHash,
+    resolveAccountPin: resolveAccountPin,
     createEmptyAccount: createEmptyAccount,
     normalizeSaveRecord: normalizeSaveRecord,
     normalizeSlotRecord: normalizeSlotRecord,
