@@ -1380,7 +1380,7 @@
 
     document.getElementById('landmarkCatPill').textContent = lm.category || '課本知識';
     const statusPill = document.getElementById('landmarkReadPill');
-    statusPill.textContent = isRead ? '✅ 已收錄至圖鑑' : '📖 初次閱讀獎勵 +20🪙 +10❤️';
+    statusPill.textContent = isRead ? '✅ 已收錄至圖鑑' : '📖 初次閱讀獎勵 +10🪙 +10❤️';
     statusPill.className = 'landmark-status-pill' + (isRead ? ' is-done' : '');
 
     const imgEl = document.getElementById('landmarkCardImg');
@@ -1424,10 +1424,10 @@
     const isFirst = !state.readLandmarks[lm.id];
     if (isFirst) {
       state.readLandmarks[lm.id] = Date.now();
-      state.coins += 20;
+      state.coins += 10;
       state.hp = Math.min(getMaxHp(), state.hp + 10);
       AudioEngine.playVictory();
-      showToast('📖 已收錄〈' + lm.title + '〉！獲得 +20 金幣、+半顆愛心');
+      showToast('📖 已收錄〈' + lm.title + '〉！獲得 +10 金幣、+半顆愛心');
       updateHud();
       saveProgress(true);
       const zDef = getZoneDef(state.zoneId);
@@ -1465,10 +1465,12 @@
     chest.opened = true;
     if (state.openedChests.indexOf(chest.id) === -1) state.openedChests.push(chest.id);
     const chestDef = listFromCollection(getContent().CHESTS).find(function (c) { return c.id === chest.id; });
-    const bonusCoins = Number((chestDef && chestDef.coins) || chest.coins || 35);
+    const rawCoins = Number((chestDef && chestDef.coins) || chest.coins || 35);
+    const bonusCoins = Math.max(10, Math.round(rawCoins * 0.5));
     const healHp = Number((chestDef && chestDef.healHp) || 40);
     const title = (chestDef && (chestDef.title || chestDef.name)) || '✨ 發現勇者寶箱！';
-    const msg = (chestDef && chestDef.message) || ('在繞路秘境中發現知識寶箱！獲得 +' + bonusCoins + ' 知識金幣，並恢復 ' + (healHp / 20) + ' 顆愛心！');
+    const baseMsg = (chestDef && chestDef.message) || ('在繞路秘境中發現知識寶箱！獲得 +' + bonusCoins + ' 知識金幣，並恢復 ' + (healHp / 20) + ' 顆愛心！');
+    const msg = baseMsg.replace(/獲得 \+\d+ 知識金幣/, '獲得 +' + bonusCoins + ' 知識金幣');
     state.coins += bonusCoins;
     state.hp = Math.min(getMaxHp(), state.hp + healHp);
     AudioEngine.playVictory();
@@ -1702,7 +1704,7 @@
         expGain = Math.max(1, Math.round(expGain * 0.15));
       }
       const coinBase = Number(monObj.def.coins || (monObj.noQuiz ? 4 : 18)) * (monObj.isWanted ? 2 : 1);
-      const coinGain = Math.round(coinBase * getCoinMultiplier());
+      const coinGain = Math.max(2, Math.round(coinBase * 0.45 * getCoinMultiplier()));
 
       state.exp += expGain;
       while (state.exp >= getExpToNext(state.level)) {
@@ -2937,7 +2939,7 @@
     }
     const roll = Math.random();
     if (roll < 0.10) spawnDrop(p.x, p.y, 'heart_half', 10);
-    else if (roll < 0.65) spawnDrop(p.x, p.y, 'coin', 4);
+    else if (roll < 0.30) spawnDrop(p.x, p.y, 'coin', 2);
     else {
       const allNotes = listFromCollection(getContent().QUICK_NOTES);
       const zoneNotes = allNotes.filter(function (n) { return n.zoneId === state.zoneId; });
