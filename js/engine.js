@@ -336,6 +336,7 @@
     let mul = 1;
     if (hasEquippedSkill('pink_cape_boost') || state.equipped.cape === 'eq_cape_pink_ribbon') mul += 0.12;
     if (hasEquippedSkill('dragon_armor_wing') || state.equipped.cape === 'eq_cape_dragon_armor') mul += 0.15;
+    if (hasEquippedSkill('wind_cape_swift') || state.equipped.cape === 'eq_cape_wind_mage') mul += 0.15;
     return PLAYER_SPEED * mul;
   }
 
@@ -1958,10 +1959,11 @@
         const art = getArt();
         const iconSrc = (art.EQUIP_ICONS && art.EQUIP_ICONS[eq.id]) || (art.EQUIP_LAYERS && art.EQUIP_LAYERS[eq.id] ? art.EQUIP_LAYERS[eq.id].down : '');
         const slotName = SLOT_LABELS[eq.slot] || eq.slot;
-        return '<div class="equip-card ' + (equipped ? 'is-equipped' : '') + '">' +
+        const legendBadge = eq.tier ? '<span class="equip-legend-tag">✨ ' + escapeHtml(eq.tier) + '</span>' : '';
+        return '<div class="equip-card ' + (equipped ? 'is-equipped' : '') + (eq.tier ? ' is-legendary' : '') + '">' +
           '<div class="equip-card-head">' +
             '<div class="equip-icon-box">' + (iconSrc ? '<img src="' + escapeHtml(iconSrc) + '" alt="">' : '🛡️') + '</div>' +
-            '<div><div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(eq.name) + '<span class="equip-slot-tag">' + escapeHtml(slotName) + '</span></div>' +
+            '<div><div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(eq.name) + '<span class="equip-slot-tag">' + escapeHtml(slotName) + '</span>' + legendBadge + '</div>' +
             '<div style="font-size:0.75rem;color:#BAE6FD;">' + escapeHtml(eq.eduConcept || slotName) + '</div></div>' +
           '</div>' +
           '<div style="font-size:0.82rem;color:rgba(248,246,238,0.88);">' + escapeHtml(eq.desc) + '</div>' +
@@ -2660,6 +2662,9 @@
       } else if (pr.kind === 'ink' && Math.random() < 0.9) {
         const inkC = Math.random() < 0.5 ? '#0F172A' : (Math.random() < 0.5 ? '#1E293B' : '#64748B');
         state.particles.push({ x: pr.x - pr.vx * 0.018, y: pr.y - pr.vy * 0.018, vx: (Math.random() - 0.5) * 1.8, vy: (Math.random() - 0.5) * 1.8, color: inkC, until: nowMs + 260 });
+      } else if (pr.kind === 'tornado' && Math.random() < 0.9) {
+        const windC = Math.random() < 0.45 ? '#38BDF8' : (Math.random() < 0.6 ? '#34D399' : '#E0F2FE');
+        state.particles.push({ x: pr.x + (Math.random() - 0.5) * 0.35, y: pr.y + (Math.random() - 0.5) * 0.35, vx: (Math.random() - 0.5) * 2.4, vy: -0.9 - Math.random() * 1.5, color: windC, until: nowMs + 260 });
       }
 
       // 撞牆或超過射程
@@ -2677,6 +2682,10 @@
         if (pr.kind === 'ink') {
           for (let k = 0; k < 5; k += 1) {
             state.particles.push({ x: hitProp.x, y: hitProp.y, vx: (Math.random() - 0.5) * 3.8, vy: (Math.random() - 0.5) * 3.8, color: k % 2 === 0 ? '#0F172A' : '#64748B', until: nowMs + 320 });
+          }
+        } else if (pr.kind === 'tornado') {
+          for (let k = 0; k < 5; k += 1) {
+            state.particles.push({ x: hitProp.x, y: hitProp.y, vx: (Math.random() - 0.5) * 4.2, vy: -1.0 - Math.random() * 2.2, color: k % 2 === 0 ? '#38BDF8' : '#34D399', until: nowMs + 320 });
           }
         }
         cutPropBySlash(hitProp, nowMs);
@@ -2712,9 +2721,14 @@
           for (let k = 0; k < 6; k += 1) {
             state.particles.push({ x: hitMon.x, y: hitMon.y, vx: (Math.random() - 0.5) * 4.2, vy: (Math.random() - 0.5) * 4.2, color: k % 2 === 0 ? '#0F172A' : '#64748B', until: nowMs + 360 });
           }
+        } else if (pr.kind === 'tornado') {
+          hitMon.flashUntil = nowMs + 220;
+          for (let k = 0; k < 7; k += 1) {
+            state.particles.push({ x: hitMon.x, y: hitMon.y, vx: (Math.random() - 0.5) * 4.8, vy: -1.2 - Math.random() * 2.4, color: k % 3 === 0 ? '#E0F2FE' : (k % 2 === 0 ? '#38BDF8' : '#34D399'), until: nowMs + 380 });
+          }
         }
         state.projectiles.splice(pi, 1);
-        hitMonsterByAttack(hitMon, pr.kind === 'dragon_flame' ? 8 : (pr.kind === 'fire' ? 5 : 0));
+        hitMonsterByAttack(hitMon, pr.kind === 'dragon_flame' ? 8 : (pr.kind === 'tornado' ? 6 : (pr.kind === 'fire' ? 5 : 0)));
         if (state.battle) break;
       }
     }
@@ -2857,8 +2871,9 @@
     const isIceWand = hasEquippedSkill('range_ice_magic') || wId === 'eq_wpn_ice_wand';
     const isDragonSword = hasEquippedSkill('range_dragon_flame') || wId === 'eq_wpn_black_dragon_sword';
     const isBambooBrush = hasEquippedSkill('range_ink') || wId === 'eq_wpn_bamboo_brush';
+    const isWindStaff = hasEquippedSkill('range_wind_tornado') || wId === 'eq_wpn_wind_tornado_staff';
     const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
-    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush') ? wId : 'starter');
+    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff') ? wId : 'starter');
     const colorMap = {
       eq_wpn_ai_saber: '#38BDF8',
       eq_wpn_wave_blade: '#10B981',
@@ -2870,10 +2885,11 @@
       eq_wpn_ice_wand: '#7DD3FC',
       eq_wpn_black_dragon_sword: '#EF4444',
       eq_wpn_bamboo_brush: '#1E293B',
+      eq_wpn_wind_tornado_staff: '#38BDF8',
       starter: '#FACC15'
     };
     const color = colorMap[weaponKey] || '#FACC15';
-    const secondaryColor = isDragonSword ? '#FCA5A5' : (isBambooBrush ? '#64748B' : '#FFFFFF');
+    const secondaryColor = isDragonSword ? '#FCA5A5' : (isBambooBrush ? '#64748B' : (isWindStaff ? '#34D399' : '#FFFFFF'));
     state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, secondaryColor: secondaryColor, weaponKey: weaponKey, isDragonFlame: isDragonSword, aimOnly: isBow, bornMs: now, until: now + 250 };
 
     // 1. 砍草叢／科技木箱（不跳題，掉金幣/愛心/考前速記小紙條）
@@ -2896,8 +2912,24 @@
       if (!hitMon.noQuiz) return;
     }
 
-    // 3. 若裝備遠距武器（黑龍炎魔劍／獵鷹神弓／火焰魔杖／冰晶魔杖／波紋聖劍／星願魔法杖／文墨竹筆），發射對應投射物！
-    if (isDragonSword || isBow || isFireWand || isIceWand || isWaveBlade || isStarWand || isBambooBrush) {
+    // 3. 若裝備遠距武器（蒼藍旋風魔導杖 3 龍捲風／黑龍炎魔劍／獵鷹神弓／火焰魔杖／冰晶魔杖／波紋聖劍／星願魔法杖／文墨竹筆），發射對應投射物！
+    if (isWindStaff) {
+      [-18, 0, 18].forEach(function (deg) {
+        const ang = dirVec.angle + (deg * Math.PI) / 180;
+        const speed = 11.0;
+        state.projectiles.push({
+          x: state.px + Math.cos(ang) * 0.65,
+          y: state.py + Math.sin(ang) * 0.65,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          angle: ang,
+          kind: 'tornado',
+          color: '#38BDF8',
+          distLeft: 6.5,
+          bornMs: now
+        });
+      });
+    } else if (isDragonSword || isBow || isFireWand || isIceWand || isWaveBlade || isStarWand || isBambooBrush) {
       let projCfg = null;
       if (isDragonSword) projCfg = { kind: 'dragon_flame', speed: 11.5, dist: 6.0, color: '#EF4444' };
       else if (isBow) projCfg = { kind: 'arrow', speed: 13.0, dist: 6.5, color: '#22D3EE' };
@@ -3571,6 +3603,42 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+      } else if (pr.kind === 'tornado') {
+        const spin = (nowMs - pr.bornMs) * 0.022;
+        const gWind = ctx.createRadialGradient(0, 0, 3, 0, 0, 26);
+        gWind.addColorStop(0, 'rgba(224, 242, 254, 0.55)');
+        gWind.addColorStop(0.55, 'rgba(56, 189, 248, 0.35)');
+        gWind.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        ctx.fillStyle = gWind;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rings = [
+          { y: 12, rx: 6, ry: 3, c: '#34D399' },
+          { y: 5, rx: 10, ry: 4, c: '#38BDF8' },
+          { y: -2, rx: 14, ry: 5, c: '#7DD3FC' },
+          { y: -9, rx: 18, ry: 5.5, c: '#BAE6FD' },
+          { y: -16, rx: 22, ry: 6.5, c: '#E0F2FE' }
+        ];
+        rings.forEach(function (rg, idx) {
+          const swayX = Math.sin(spin + idx * 1.25) * (3 + idx * 0.9);
+          ctx.strokeStyle = rg.c;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(swayX, rg.y, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        for (let w = 0; w < 3; w += 1) {
+          const wa = spin + (w * Math.PI * 2) / 3;
+          ctx.strokeStyle = w % 2 === 0 ? '#FFFFFF' : '#34D399';
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, -3, 21, wa, wa + 0.85);
+          ctx.stroke();
+        }
       } else if (pr.kind === 'ink') {
         const pulse = 1 + Math.sin((nowMs - pr.bornMs) * 0.03) * 0.14;
         ctx.rotate(pr.angle);

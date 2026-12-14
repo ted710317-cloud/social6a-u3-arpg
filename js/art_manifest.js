@@ -105,6 +105,13 @@
         up: 'assets/sprites/equip/eq_head_dragon_helm-up.png',
         right: 'assets/sprites/equip/eq_head_dragon_helm-right.png',
       },
+      eq_head_wind_wizard_hat: {
+        slot: 'head',
+        layer: 2,
+        down: 'assets/sprites/equip/eq_head_wind_wizard_hat-down.png',
+        up: 'assets/sprites/equip/eq_head_wind_wizard_hat-up.png',
+        right: 'assets/sprites/equip/eq_head_wind_wizard_hat-right.png',
+      },
       eq_wpn_ai_saber: {
         slot: 'weapon',
         layer: 3,
@@ -175,6 +182,13 @@
         up: 'assets/sprites/equip/eq_wpn_bamboo_brush-up.png',
         right: 'assets/sprites/equip/eq_wpn_bamboo_brush-right.png',
       },
+      eq_wpn_wind_tornado_staff: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_wind_tornado_staff-down.png',
+        up: 'assets/sprites/equip/eq_wpn_wind_tornado_staff-up.png',
+        right: 'assets/sprites/equip/eq_wpn_wind_tornado_staff-right.png',
+      },
       eq_off_shield: {
         slot: 'offhand',
         layer: 4,
@@ -202,6 +216,13 @@
         down: 'assets/sprites/equip/eq_cape_pink_ribbon-down.png',
         up: 'assets/sprites/equip/eq_cape_pink_ribbon-up.png',
         right: 'assets/sprites/equip/eq_cape_pink_ribbon-right.png',
+      },
+      eq_cape_wind_mage: {
+        slot: 'cape',
+        layer: 0,
+        down: 'assets/sprites/equip/eq_cape_wind_mage-down.png',
+        up: 'assets/sprites/equip/eq_cape_wind_mage-up.png',
+        right: 'assets/sprites/equip/eq_cape_wind_mage-right.png',
       },
       eq_cape_dragon_armor: {
         slot: 'cape',
@@ -243,6 +264,9 @@
       eq_cape_dragon_armor: 'assets/sprites/icons/eq_cape_dragon_armor.png',
       eq_wpn_black_dragon_sword: 'assets/sprites/icons/eq_wpn_black_dragon_sword.png',
       eq_wpn_bamboo_brush: 'assets/sprites/icons/eq_wpn_bamboo_brush.png',
+      eq_head_wind_wizard_hat: 'assets/sprites/icons/eq_head_wind_wizard_hat.png',
+      eq_cape_wind_mage: 'assets/sprites/icons/eq_cape_wind_mage.png',
+      eq_wpn_wind_tornado_staff: 'assets/sprites/icons/eq_wpn_wind_tornado_staff.png',
     },
 
     NPC_SPRITES: {
@@ -356,6 +380,7 @@
       eq_wpn_ice_wand: 'assets/sprites/weapons/wpn_ice_wand.png',
       eq_wpn_black_dragon_sword: 'assets/sprites/weapons/wpn_black_dragon_sword.png',
       eq_wpn_bamboo_brush: 'assets/sprites/weapons/wpn_bamboo_brush.png',
+      eq_wpn_wind_tornado_staff: 'assets/sprites/weapons/wpn_wind_tornado_staff.png',
     },
   };
 })();

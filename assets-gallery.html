@@ -125,7 +125,7 @@
     <header class="hero-banner">
       <div>
         <h1>🎨 遊戲素材圖片總覽｜The Legend of Social Studies Heroes</h1>
-        <p>完整收錄封面、3 位主角立繪與三向紙娃娃、20 件武器裝備（含黑龍限定套裝與文墨竹筆）、怪物／魔王、NPC、課本地標、互動物件與五區磚片。</p>
+        <p>完整收錄封面、3 位主角立繪與三向紙娃娃、23 件武器裝備（含蒼藍魔導傳說套裝、黑龍限定套裝與文墨竹筆）、怪物／魔王、NPC、課本地標、互動物件與五區磚片。</p>
       </div>
       <div class="stats-bar" id="statsBar">
         <span class="stat-pill" id="totalImgBadge">載入統計中…</span>
@@ -136,7 +136,7 @@
     <nav class="filter-nav" id="filterNav" aria-label="素材分類篩選">
       <button type="button" class="tab-btn is-active" data-cat="all">全部素材</button>
       <button type="button" class="tab-btn" data-cat="heroes">封面與 3 位主角</button>
-      <button type="button" class="tab-btn" data-cat="equip">武器與裝備 (20)</button>
+      <button type="button" class="tab-btn" data-cat="equip">武器與裝備 (23)</button>
       <button type="button" class="tab-btn" data-cat="monsters">怪物與魔王 (17)</button>
       <button type="button" class="tab-btn" data-cat="npcs">NPC 角色 (9)</button>
       <button type="button" class="tab-btn" data-cat="landmarks">知識地標 (14)</button>
@@ -219,7 +219,7 @@
           '<div class="card-title-row">' +
             '<span class="card-name">' + esc(eq.name) + '</span>' +
             '<span class="card-badge ' + (eq.bossDropOnly ? 'is-red' : '') + '">' +
-              esc((SLOT_ZH[eq.slot] || eq.slot) + (eq.bossDropOnly ? '・限定掉落' : ('・' + eq.price + '🪙'))) +
+              esc((SLOT_ZH[eq.slot] || eq.slot) + (eq.tier ? ('・' + eq.tier) : '') + (eq.bossDropOnly ? '・限定掉落' : ('・' + eq.price + '🪙'))) +
             '</span>' +
           '</div>' +
           '<div class="thumb-strip">' +
@@ -234,7 +234,7 @@
       }).join('');
 
       html += '<section class="section-block" data-section="equip">' +
-        '<h2 class="section-title"><span>⚔️ 武器與裝備（20 件 ＋ 初始武器）</span><span class="card-badge">含圖示、三向紙娃娃與揮砍圖</span></h2>' +
+        '<h2 class="section-title"><span>⚔️ 武器與裝備（23 件 ＋ 初始武器）</span><span class="card-badge">含圖示、三向紙娃娃與揮砍圖</span></h2>' +
         '<div class="grid-cards">' + starterCard + equipCards + '</div>' +
       '</section>';
 

@@ -219,7 +219,20 @@
       eduConcept: "數位冷靜思考：面對網路誇張標題先「停、看、聽」冷靜降溫，不衝動轉傳。",
       skillKey: "range_ice_magic"
     },
-    // --- 頭部／帽子／頭盔類 (3) ---
+    {
+      id: "eq_wpn_wind_tornado_staff",
+      slot: "weapon",
+      name: "蒼藍旋風魔導杖",
+      spriteKey: "eq_wpn_wind_tornado_staff",
+      tier: "傳說限定",
+      price: 1000,
+      atkBonus: 9,
+      hpBonus: 10,
+      desc: "傳說限定風屬性魔導杖！揮擊發射 3 個扇形蒼藍龍捲風（射程 6.5 格），橫掃敵群與障礙！",
+      eduConcept: "風力再生能源與智慧調度：借鏡自然風能轉化潔淨電力，以科技調和效率與永續。",
+      skillKey: "range_wind_tornado"
+    },
+    // --- 頭部／帽子／頭盔類 (4) ---
     {
       id: "eq_head_ar",
       slot: "head",
@@ -255,6 +268,19 @@
       desc: "點綴閃亮星徽的可愛粉紅貝雷帽，增加 +1 顆心體力且答對金幣獎勵 +15%！",
       eduConcept: "尊重智慧財產與創用 CC：欣賞原創設計之美，正向支持合法創作生態。",
       skillKey: "beret_luck"
+    },
+    {
+      id: "eq_head_wind_wizard_hat",
+      slot: "head",
+      name: "蒼藍魔導尖帽",
+      spriteKey: "eq_head_wind_wizard_hat",
+      tier: "傳說限定",
+      price: 1000,
+      atkBonus: 4,
+      hpBonus: 30,
+      desc: "傳說限定蒼藍尖頂魔導帽！大幅提升 +1.5 顆心體力上限與 +4 攻擊力，洞悉萬象！",
+      eduConcept: "媒體識讀與全景思辨：保持獨立冷靜視野，不隨網路帶風向與不實謠言起舞。",
+      skillKey: "wind_hat_wisdom"
     },
     // --- 副手盾牌類 (2) ---
     {
@@ -305,6 +331,20 @@
       desc: "柔美蝴蝶結粉紅披風，增加 +1 顆心體力且答對題目金幣獎勵 +20%！",
       eduConcept: "溫暖科技與數位共融：消弭城鄉與世代數位落差，讓科技充滿人情溫度。",
       skillKey: "pink_cape_boost"
+    },
+    {
+      id: "eq_cape_wind_mage",
+      slot: "cape",
+      name: "蒼藍疾風披風",
+      spriteKey: "eq_cape_wind_mage",
+      tier: "傳說限定",
+      price: 1000,
+      atkBonus: 3,
+      hpBonus: 30,
+      speedMul: 1.15,
+      desc: "傳說限定蒼藍金紋披風！移動速度提升 +15%，並增加 +1.5 顆心體力與 +3 攻擊力！",
+      eduConcept: "敏捷數位應變力：善用正確工具迅速查證與守護權益，自信迎向科技新未來。",
+      skillKey: "wind_cape_swift"
     },
     // --- 光環類 (1) ---
     {
