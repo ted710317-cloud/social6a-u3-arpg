@@ -46,46 +46,46 @@
 
 | ID | 名稱 | 取得方式 | 圖示（64×64） | 紙娃娃穿戴圖層（192×192） | 揮砍武器圖（96×96） |
 |---|---|---|---|---|---|
-| `eq_wpn_bamboo_brush` | 文墨竹筆 | 商店 55 金幣 | `assets/sprites/icons/eq_wpn_bamboo_brush.png` | `assets/sprites/equip/eq_wpn_bamboo_brush-{down,up,right}.png` | `assets/sprites/weapons/wpn_bamboo_brush.png` |
-| `eq_wpn_ai_saber` | AI 思辨光劍 | 商店 65 金幣 | `assets/sprites/icons/eq_wpn_ai_saber.png` | `assets/sprites/equip/eq_wpn_ai_saber-{down,up,right}.png` | `assets/sprites/weapons/wpn_ai_saber.png` |
-| `eq_wpn_wave_blade` | 極光波紋聖劍 | 商店 95 金幣 | `assets/sprites/icons/eq_wpn_wave_blade.png` | `assets/sprites/equip/eq_wpn_wave_blade-{down,up,right}.png` | `assets/sprites/weapons/wpn_wave_blade.png` |
-| `eq_wpn_crimson_blade` | 烈焰科技重劍 | 商店 110 金幣 | `assets/sprites/icons/eq_wpn_crimson_blade.png` | `assets/sprites/equip/eq_wpn_crimson_blade-{down,up,right}.png` | `assets/sprites/weapons/wpn_crimson_blade.png` |
-| `eq_wpn_magnifier` | 事實查核放大鏡錘 | 商店 75 金幣 | `assets/sprites/icons/eq_wpn_magnifier.png` | `assets/sprites/equip/eq_wpn_magnifier-{down,up,right}.png` | `assets/sprites/weapons/wpn_magnifier.png` |
-| `eq_wpn_star_wand` | 星願數據魔法杖 | 商店 85 金幣 | `assets/sprites/icons/eq_wpn_star_wand.png` | `assets/sprites/equip/eq_wpn_star_wand-{down,up,right}.png` | `assets/sprites/weapons/wpn_star_wand.png` |
-| `eq_wpn_bow` | 精準獵鷹神弓 | 商店 90 金幣 | `assets/sprites/icons/eq_wpn_bow.png` | `assets/sprites/equip/eq_wpn_bow-{down,up,right}.png` | `assets/sprites/weapons/wpn_bow.png` |
-| `eq_wpn_fire_wand` | 熾焰熱能魔法杖 | 商店 100 金幣 | `assets/sprites/icons/eq_wpn_fire_wand.png` | `assets/sprites/equip/eq_wpn_fire_wand-{down,up,right}.png` | `assets/sprites/weapons/wpn_fire_wand.png` |
-| `eq_wpn_ice_wand` | 極地冰晶魔法杖 | 商店 100 金幣 | `assets/sprites/icons/eq_wpn_ice_wand.png` | `assets/sprites/equip/eq_wpn_ice_wand-{down,up,right}.png` | `assets/sprites/weapons/wpn_ice_wand.png` |
+| `eq_wpn_bamboo_brush` | 文墨竹筆 | 商店 90 金幣 | `assets/sprites/icons/eq_wpn_bamboo_brush.png` | `assets/sprites/equip/eq_wpn_bamboo_brush-{down,up,right}.png` | `assets/sprites/weapons/wpn_bamboo_brush.png` |
+| `eq_wpn_ai_saber` | AI 思辨光劍 | 商店 140 金幣 | `assets/sprites/icons/eq_wpn_ai_saber.png` | `assets/sprites/equip/eq_wpn_ai_saber-{down,up,right}.png` | `assets/sprites/weapons/wpn_ai_saber.png` |
+| `eq_wpn_wave_blade` | 極光波紋聖劍 | 商店 540 金幣 | `assets/sprites/icons/eq_wpn_wave_blade.png` | `assets/sprites/equip/eq_wpn_wave_blade-{down,up,right}.png` | `assets/sprites/weapons/wpn_wave_blade.png` |
+| `eq_wpn_crimson_blade` | 烈焰科技重劍 | 商店 850 金幣 | `assets/sprites/icons/eq_wpn_crimson_blade.png` | `assets/sprites/equip/eq_wpn_crimson_blade-{down,up,right}.png` | `assets/sprites/weapons/wpn_crimson_blade.png` |
+| `eq_wpn_magnifier` | 事實查核放大鏡錘 | 商店 280 金幣 | `assets/sprites/icons/eq_wpn_magnifier.png` | `assets/sprites/equip/eq_wpn_magnifier-{down,up,right}.png` | `assets/sprites/weapons/wpn_magnifier.png` |
+| `eq_wpn_star_wand` | 星願數據魔法杖 | 商店 320 金幣 | `assets/sprites/icons/eq_wpn_star_wand.png` | `assets/sprites/equip/eq_wpn_star_wand-{down,up,right}.png` | `assets/sprites/weapons/wpn_star_wand.png` |
+| `eq_wpn_bow` | 精準獵鷹神弓 | 商店 480 金幣 | `assets/sprites/icons/eq_wpn_bow.png` | `assets/sprites/equip/eq_wpn_bow-{down,up,right}.png` | `assets/sprites/weapons/wpn_bow.png` |
+| `eq_wpn_fire_wand` | 熾焰熱能魔法杖 | 商店 620 金幣 | `assets/sprites/icons/eq_wpn_fire_wand.png` | `assets/sprites/equip/eq_wpn_fire_wand-{down,up,right}.png` | `assets/sprites/weapons/wpn_fire_wand.png` |
+| `eq_wpn_ice_wand` | 極地冰晶魔法杖 | 商店 620 金幣 | `assets/sprites/icons/eq_wpn_ice_wand.png` | `assets/sprites/equip/eq_wpn_ice_wand-{down,up,right}.png` | `assets/sprites/weapons/wpn_ice_wand.png` |
 | `eq_wpn_black_dragon_sword` | **黑龍炎魔劍** | **🔥 第 5 區魔王「失衡科技巨龍」限定掉落（商店買不到）** | `assets/sprites/icons/eq_wpn_black_dragon_sword.png` | `assets/sprites/equip/eq_wpn_black_dragon_sword-{down,up,right}.png` | `assets/sprites/weapons/wpn_black_dragon_sword.png` |
 
 ### 3.3 頭部／頭盔類（4 件）
 
 | ID | 名稱 | 取得方式 | 圖示（64×64） | 紙娃娃穿戴圖層（192×192） |
 |---|---|---|---|---|
-| `eq_head_ar` | AR 藍綠極光風鏡 | 商店 55 金幣 | `assets/sprites/icons/eq_head_ar.png` | `assets/sprites/equip/eq_head_ar-{down,up,right}.png` |
-| `eq_head_knight_helm` | 數位勇者頭盔 | 商店 80 金幣 | `assets/sprites/icons/eq_head_knight_helm.png` | `assets/sprites/equip/eq_head_knight_helm-{down,up,right}.png` |
-| `eq_head_star_beret` | 櫻粉星徽貝雷帽 | 商店 65 金幣 | `assets/sprites/icons/eq_head_star_beret.png` | `assets/sprites/equip/eq_head_star_beret-{down,up,right}.png` |
+| `eq_head_ar` | AR 藍綠極光風鏡 | 商店 110 金幣 | `assets/sprites/icons/eq_head_ar.png` | `assets/sprites/equip/eq_head_ar-{down,up,right}.png` |
+| `eq_head_knight_helm` | 數位勇者頭盔 | 商店 450 金幣 | `assets/sprites/icons/eq_head_knight_helm.png` | `assets/sprites/equip/eq_head_knight_helm-{down,up,right}.png` |
+| `eq_head_star_beret` | 櫻粉星徽貝雷帽 | 商店 220 金幣 | `assets/sprites/icons/eq_head_star_beret.png` | `assets/sprites/equip/eq_head_star_beret-{down,up,right}.png` |
 | `eq_head_dragon_helm` | **黑龍角戰盔** | **🔥 第 5 區魔王「失衡科技巨龍」限定掉落（商店買不到）** | `assets/sprites/icons/eq_head_dragon_helm.png` | `assets/sprites/equip/eq_head_dragon_helm-{down,up,right}.png` |
 
 ### 3.4 副手盾牌類（2 件）
 
 | ID | 名稱 | 取得方式 | 圖示（64×64） | 紙娃娃穿戴圖層（192×192） |
 |---|---|---|---|---|
-| `eq_off_shield` | 雙重驗證聖盾 | 商店 70 金幣 | `assets/sprites/icons/eq_off_shield.png` | `assets/sprites/equip/eq_off_shield-{down,up,right}.png` |
-| `eq_off_wing_shield` | 天使羽翼守護盾 | 商店 95 金幣 | `assets/sprites/icons/eq_off_wing_shield.png` | `assets/sprites/equip/eq_off_wing_shield-{down,up,right}.png` |
+| `eq_off_shield` | 雙重驗證聖盾 | 商店 250 金幣 | `assets/sprites/icons/eq_off_shield.png` | `assets/sprites/equip/eq_off_shield-{down,up,right}.png` |
+| `eq_off_wing_shield` | 天使羽翼守護盾 | 商店 560 金幣 | `assets/sprites/icons/eq_off_wing_shield.png` | `assets/sprites/equip/eq_off_wing_shield-{down,up,right}.png` |
 
 ### 3.5 背部披風／鎧甲類（3 件）
 
 | ID | 名稱 | 取得方式 | 圖示（64×64） | 紙娃娃穿戴圖層（192×192） |
 |---|---|---|---|---|
-| `eq_cape_ethics` | 數位足跡倫理披風 | 商店 80 金幣 | `assets/sprites/icons/eq_cape_ethics.png` | `assets/sprites/equip/eq_cape_ethics-{down,up,right}.png` |
-| `eq_cape_pink_ribbon` | 櫻粉星願輕披風 | 商店 85 金幣 | `assets/sprites/icons/eq_cape_pink_ribbon.png` | `assets/sprites/equip/eq_cape_pink_ribbon-{down,up,right}.png` |
+| `eq_cape_ethics` | 數位足跡倫理披風 | 商店 280 金幣 | `assets/sprites/icons/eq_cape_ethics.png` | `assets/sprites/equip/eq_cape_ethics-{down,up,right}.png` |
+| `eq_cape_pink_ribbon` | 櫻粉星願輕披風 | 商店 300 金幣 | `assets/sprites/icons/eq_cape_pink_ribbon.png` | `assets/sprites/equip/eq_cape_pink_ribbon-{down,up,right}.png` |
 | `eq_cape_dragon_armor` | **黑龍翼鎧甲** | **🔥 第 5 區魔王「失衡科技巨龍」限定掉落（商店買不到）** | `assets/sprites/icons/eq_cape_dragon_armor.png` | `assets/sprites/equip/eq_cape_dragon_armor-{down,up,right}.png` |
 
 ### 3.6 光環類（1 件）
 
 | ID | 名稱 | 取得方式 | 圖示（64×64） | 紙娃娃穿戴圖層（192×192） |
 |---|---|---|---|---|
-| `eq_aura_drone` | 斷聯永續浮游晶片 | 商店 110 金幣 | `assets/sprites/icons/eq_aura_drone.png` | `assets/sprites/equip/eq_aura_drone-{down,up,right}.png` |
+| `eq_aura_drone` | 斷聯永續浮游晶片 | 商店 780 金幣 | `assets/sprites/icons/eq_aura_drone.png` | `assets/sprites/equip/eq_aura_drone-{down,up,right}.png` |
 
 ---
 
