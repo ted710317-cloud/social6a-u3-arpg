@@ -1130,6 +1130,8 @@ button, input, select, textarea {
 .equip-card.is-equipped { border-color: var(--dq-success); background: rgba(15, 118, 110, 0.24); }
 .equip-card.is-legendary { border-color: rgba(56, 189, 248, 0.72); background: linear-gradient(155deg, rgba(14, 116, 144, 0.24), #141B26); }
 .equip-card.is-legendary.is-equipped { border-color: var(--dq-success); background: rgba(15, 118, 110, 0.28); }
+.equip-card.is-locked-other { border-color: rgba(248, 113, 113, 0.45); background: rgba(30, 27, 38, 0.72); }
+.equip-locked-btn, .equip-locked-btn:disabled { background: rgba(127, 29, 29, 0.35); border-color: rgba(248, 113, 113, 0.55); color: #FCA5A5; opacity: 1; cursor: not-allowed; font-size: 0.78rem; padding: 4px 10px; min-height: 36px; }
 .equip-card-head { display: flex; align-items: center; gap: 8px; }
 .equip-icon-box { width: 48px; height: 48px; border-radius: 8px; background: #0B0E14; border: 1px solid rgba(248, 246, 238, 0.25); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px; }
 .equip-icon-box img { width: 100%; height: 100%; object-fit: contain; }

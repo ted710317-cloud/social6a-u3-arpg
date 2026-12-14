@@ -189,6 +189,11 @@
     rippleCooldown: 0,
 
     equipped: { head: null, weapon: null, offhand: null, cape: null, aura: null },
+    heroEquipped: {
+      zhen: { head: null, weapon: null, offhand: null, cape: null, aura: null },
+      boy: { head: null, weapon: null, offhand: null, cape: null, aura: null },
+      girl: { head: null, weapon: null, offhand: null, cape: null, aura: null }
+    },
     inventory: [],
     defeatedBosses: [],
     openedChests: [],
@@ -351,18 +356,99 @@
     return added;
   }
 
+  const EQUIP_SLOTS = ['head', 'weapon', 'offhand', 'cape', 'aura'];
+  const HERO_IDS = ['zhen', 'boy', 'girl'];
+
+  function createEmptyEquipMap() {
+    return { head: null, weapon: null, offhand: null, cape: null, aura: null };
+  }
+
+  function cloneEquipMap(src) {
+    const out = createEmptyEquipMap();
+    if (!src || typeof src !== 'object') return out;
+    EQUIP_SLOTS.forEach(function (slot) { out[slot] = src[slot] || null; });
+    return out;
+  }
+
+  function createDefaultHeroEquipped() {
+    return { zhen: createEmptyEquipMap(), boy: createEmptyEquipMap(), girl: createEmptyEquipMap() };
+  }
+
+  function normalizeHeroEquippedMap(rawHeroEq, legacyEq, activeHeroId) {
+    const hid = activeHeroId || 'zhen';
+    const out = createDefaultHeroEquipped();
+    if (rawHeroEq && typeof rawHeroEq === 'object') {
+      const seenEq = {};
+      const doneHero = {};
+      HERO_IDS.concat(Object.keys(rawHeroEq)).forEach(function (id) {
+        if (!id || doneHero[id] || (out[id] === undefined && !rawHeroEq[id])) return;
+        doneHero[id] = true;
+        const map = cloneEquipMap(rawHeroEq[id]);
+        EQUIP_SLOTS.forEach(function (slot) {
+          const eqId = map[slot];
+          if (eqId) {
+            if (seenEq[eqId]) map[slot] = null;
+            else seenEq[eqId] = true;
+          }
+        });
+        out[id] = map;
+      });
+    } else {
+      out[hid] = cloneEquipMap(legacyEq);
+    }
+    return out;
+  }
+
+  function syncActiveHeroEquippedRef() {
+    const hid = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
+    if (!state.heroEquipped || typeof state.heroEquipped !== 'object') state.heroEquipped = createDefaultHeroEquipped();
+    if (!state.heroEquipped[hid]) state.heroEquipped[hid] = createEmptyEquipMap();
+    state.equipped = state.heroEquipped[hid];
+  }
+
+  function getEquipHolder(eqId) {
+    if (!eqId || !state.heroEquipped) return null;
+    const ids = HERO_IDS.concat(Object.keys(state.heroEquipped).filter(function (k) { return HERO_IDS.indexOf(k) === -1; }));
+    for (let i = 0; i < ids.length; i += 1) {
+      const hid = ids[i];
+      const map = state.heroEquipped[hid];
+      if (!map) continue;
+      for (let j = 0; j < EQUIP_SLOTS.length; j += 1) {
+        if (map[EQUIP_SLOTS[j]] === eqId) return hid;
+      }
+    }
+    return null;
+  }
+
+  function getHeroShortName(hid) {
+    const h = getHeroDef(hid);
+    return (h && h.name) || hid;
+  }
+
   function equipDragonSet() {
     if (state.defeatedBosses.indexOf('boss_tech_dragon') !== -1 || window.U3_TEST_MODE) {
       grantDragonSetRewards();
     }
+    syncActiveHeroEquippedRef();
+    const curHeroId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
+    const blockedHolders = [];
     DRAGON_SET_IDS.forEach(function (eqId) {
       const eq = getEquipDef(eqId);
-      if (eq && state.inventory.indexOf(eqId) !== -1) state.equipped[eq.slot] = eqId;
+      if (!eq || state.inventory.indexOf(eqId) === -1) return;
+      const holder = getEquipHolder(eqId);
+      if (holder && holder !== curHeroId) {
+        blockedHolders.push(getHeroShortName(holder));
+        return;
+      }
+      state.equipped[eq.slot] = eqId;
     });
     state.hp = getMaxHp();
     composeHeroSprites();
     updateHud();
     saveProgress(true);
+    if (blockedHolders.length) {
+      showToast('🔒 部分黑龍套裝正由「' + blockedHolders[0] + '」穿戴中，請先切換並卸下！');
+    }
   }
 
   function hasEquippedSkill(skillKey) {
@@ -735,12 +821,11 @@
         coins: state.coins,
         zone: state.zoneId,
         pos: { x: Math.round(state.px * 10) / 10, y: Math.round(state.py * 10) / 10 },
-        equipped: {
-          head: state.equipped.head || null,
-          weapon: state.equipped.weapon || null,
-          offhand: state.equipped.offhand || null,
-          cape: state.equipped.cape || null,
-          aura: state.equipped.aura || null
+        equipped: cloneEquipMap(state.equipped),
+        heroEquipped: {
+          zhen: cloneEquipMap(state.heroEquipped && state.heroEquipped.zhen),
+          boy: cloneEquipMap(state.heroEquipped && state.heroEquipped.boy),
+          girl: cloneEquipMap(state.heroEquipped && state.heroEquipped.girl)
         },
         inventory: state.inventory.slice(),
         defeatedBosses: state.defeatedBosses.slice(),
@@ -802,7 +887,8 @@
     state.magic = 0;
     state.correctStreak = 0;
     state.recentQIds = [];
-    state.equipped = Object.assign({ head: null, weapon: null, offhand: null, cape: null, aura: null }, p.equipped || {});
+    state.heroEquipped = normalizeHeroEquippedMap(p.heroEquipped, p.equipped, state.heroBuild.heroId);
+    syncActiveHeroEquippedRef();
     state.hp = Math.min(getMaxHp(), Math.max(10, Number(p.hp || getMaxHp())));
     state.coins = Math.max(0, Number(p.coins || 0));
     state.zoneId = (window.U3_MAPS && window.U3_MAPS.ZONES[p.zone]) ? p.zone : 'zone_1_energy';
@@ -1953,14 +2039,35 @@
     if (state.modalType === 'equip') {
       const SLOT_LABELS = { weapon: '武器', head: '頭部', offhand: '盾牌', cape: '披風', aura: '光環' };
       const eqs = getEquipList();
+      const activeHeroId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
+      syncActiveHeroEquippedRef();
       const cardsHtml = eqs.map(function (eq) {
         const owned = state.inventory.indexOf(eq.id) !== -1;
         const equipped = state.equipped[eq.slot] === eq.id;
+        const holder = getEquipHolder(eq.id);
+        const lockedByOther = !!(holder && holder !== activeHeroId);
+        const holderName = lockedByOther ? getHeroShortName(holder) : '';
         const art = getArt();
         const iconSrc = (art.EQUIP_ICONS && art.EQUIP_ICONS[eq.id]) || (art.EQUIP_LAYERS && art.EQUIP_LAYERS[eq.id] ? art.EQUIP_LAYERS[eq.id].down : '');
         const slotName = SLOT_LABELS[eq.slot] || eq.slot;
         const legendBadge = eq.tier ? '<span class="equip-legend-tag">✨ ' + escapeHtml(eq.tier) + '</span>' : '';
-        return '<div class="equip-card ' + (equipped ? 'is-equipped' : '') + (eq.tier ? ' is-legendary' : '') + '">' +
+        const statusText = equipped
+          ? '✅ 已裝備'
+          : (lockedByOther
+            ? ('🔒 ' + escapeHtml(holderName) + ' 裝備中（須先卸下）')
+            : (owned
+              ? '✅ 已擁有'
+              : (eq.bossDropOnly ? '🔒 僅限擊敗「失衡科技巨龍」掉落（商店買不到）' : ('🪙 ' + eq.price + ' 金幣'))));
+        const actionBtn = equipped
+          ? '<button type="button" class="dq-btn" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-unequip-id="' + escapeHtml(eq.id) + '" data-unequip-slot="' + escapeHtml(eq.slot) + '">卸下</button>'
+          : (lockedByOther
+            ? '<button type="button" class="dq-btn equip-locked-btn" disabled data-locked-holder="' + escapeHtml(holder) + '" data-locked-eq-id="' + escapeHtml(eq.id) + '">🔒 ' + escapeHtml(holderName) + ' 裝備中（須先卸下）</button>'
+            : (owned
+              ? '<button type="button" class="dq-btn dq-btn-primary" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-equip-id="' + escapeHtml(eq.id) + '">裝備穿戴</button>'
+              : (eq.bossDropOnly
+                ? ''
+                : '<button type="button" class="dq-btn dq-btn-gold" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-buy-id="' + escapeHtml(eq.id) + '"' + (state.coins < eq.price ? ' disabled' : '') + '>購買</button>')));
+        return '<div class="equip-card ' + (equipped ? 'is-equipped' : '') + (eq.tier ? ' is-legendary' : '') + (lockedByOther ? ' is-locked-other' : '') + '">' +
           '<div class="equip-card-head">' +
             '<div class="equip-icon-box">' + (iconSrc ? '<img src="' + escapeHtml(iconSrc) + '" alt="">' : '🛡️') + '</div>' +
             '<div><div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(eq.name) + '<span class="equip-slot-tag">' + escapeHtml(slotName) + '</span>' + legendBadge + '</div>' +
@@ -1968,24 +2075,17 @@
           '</div>' +
           '<div style="font-size:0.82rem;color:rgba(248,246,238,0.88);">' + escapeHtml(eq.desc) + '</div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;">' +
-            '<span style="font-size:0.78rem;color:' + (!owned && eq.bossDropOnly ? '#FCA5A5' : '#FDE68A') + ';">' +
-              (owned ? '✅ 已擁有' : (eq.bossDropOnly ? '🔒 僅限擊敗「失衡科技巨龍」掉落（商店買不到）' : ('🪙 ' + eq.price + ' 金幣'))) +
+            '<span style="font-size:0.78rem;color:' + (lockedByOther || (!owned && eq.bossDropOnly) ? '#FCA5A5' : (equipped ? '#86EFAC' : '#FDE68A')) + ';">' +
+              statusText +
             '</span>' +
-            (equipped
-              ? '<button type="button" class="dq-btn" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-unequip-id="' + escapeHtml(eq.id) + '">卸下</button>'
-              : (owned
-                ? '<button type="button" class="dq-btn dq-btn-primary" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-equip-id="' + escapeHtml(eq.id) + '">裝備穿戴</button>'
-                : (eq.bossDropOnly
-                  ? ''
-                  : '<button type="button" class="dq-btn dq-btn-gold" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-buy-id="' + escapeHtml(eq.id) + '"' + (state.coins < eq.price ? ' disabled' : '') + '>購買</button>'))) +
+            actionBtn +
           '</div>' +
         '</div>';
       }).join('');
 
       const art = getArt();
-      const activeHeroId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
       const heroSwitchHtml = '<div class="hero-switch-section">' +
-        '<div class="hero-switch-heading"><span>⚔️ 切換出戰勇者（3 位角色隨時替換，保留全部裝備與進度）</span></div>' +
+        '<div class="hero-switch-heading"><span>⚔️ 切換出戰勇者（3 位角色裝備各自獨立，同一裝備僅限 1 位穿戴，換人須先卸下）</span></div>' +
         '<div class="hero-switch-grid">' +
           getHeroList().map(function (h) {
             const isCur = h.id === activeHeroId;
@@ -4496,7 +4596,8 @@
       state.heroBuild = { heroId: state.draftHeroId, stats: Object.assign({}, state.draftStats), buildLocked: true, lockedAt: Date.now() };
       state.level = 1; state.exp = 0; state.hp = getMaxHp(); state.magic = 0; state.coins = 30;
       state.zoneId = 'zone_1_energy'; state.px = 2; state.py = 4;
-      state.equipped = { head: null, weapon: null, offhand: null, cape: null, aura: null };
+      state.heroEquipped = createDefaultHeroEquipped();
+      syncActiveHeroEquippedRef();
       state.inventory = []; state.defeatedBosses = []; state.openedChests = []; state.readLandmarks = {}; state.questionStats = {};
       state.slowReadMode = false; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.recentQIds = [];
       window.U3_SAVE.markLoadReady();
@@ -4720,10 +4821,15 @@
       else if (target.hasAttribute('data-buy-id')) {
         const eq = getEquipDef(target.getAttribute('data-buy-id'));
         if (eq && !eq.bossDropOnly && state.coins >= eq.price) {
+          syncActiveHeroEquippedRef();
+          const curHeroId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
+          const holder = getEquipHolder(eq.id);
           state.coins -= eq.price;
           if (state.inventory.indexOf(eq.id) === -1) state.inventory.push(eq.id);
-          state.equipped[eq.slot] = eq.id;
-          state.hp = Math.min(getMaxHp(), state.hp + Number(eq.hpBonus || 0));
+          if (!holder || holder === curHeroId) {
+            state.equipped[eq.slot] = eq.id;
+            state.hp = Math.min(getMaxHp(), state.hp + Number(eq.hpBonus || 0));
+          }
           composeHeroSprites();
           AudioEngine.playVictory();
           updateHud();
@@ -4735,6 +4841,8 @@
         const nextHero = getHeroList().find(function (h) { return h.id === nextId; });
         if (nextHero && state.heroBuild && state.heroBuild.heroId !== nextHero.id) {
           state.heroBuild.heroId = nextHero.id;
+          syncActiveHeroEquippedRef();
+          state.hp = Math.min(getMaxHp(), state.hp);
           composeHeroSprites();
           AudioEngine.playCursor();
           updateHud();
@@ -4744,10 +4852,47 @@
         }
       } else if (target.hasAttribute('data-equip-id')) {
         const eq = getEquipDef(target.getAttribute('data-equip-id'));
-        if (eq) { state.equipped[eq.slot] = eq.id; state.hp = Math.min(getMaxHp(), state.hp); composeHeroSprites(); AudioEngine.playCursor(); updateHud(); saveProgress(true); renderModal(); }
-      } else if (target.hasAttribute('data-unequip-id')) {
-        const eq = getEquipDef(target.getAttribute('data-unequip-id'));
-        if (eq && state.equipped[eq.slot] === eq.id) { state.equipped[eq.slot] = null; state.hp = Math.min(getMaxHp(), state.hp); composeHeroSprites(); AudioEngine.playCursor(); updateHud(); saveProgress(true); renderModal(); }
+        if (eq) {
+          syncActiveHeroEquippedRef();
+          const curHeroId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
+          const holder = getEquipHolder(eq.id);
+          if (holder && holder !== curHeroId) {
+            showToast('🔒 此裝備目前由「' + getHeroShortName(holder) + '」穿戴中，須先卸下才能裝備！');
+            return;
+          }
+          state.equipped[eq.slot] = eq.id;
+          state.hp = Math.min(getMaxHp(), state.hp);
+          composeHeroSprites();
+          AudioEngine.playCursor();
+          updateHud();
+          saveProgress(true);
+          renderModal();
+        }
+      } else if (target.hasAttribute('data-locked-eq-id')) {
+        const lHolder = target.getAttribute('data-locked-holder');
+        showToast('🔒 此裝備目前由「' + getHeroShortName(lHolder || '') + '」穿戴中，須先卸下才能裝備！');
+      } else if (target.hasAttribute('data-unequip-id') || target.hasAttribute('data-unequip-slot')) {
+        syncActiveHeroEquippedRef();
+        const uId = target.getAttribute('data-unequip-id');
+        const uSlot = target.getAttribute('data-unequip-slot');
+        const eq = uId ? getEquipDef(uId) : null;
+        if (eq && state.equipped[eq.slot] === eq.id) {
+          state.equipped[eq.slot] = null;
+          state.hp = Math.min(getMaxHp(), state.hp);
+          composeHeroSprites();
+          AudioEngine.playCursor();
+          updateHud();
+          saveProgress(true);
+          renderModal();
+        } else if (uSlot && state.equipped[uSlot]) {
+          state.equipped[uSlot] = null;
+          state.hp = Math.min(getMaxHp(), state.hp);
+          composeHeroSprites();
+          AudioEngine.playCursor();
+          updateHud();
+          saveProgress(true);
+          renderModal();
+        }
       } else if (target.hasAttribute('data-codex-tab')) { state.modalTab = target.getAttribute('data-codex-tab'); renderModal(); }
       else if (target.hasAttribute('data-warp-zone')) {
         const zid = target.getAttribute('data-warp-zone');
@@ -4798,7 +4943,8 @@
     state.zoneId = 'zone_1_energy';
     state.px = 2;
     state.py = 4;
-    state.equipped = { head: null, weapon: null, offhand: null, cape: null, aura: null };
+    state.heroEquipped = createDefaultHeroEquipped();
+    syncActiveHeroEquippedRef();
     state.inventory = [];
     state.defeatedBosses = [];
     state.openedChests = [];

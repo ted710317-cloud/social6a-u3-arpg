@@ -142,17 +142,58 @@
     return recoverPinFromHash(rec.seatNo, rec.pinHash, rec.classCode || fallbackClassCode);
   }
 
+  const HERO_IDS = ['zhen', 'boy', 'girl'];
+  const EQUIP_SLOTS = ['head', 'weapon', 'offhand', 'cape', 'aura'];
+
+  function normalizeEquipMap(rawEq) {
+    const src = (rawEq && typeof rawEq === 'object') ? rawEq : {};
+    return {
+      head: src.head || null,
+      weapon: src.weapon || null,
+      offhand: src.offhand || null,
+      cape: src.cape || null,
+      aura: src.aura || null
+    };
+  }
+
+  function normalizeHeroEquipped(rawHeroEq, legacyEq, activeHeroId) {
+    const hid = String(activeHeroId || 'zhen');
+    const out = { zhen: normalizeEquipMap(null), boy: normalizeEquipMap(null), girl: normalizeEquipMap(null) };
+    if (rawHeroEq && typeof rawHeroEq === 'object') {
+      const seen = new Set();
+      HERO_IDS.concat(Object.keys(rawHeroEq)).forEach(function (id) {
+        if (!id || seen.has(id + '::done')) return;
+        seen.add(id + '::done');
+        const map = normalizeEquipMap(rawHeroEq[id]);
+        EQUIP_SLOTS.forEach(function (slot) {
+          const eqId = map[slot];
+          if (eqId) {
+            if (seen.has('eq::' + eqId)) map[slot] = null;
+            else seen.add('eq::' + eqId);
+          }
+        });
+        out[id] = map;
+      });
+    } else {
+      out[hid] = normalizeEquipMap(legacyEq);
+    }
+    return out;
+  }
+
   function normalizeSlotRecord(raw, slotId) {
     if (!raw || typeof raw !== 'object') return null;
     const hb = raw.heroBuild || {};
     if (!hb.buildLocked) return null;
     const p = raw.progress || {};
     const st = hb.stats || {};
+    const activeHeroId = String(hb.heroId || 'zhen');
+    const heroEquipped = normalizeHeroEquipped(p.heroEquipped, p.equipped, activeHeroId);
+    const activeEquipped = normalizeEquipMap(heroEquipped[activeHeroId] || p.equipped);
     return {
       slotId: normalizeSlotId(raw.slotId || slotId),
       updatedAt: Number(raw.updatedAt || 0),
       heroBuild: {
-        heroId: String(hb.heroId || 'zhen'),
+        heroId: activeHeroId,
         stats: {
           pAtk: Number(st.pAtk || 5),
           pHp: Number(st.pHp || 5),
@@ -172,13 +213,8 @@
           x: Number((p.pos && p.pos.x) != null ? p.pos.x : 2),
           y: Number((p.pos && p.pos.y) != null ? p.pos.y : 4)
         },
-        equipped: {
-          head: (p.equipped && p.equipped.head) || null,
-          weapon: (p.equipped && p.equipped.weapon) || null,
-          offhand: (p.equipped && p.equipped.offhand) || null,
-          cape: (p.equipped && p.equipped.cape) || null,
-          aura: (p.equipped && p.equipped.aura) || null
-        },
+        equipped: activeEquipped,
+        heroEquipped: heroEquipped,
         inventory: normalizeList(p.inventory),
         defeatedBosses: normalizeList(p.defeatedBosses),
         openedChests: normalizeList(p.openedChests),
