@@ -14,7 +14,8 @@
     'zone_2_biotech',
     'zone_3_media',
     'zone_4_ai_sec',
-    'zone_5_future'
+    'zone_5_future',
+    'zone_4_1_customs'
   ];
 
   // 圖磚代號：
@@ -123,7 +124,7 @@
         '########################',
         '#TT....pppppppppp....TT#',
         '#..S...p........p.....T#',
-        '#P.ppppp...TT...pppppp.#',
+        '#P.ppppp...TT...ppppppP#',
         '#..p.................pP#',
         '#..p..,,,......,,,...p.#',
         '#..pppppp..~~..ppppppp.#',
@@ -202,7 +203,7 @@
         '########################',
         '#TT..S.pppppppppp....TT#',
         '#......p........p......#',
-        '#P.ppppp...TT...pppppp.#',
+        '#P.ppppp...TT...ppppppP#',
         '#..p.................pP#',
         '#..p..,,,......,,,...p.#',
         '#..pppppp......ppppppp.#',
@@ -280,7 +281,7 @@
         '########################',
         '#TT..S.pppppppppp....TT#',
         '#......p........p......#',
-        '#P.ppppp...TT...pppppp.#',
+        '#P.ppppp...TT...ppppppP#',
         '#..p.................pP#',
         '#..p..,,,......,,,...p.#',
         '#..pppppp..~~..ppppppp.#',
@@ -359,7 +360,7 @@
         '########################',
         '#TT..S.pppppppppp....TT#',
         '#......p........p......#',
-        '#P.ppppp...TT...pppppp.#',
+        '#P.ppppp...TT...ppppppP#',
         '#..p.................p.#',
         '#..p..,,,......,,,...p.#',
         '#..pppppp..~~..ppppppp.#',
@@ -379,8 +380,8 @@
       portals: {
         prevZone: 'zone_4_ai_sec',
         prevTrigger: { x: 1, y: 3 },
-        nextZone: null,
-        nextTrigger: null,
+        nextZone: 'zone_4_1_customs',
+        nextTrigger: { x: 22, y: 3 },
         requiresBoss: true
       },
       landmarkPlacements: [
@@ -416,6 +417,83 @@
         { mobId: 'mon_basic_slime', x: 5, y: 7 },
         { mobId: 'mon_goblin_archer', x: 16, y: 10 },
         { mobId: 'mon_goblin_archer', x: 14, y: 13 }
+      ]
+    },
+
+    zone_4_1_customs: {
+      id: 'zone_4_1_customs',
+      title: '風俗與信仰',
+      palette: {
+        ground: '#A85644',
+        groundAlt: '#9C4E3C',
+        path: '#D6CCBC',
+        tall: '#8A6A45',
+        water: '#16768A',
+        bridge: '#92562E',
+        wall: '#7C2D12',
+        tree: '#166534',
+        portal: '#10B981',
+        shop: '#DC2626'
+      },
+      grid: [
+        '########################',
+        '#TT....pppppppp....TT..#',
+        '#T.....p......p.....T..#',
+        '#P.S...p..TT..p....pppp#',
+        '#ppppppp......ppppp....#',
+        '#p.....p..........p....#',
+        '#p..,,.p...,,.....ppppp#',
+        '#p..,,.pppppppppp.....p#',
+        '#p..............p..,,.p#',
+        '#p....TT........p..,,.p#',
+        '#p..............ppppppp#',
+        '#ppppppp..~~..........p#',
+        '#T.....p..~~..TT..p...p#',
+        '#T.....pppppppppppp...T#',
+        '#TT...............T...T#',
+        '########################'
+      ],
+      spawn: { x: 2, y: 3 },
+      returnSpawn: { x: 2, y: 3 },
+      shopSpot: { x: 3, y: 3, label: '廟埕補給攤' },
+      portals: {
+        prevZone: 'zone_5_future',
+        prevTrigger: { x: 1, y: 3 },
+        nextZone: null,
+        nextTrigger: null,
+        requiresBoss: true
+      },
+      landmarkPlacements: [
+        { spriteKey: 'lm_god_wall', idHint: 'lm_god_wall', tileX: 16, tileY: 2, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_online_tomb', idHint: 'lm_online_tomb', tileX: 4, tileY: 8, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_e_invite', idHint: 'lm_e_invite', tileX: 11, tileY: 4, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_online_ritual', idHint: 'lm_online_ritual', tileX: 14, tileY: 11, wTiles: 2, hTiles: 2 }
+      ],
+      npcs: [
+        { id: 'npc_supplier', spriteKey: 'npc_supplier', x: 4, y: 3 },
+        { id: 'npc_farmer', spriteKey: 'npc_farmer', x: 15, y: 3 }
+      ],
+      props: [
+        { id: 'z4_1_b1', type: 'bush', x: 3, y: 6 },
+        { id: 'z4_1_b2', type: 'bush', x: 8, y: 2 },
+        { id: 'z4_1_b3', type: 'bush', x: 13, y: 9 },
+        { id: 'z4_1_b4', type: 'bush', x: 20, y: 8 },
+        { id: 'z4_1_b5', type: 'bush', x: 4, y: 13 }
+      ],
+      chests: [
+        { id: 'chest_zone_4_1', x: 21, y: 13, coins: 55 }
+      ],
+      monsterSpawns: [
+        { x: 4, y: 6, isBoss: false, slotIndex: 0 },
+        { x: 11, y: 6, isBoss: false, slotIndex: 1 },
+        { x: 19, y: 8, isBoss: false, slotIndex: 0 },
+        { x: 9, y: 13, isBoss: false, slotIndex: 1 },
+        { x: 21, y: 6, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 7, y: 4 },
+        { mobId: 'mon_basic_slime', x: 8, y: 8 },
+        { mobId: 'mon_goblin_archer', x: 18, y: 11 }
       ]
     }
   };

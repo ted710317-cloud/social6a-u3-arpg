@@ -236,7 +236,10 @@
 
     images: {},
     composedHero: { down: null, up: null, right: null, left: null },
-    resetAnalog: null
+    resetAnalog: null,
+    resetSkillAim: null,
+    suppressBtnAClickUntil: 0,
+    aimSkill: { active: false, aiming: false, moved: false, canceling: false, angle: Math.PI / 2, dx: 0, dy: 1 }
   };
 
   /* ---------- 資料查詢輔助 ---------- */
@@ -354,6 +357,14 @@
       }
     });
     return added;
+  }
+
+  function grantEarthGodStaffReward() {
+    if (state.inventory.indexOf('eq_wpn_earth_god_staff') === -1) {
+      state.inventory.push('eq_wpn_earth_god_staff');
+      return true;
+    }
+    return false;
   }
 
   const EQUIP_SLOTS = ['head', 'weapon', 'offhand', 'cape', 'aura'];
@@ -903,6 +914,7 @@
     state.totalAnswered = Number(p.totalAnswered || 0);
     state.totalCorrect = Number(p.totalCorrect || 0);
     if (state.defeatedBosses.indexOf('boss_tech_dragon') !== -1) grantDragonSetRewards();
+    if (state.defeatedBosses.indexOf('boss_dark_tudigong') !== -1) grantEarthGodStaffReward();
   }
 
   function saveProgress(forceCloud) {
@@ -1360,8 +1372,8 @@
         if (prompt) prompt.textContent = '📖 點擊或按 [A] 讀「' + near.target.title + '」';
       }
     } else {
-      if (sub) sub.textContent = '揮劍/互動';
-      if (prompt) prompt.textContent = '⚔️ 按 [A] 揮劍斬擊／點發光地標讀課本';
+      if (sub) sub.textContent = '揮劍/瞄準';
+      if (prompt) prompt.textContent = '⚔️ 輕點 [A] 揮劍互動／長按滑動 360° 瞄準';
     }
   }
 
@@ -1369,6 +1381,7 @@
   function openLandmarkCard(lm) {
     if (!lm) return;
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     state.keysDown = {};
     clearEnemyAttacks();
     state.activeLandmark = lm;
@@ -1447,6 +1460,7 @@
 
   function openDialog(speaker, pages, portraitSrc, onDone) {
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     state.keysDown = {};
     clearEnemyAttacks();
     state.dialog = { speaker: speaker, pages: pages, idx: 0, portraitSrc: portraitSrc || '', onDone: onDone || null };
@@ -1592,6 +1606,7 @@
     }
 
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     state.keysDown = {};
     state.projectiles = [];
     clearEnemyAttacks();
@@ -1718,12 +1733,15 @@
         state.defeatedBosses.push(monObj.def.id);
         if (state.zoneId === 'zone_5_future' || monObj.def.id === 'boss_tech_dragon') {
           showToast('👑 擊敗最終魔王「' + monObj.def.name + '」！獲得限定【黑龍套裝】，第四單元傳送門開啟！');
+        } else if (monObj.def.id === 'boss_dark_tudigong') {
+          showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定 T4 武器【土地神杖】！揮動可發出四周 1 格金翠神光波！');
         } else {
           showToast('👑 擊敗「' + monObj.def.name + '」！通往下一區傳送門已開啟！');
         }
       }
       const isZone5FinalKill = monObj.isBoss && (state.zoneId === 'zone_5_future' || monObj.def.id === 'boss_tech_dragon');
       if (isZone5FinalKill) grantDragonSetRewards();
+      if (monObj.isBoss && monObj.def.id === 'boss_dark_tudigong') grantEarthGodStaffReward();
 
       // 在地圖噴出金幣與愛心掉落物（硬派版：一般怪/免答題怪僅 15% 掉半心，Boss 掉滿心）
       spawnDrop(monObj.x, monObj.y, 'coin', coinGain);
@@ -2255,6 +2273,7 @@
   /** 未解鎖傳送門彈回安全格，避免對話框關閉後原地重複觸發卡死 */
   function bounceHeroFromLockedPortal(zMap, portalX, portalY) {
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     state.keysDown = {};
     state.tapNudge = null;
     const candidates = [];
@@ -2652,6 +2671,26 @@
                 bornMs: nowMs,
                 until: nowMs + 280
               });
+            } else if (bossId === 'boss_dark_tudigong') {
+              const baseAng = Math.atan2(state.py - m.y, state.px - m.x);
+              [-12, 12].forEach(function (deg) {
+                const ang = baseAng + (deg * Math.PI) / 180;
+                state.enemyProjectiles.push({
+                  kind: 'dark_talisman',
+                  ownerName: m.def.name,
+                  isBoss: true,
+                  dmg: 22,
+                  passesWall: true,
+                  hitbox: 0.44,
+                  x: m.x + Math.cos(ang) * 0.55,
+                  y: m.y + Math.sin(ang) * 0.55,
+                  vx: Math.cos(ang) * 7.0,
+                  vy: Math.sin(ang) * 7.0,
+                  angle: ang,
+                  distLeft: 26,
+                  bornMs: nowMs
+                });
+              });
             }
             m.aimType = null;
           }
@@ -2951,18 +2990,85 @@
     }
   }
 
-  function triggerSwordSlash() {
+  function getWeaponAimProfile() {
+    const wId = state.equipped.weapon;
+    if (hasEquippedSkill('aoe_earth_pulse') || wId === 'eq_wpn_earth_god_staff') {
+      return { shape: 'circle', range: 1.35, color: '#34D399', accent: '#EAB308' };
+    }
+    if (hasEquippedSkill('range_wind_tornado') || wId === 'eq_wpn_wind_tornado_staff') {
+      return { shape: 'triple_ray', range: 6.5, spreadDeg: 18, color: '#38BDF8', accent: '#34D399' };
+    }
+    if (hasEquippedSkill('range_dragon_flame') || wId === 'eq_wpn_black_dragon_sword') {
+      return { shape: 'ray', range: 6.0, color: '#EF4444', accent: '#FCA5A5' };
+    }
+    if (hasEquippedSkill('range_bow') || wId === 'eq_wpn_bow') {
+      return { shape: 'ray', range: 6.5, color: '#22D3EE', accent: '#FEF08A' };
+    }
+    if (hasEquippedSkill('range_fire_magic') || wId === 'eq_wpn_fire_wand') {
+      return { shape: 'ray', range: 5.5, color: '#F97316', accent: '#FEF08A' };
+    }
+    if (hasEquippedSkill('range_ice_magic') || wId === 'eq_wpn_ice_wand') {
+      return { shape: 'ray', range: 5.5, color: '#7DD3FC', accent: '#FFFFFF' };
+    }
+    if (hasEquippedSkill('range_star_wave') || wId === 'eq_wpn_star_wand') {
+      return { shape: 'ray', range: 4.5, color: '#F472B6', accent: '#FEF08A' };
+    }
+    if (hasEquippedSkill('range_wave') || wId === 'eq_wpn_wave_blade') {
+      return { shape: 'ray', range: 4.5, color: '#10B981', accent: '#A7F3D0' };
+    }
+    if (hasEquippedSkill('range_ink') || wId === 'eq_wpn_bamboo_brush') {
+      return { shape: 'ray', range: 3.0, color: '#94A3B8', accent: '#F8FAFC' };
+    }
+    return { shape: 'cone', range: 1.45, halfArc: 1.0, color: '#FACC15', accent: '#FFFFFF' };
+  }
+
+  function drawAimRay(ctx, cx, cy, angle, lenPx, baseColor, accentColor) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.globalAlpha = 0.24;
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(0, -11, Math.max(20, lenPx - 14), 22);
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.lineTo(Math.max(20, lenPx - 12), 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = baseColor;
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(lenPx + 2, 0);
+    ctx.lineTo(lenPx - 18, -13);
+    ctx.lineTo(lenPx - 18, 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function triggerSwordSlash(customAngle) {
     const now = performance.now();
     if (now - state.lastSlashMs < 260) return;
     state.lastSlashMs = now;
     AudioEngine.playSlash();
 
-    const dirVec = {
-      up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
-      down: { dx: 0, dy: 1, angle: Math.PI / 2 },
-      left: { dx: -1, dy: 0, angle: Math.PI },
-      right: { dx: 1, dy: 0, angle: 0 }
-    }[state.dir] || { dx: 0, dy: 1, angle: Math.PI / 2 };
+    let dirVec;
+    if (typeof customAngle === 'number' && !isNaN(customAngle)) {
+      dirVec = { dx: Math.cos(customAngle), dy: Math.sin(customAngle), angle: customAngle };
+      state.dir = Math.abs(dirVec.dx) >= Math.abs(dirVec.dy) ? (dirVec.dx >= 0 ? 'right' : 'left') : (dirVec.dy >= 0 ? 'down' : 'up');
+    } else {
+      dirVec = {
+        up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
+        down: { dx: 0, dy: 1, angle: Math.PI / 2 },
+        left: { dx: -1, dy: 0, angle: Math.PI },
+        right: { dx: 1, dy: 0, angle: 0 }
+      }[state.dir] || { dx: 0, dy: 1, angle: Math.PI / 2 };
+    }
 
     const wId = state.equipped.weapon;
     const art = getArt();
@@ -2974,8 +3080,9 @@
     const isDragonSword = hasEquippedSkill('range_dragon_flame') || wId === 'eq_wpn_black_dragon_sword';
     const isBambooBrush = hasEquippedSkill('range_ink') || wId === 'eq_wpn_bamboo_brush';
     const isWindStaff = hasEquippedSkill('range_wind_tornado') || wId === 'eq_wpn_wind_tornado_staff';
+    const isEarthStaff = hasEquippedSkill('aoe_earth_pulse') || wId === 'eq_wpn_earth_god_staff';
     const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
-    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff') ? wId : 'starter');
+    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff') ? wId : 'starter');
     const colorMap = {
       eq_wpn_ai_saber: '#38BDF8',
       eq_wpn_wave_blade: '#10B981',
@@ -2988,11 +3095,12 @@
       eq_wpn_black_dragon_sword: '#EF4444',
       eq_wpn_bamboo_brush: '#1E293B',
       eq_wpn_wind_tornado_staff: '#38BDF8',
+      eq_wpn_earth_god_staff: '#EAB308',
       starter: '#FACC15'
     };
     const color = colorMap[weaponKey] || '#FACC15';
-    const secondaryColor = isDragonSword ? '#FCA5A5' : (isBambooBrush ? '#64748B' : (isWindStaff ? '#34D399' : '#FFFFFF'));
-    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, secondaryColor: secondaryColor, weaponKey: weaponKey, isDragonFlame: isDragonSword, aimOnly: isBow, bornMs: now, until: now + 250 };
+    const secondaryColor = isDragonSword ? '#FCA5A5' : (isBambooBrush ? '#64748B' : ((isWindStaff || isEarthStaff) ? '#34D399' : '#FFFFFF'));
+    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, secondaryColor: secondaryColor, weaponKey: weaponKey, isDragonFlame: isDragonSword, aimOnly: isBow, isEarthPulse: isEarthStaff, bornMs: now, until: now + (isEarthStaff ? 420 : 250) };
 
     // 1. 砍草叢／科技木箱（不跳題，掉金幣/愛心/考前速記小紙條）
     const slashX = state.px + dirVec.dx * 0.95;
@@ -3003,15 +3111,45 @@
       }
     });
 
+    // 1.5 土地神杖：四周 1 格（<=1.35）360° 金翠神光波，震擊身旁小怪與草叢木箱
+    if (isEarthStaff) {
+      state.zoneProps.forEach(function (p) {
+        if (!p.cut && Math.hypot(p.x - state.px, p.y - state.py) <= 1.35) {
+          cutPropBySlash(p, now);
+        }
+      });
+      let aoeHitQuiz = null;
+      let bestQuizDist = Infinity;
+      state.zoneMonsters.forEach(function (m) {
+        if (m.defeated) return;
+        const d = Math.hypot(m.x - state.px, m.y - state.py);
+        const reach = 1.35 + (m.isBoss ? 0.35 : 0);
+        if (d <= reach) {
+          if (m.noQuiz) {
+            hitMonsterByAttack(m, 0);
+          } else if (d < bestQuizDist) {
+            bestQuizDist = d;
+            aoeHitQuiz = m;
+          }
+        }
+      });
+      if (aoeHitQuiz && !state.battle) {
+        hitMonsterByAttack(aoeHitQuiz, 0);
+        if (state.battle) return;
+      }
+    }
+
     // 2. 近戰砍中巡邏怪物／Boss（免答題怪直接揮砍扣血＋擊退；答題怪觸發 QUIZ_FREEZE）
-    const hitMon = state.zoneMonsters.find(function (m) {
-      if (m.defeated) return false;
-      return Math.hypot(m.x - slashX, m.y - slashY) <= getMonsterMeleeRadius(m);
-    });
-    if (hitMon) {
-      hitMonsterByAttack(hitMon, hasEquippedSkill('heavy_cleave') ? 5 : 0);
-      if (state.battle) return;
-      if (!hitMon.noQuiz) return;
+    if (!isEarthStaff) {
+      const hitMon = state.zoneMonsters.find(function (m) {
+        if (m.defeated) return false;
+        return Math.hypot(m.x - slashX, m.y - slashY) <= getMonsterMeleeRadius(m);
+      });
+      if (hitMon) {
+        hitMonsterByAttack(hitMon, hasEquippedSkill('heavy_cleave') ? 5 : 0);
+        if (state.battle) return;
+        if (!hitMon.noQuiz) return;
+      }
     }
 
     // 3. 若裝備遠距武器（蒼藍旋風魔導杖 3 龍捲風／黑龍炎魔劍／獵鷹神弓／火焰魔杖／冰晶魔杖／波紋聖劍／星願魔法杖／文墨竹筆），發射對應投射物！
@@ -3451,7 +3589,8 @@
           boss_biotech_golem: { icon: '☣️!', color: '#C084FC' },
           boss_clickfarm_hydra: { icon: '🔥!', color: '#FB923C' },
           boss_ai_core: { icon: '🎯!', color: '#EF4444' },
-          boss_tech_dragon: { icon: '🔥!', color: '#EF4444' }
+          boss_tech_dragon: { icon: '🔥!', color: '#EF4444' },
+          boss_dark_tudigong: { icon: '🧿!', color: '#A855F7' }
         };
         const wMeta = (m.isBoss && warnMap[m.aimType || (m.def && m.def.id)]) || { icon: '🏹!', color: '#FB923C' };
         ctx.fillStyle = wMeta.color;
@@ -3524,6 +3663,86 @@
         ctx.restore();
       }
     });
+
+    // 7.8 傳說對決式 360° 技能瞄準指示器（長按滑動 A 鍵時顯示）
+    if (state.aimSkill && state.aimSkill.aiming && !state.battle && !state.modalType && !state.dialog && !state.activeLandmark) {
+      const prof = getWeaponAimProfile();
+      const acx = (state.px - camX) * DRAW_TILE + DRAW_TILE / 2;
+      const acy = (state.py - camY) * DRAW_TILE + DRAW_TILE / 2;
+      const baseColor = state.aimSkill.canceling ? '#EF4444' : prof.color;
+      const accentColor = state.aimSkill.canceling ? '#FCA5A5' : prof.accent;
+      const rangePx = DRAW_TILE * prof.range;
+      const aimAng = state.aimSkill.angle;
+
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.strokeStyle = baseColor;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(acx, acy, rangePx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      if (prof.shape === 'circle') {
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+        ctx.fillStyle = baseColor;
+        ctx.beginPath();
+        ctx.arc(acx, acy, rangePx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(acx, acy, rangePx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (prof.shape === 'cone') {
+        ctx.save();
+        ctx.globalAlpha = 0.26;
+        ctx.fillStyle = baseColor;
+        ctx.beginPath();
+        ctx.moveTo(acx, acy);
+        ctx.arc(acx, acy, rangePx, aimAng - prof.halfArc, aimAng + prof.halfArc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.92;
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(acx, acy);
+        ctx.arc(acx, acy, rangePx, aimAng - prof.halfArc, aimAng + prof.halfArc);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      } else if (prof.shape === 'triple_ray') {
+        [-prof.spreadDeg, 0, prof.spreadDeg].forEach(function (deg) {
+          drawAimRay(ctx, acx, acy, aimAng + (deg * Math.PI) / 180, rangePx, baseColor, accentColor);
+        });
+      } else {
+        drawAimRay(ctx, acx, acy, aimAng, rangePx, baseColor, accentColor);
+      }
+
+      if (state.aimSkill.canceling) {
+        ctx.save();
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        const cTxt = '✕ 鬆手取消';
+        const cw = Math.ceil(ctx.measureText(cTxt).width) + 18;
+        ctx.fillStyle = 'rgba(153, 27, 27, 0.92)';
+        ctx.strokeStyle = '#FCA5A5';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(acx - cw / 2, acy - 68, cw, 24, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cTxt, acx, acy - 56);
+        ctx.restore();
+      }
+    }
 
     // 8. 主角（無敵閃爍 + 揮劍微步前衝 + 5 層離屏預合成紙娃娃）
     const heroSprite = state.composedHero[state.dir] || state.composedHero.down;
@@ -3606,6 +3825,32 @@
         }
         ctx.restore();
       }
+    }
+
+    // 9.5 土地神杖 360° 四周 1 格金翠神光波（雙層擴散環）
+    if (state.slashAnim && state.slashAnim.isEarthPulse && nowMs < state.slashAnim.until) {
+      const sa2 = state.slashAnim;
+      const prog = Math.min(1, Math.max(0, (nowMs - sa2.bornMs) / (sa2.until - sa2.bornMs)));
+      const cx2 = Math.round((state.px - camX) * DRAW_TILE + DRAW_TILE / 2);
+      const cy2 = Math.round((state.py - camY) * DRAW_TILE + DRAW_TILE / 2);
+      ctx.save();
+      ctx.globalAlpha = (1 - prog) * 0.28;
+      ctx.fillStyle = '#34D399';
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, DRAW_TILE * 1.35 * prog + 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1 - prog;
+      ctx.strokeStyle = '#EAB308';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, DRAW_TILE * 1.35 * prog + 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#34D399';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, DRAW_TILE * 1.0 * prog + 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 10. 遠距光波／星光／弓箭／火球／冰晶彈渲染
@@ -3885,6 +4130,20 @@
         ctx.beginPath();
         ctx.arc(5, 0, 5.5 * pulse, 0, Math.PI * 2);
         ctx.fill();
+      } else if (epr.kind === 'dark_talisman') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.038) * 0.16;
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.48)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#7E22CE';
+        ctx.beginPath();
+        ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         ctx.rotate(epr.angle + Math.PI / 2);
         if (enemyArrowImg) {
@@ -4137,6 +4396,7 @@
     state.keysDown = {};
     state.tapNudge = null;
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     ov.classList.remove('hidden');
     const btn = document.getElementById('startAdventureBtn');
     if (btn) setTimeout(function () { try { btn.focus(); } catch (_e) {} }, 40);
@@ -4174,6 +4434,7 @@
     state.keysDown = {};
     state.tapNudge = null;
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     AudioEngine.playVictory();
     ov.classList.remove('hidden');
   }
@@ -4202,6 +4463,7 @@
     const lmOv = document.getElementById('landmarkOverlay');
     if (lmOv) lmOv.classList.add('hidden');
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     state.keysDown = {};
     state.tapNudge = null;
     state.started = false;
@@ -4332,6 +4594,156 @@
       });
       window.addEventListener('blur', function () { activePid = null; state.keysDown = {}; resetAnalog(); });
       document.addEventListener('visibilitychange', function () { if (document.hidden) { activePid = null; state.keysDown = {}; resetAnalog(); } });
+    }
+
+    // 傳說對決式 A 鍵技能輪盤（獨立 pointerId，支援左手搖桿移動＋右手長按滑動 360° 瞄準與取消）
+    const skillAimPad = document.getElementById('skillAimPad');
+    const skillCancelZone = document.getElementById('skillCancelZone');
+    const btnAEl = document.getElementById('btnA');
+    function dirToAngle(d) {
+      if (d === 'up') return -Math.PI / 2;
+      if (d === 'left') return Math.PI;
+      if (d === 'right') return 0;
+      return Math.PI / 2;
+    }
+    function resetSkillAim() {
+      state.aimSkill.active = false;
+      state.aimSkill.aiming = false;
+      state.aimSkill.moved = false;
+      state.aimSkill.canceling = false;
+      if (btnAEl) {
+        btnAEl.classList.remove('is-pressed', 'is-aiming', 'is-canceling');
+        btnAEl.style.transform = '';
+      }
+      if (skillAimPad) skillAimPad.classList.remove('is-aiming', 'is-canceling');
+      if (skillCancelZone) skillCancelZone.classList.remove('is-visible', 'is-hovered');
+    }
+    state.resetSkillAim = resetSkillAim;
+
+    if (skillAimPad && btnAEl) {
+      let aimPid = null;
+      let holdTimer = null;
+      function canStartAiming() {
+        return !!(state.started && !state.battle && !state.modalType && !state.dialog && !state.activeLandmark && !state.worldIntroActive && !state.unit4PortalOpen);
+      }
+      function updateAimVisuals(cx, cy) {
+        const rect = skillAimPad.getBoundingClientRect();
+        const padCx = rect.left + rect.width / 2;
+        const padCy = rect.top + rect.height / 2;
+        const dx = cx - padCx;
+        const dy = cy - padCy;
+        const maxR = Math.max(18, rect.width * 0.34);
+        const dist = Math.hypot(dx, dy);
+        const scale = dist > maxR ? maxR / dist : 1;
+
+        if (dist >= 10) {
+          state.aimSkill.aiming = true;
+          state.aimSkill.moved = true;
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          const ang = Math.atan2(dy, dx);
+          state.aimSkill.angle = ang;
+          state.aimSkill.dx = Math.cos(ang);
+          state.aimSkill.dy = Math.sin(ang);
+          state.dir = Math.abs(state.aimSkill.dx) >= Math.abs(state.aimSkill.dy)
+            ? (state.aimSkill.dx >= 0 ? 'right' : 'left')
+            : (state.aimSkill.dy >= 0 ? 'down' : 'up');
+        }
+
+        if (state.aimSkill.aiming) {
+          btnAEl.style.transform = 'translate(' + (dx * scale).toFixed(1) + 'px,' + (dy * scale).toFixed(1) + 'px)';
+          let isCancel = false;
+          if (skillCancelZone) {
+            skillCancelZone.classList.add('is-visible');
+            const cRect = skillCancelZone.getBoundingClientRect();
+            const pad = 16;
+            if (cx >= cRect.left - pad && cx <= cRect.right + pad && cy >= cRect.top - pad && cy <= cRect.bottom + pad) {
+              isCancel = true;
+            }
+          }
+          if (!isCancel && dy < -rect.height * 0.62 && Math.abs(dx) < rect.width * 0.75) {
+            isCancel = true;
+          }
+          state.aimSkill.canceling = isCancel;
+          btnAEl.classList.toggle('is-aiming', !isCancel);
+          btnAEl.classList.toggle('is-canceling', isCancel);
+          skillAimPad.classList.toggle('is-aiming', !isCancel);
+          skillAimPad.classList.toggle('is-canceling', isCancel);
+          if (skillCancelZone) skillCancelZone.classList.toggle('is-hovered', isCancel);
+        }
+      }
+
+      skillAimPad.addEventListener('touchstart', function (ev) { ev.preventDefault(); }, { passive: false });
+      skillAimPad.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
+      skillAimPad.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+
+      skillAimPad.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        blurActiveControl();
+        if (!canStartAiming()) {
+          state.suppressBtnAClickUntil = performance.now() + 350;
+          handleActionA();
+          return;
+        }
+        if (aimPid !== null && aimPid !== ev.pointerId) {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          resetSkillAim();
+        }
+        aimPid = ev.pointerId;
+        state.aimSkill.active = true;
+        state.aimSkill.aiming = false;
+        state.aimSkill.moved = false;
+        state.aimSkill.canceling = false;
+        const initAng = dirToAngle(state.dir);
+        state.aimSkill.angle = initAng;
+        state.aimSkill.dx = Math.cos(initAng);
+        state.aimSkill.dy = Math.sin(initAng);
+        btnAEl.classList.add('is-pressed');
+        try { skillAimPad.setPointerCapture(ev.pointerId); } catch (_e) {}
+
+        if (holdTimer) clearTimeout(holdTimer);
+        holdTimer = setTimeout(function () {
+          holdTimer = null;
+          if (aimPid === null || !canStartAiming()) return;
+          state.aimSkill.aiming = true;
+          btnAEl.classList.add('is-aiming');
+          skillAimPad.classList.add('is-aiming');
+          if (skillCancelZone) skillCancelZone.classList.add('is-visible');
+        }, 170);
+      });
+
+      window.addEventListener('pointermove', function (ev) {
+        if (aimPid !== null && ev.pointerId === aimPid) {
+          updateAimVisuals(ev.clientX, ev.clientY);
+        }
+      });
+
+      function finishSkillAim(ev, canceledBySystem) {
+        if (aimPid === null || (ev && ev.pointerId !== undefined && ev.pointerId !== aimPid)) return;
+        aimPid = null;
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        const wasAiming = state.aimSkill.aiming;
+        const wasMoved = state.aimSkill.moved;
+        const wasCanceling = state.aimSkill.canceling;
+        const releaseAngle = state.aimSkill.angle;
+        state.suppressBtnAClickUntil = performance.now() + 350;
+        resetSkillAim();
+        if (canceledBySystem) return;
+        if (wasCanceling) {
+          spawnFloatText(state.px, state.py - 0.85, '✕ 已取消', '#FCA5A5');
+          return;
+        }
+        if (wasAiming && wasMoved) {
+          triggerSwordSlash(releaseAngle);
+        } else {
+          handleActionA();
+        }
+      }
+
+      window.addEventListener('pointerup', function (ev) { finishSkillAim(ev, false); });
+      window.addEventListener('pointercancel', function (ev) { finishSkillAim(ev, true); });
+      skillAimPad.addEventListener('lostpointercapture', function (ev) { finishSkillAim(ev, true); });
+      window.addEventListener('blur', function () { aimPid = null; if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } resetSkillAim(); });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) { aimPid = null; if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } resetSkillAim(); } });
     }
 
     const moveCodes = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', KeyW: 'KeyW', KeyS: 'KeyS', KeyA: 'KeyA', KeyD: 'KeyD' };
@@ -4615,7 +5027,11 @@
       const target = ev.target.closest('button');
       if (!target) { if (ev.target.id === 'modalBackdrop') closeModal(); return; }
       const id = target.id;
-      if (id === 'btnA') { blurActiveControl(); handleActionA(); }
+      if (id === 'btnA') {
+        blurActiveControl();
+        if (performance.now() < (state.suppressBtnAClickUntil || 0)) return;
+        handleActionA();
+      }
       else if (id === 'btnB') {
         blurActiveControl();
         if (state.modalType) closeModal();
@@ -4653,6 +5069,11 @@
         target.classList.add('hidden');
       } else if (id === 'startAdventureBtn') closeWorldIntro();
       else if (id === 'stayUnit3Btn') closeUnit4PortalOverlay();
+      else if (id === 'enterUnit4CustomsBtn') {
+        closeUnit4PortalOverlay();
+        enterZone('zone_4_1_customs', 'next');
+        showToast('🏯 歡迎進入第四單元 4-1「風俗與信仰」！');
+      }
       else if (id === 'equipDragonSetBtn') {
         equipDragonSet();
         closeUnit4PortalOverlay();
@@ -4692,6 +5113,11 @@
           updateHud();
           saveProgress(false);
           openUnit4PortalOverlay();
+        } else if (state.zoneId === 'zone_4_1_customs') {
+          grantEarthGodStaffReward();
+          updateHud();
+          saveProgress(false);
+          showToast('🪄 已取得限定 T4 武器【土地神杖】！');
         } else {
           showToast('✅ 本區魔王已擊敗！');
         }

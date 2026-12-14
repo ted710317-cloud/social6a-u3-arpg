@@ -189,6 +189,13 @@
         up: 'assets/sprites/equip/eq_wpn_wind_tornado_staff-up.png',
         right: 'assets/sprites/equip/eq_wpn_wind_tornado_staff-right.png',
       },
+      eq_wpn_earth_god_staff: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_earth_god_staff-down.png',
+        up: 'assets/sprites/equip/eq_wpn_earth_god_staff-up.png',
+        right: 'assets/sprites/equip/eq_wpn_earth_god_staff-right.png',
+      },
       eq_off_shield: {
         slot: 'offhand',
         layer: 4,
@@ -267,6 +274,7 @@
       eq_head_wind_wizard_hat: 'assets/sprites/icons/eq_head_wind_wizard_hat.png',
       eq_cape_wind_mage: 'assets/sprites/icons/eq_cape_wind_mage.png',
       eq_wpn_wind_tornado_staff: 'assets/sprites/icons/eq_wpn_wind_tornado_staff.png',
+      eq_wpn_earth_god_staff: 'assets/sprites/icons/eq_wpn_earth_god_staff.png',
     },
 
     NPC_SPRITES: {
@@ -308,6 +316,10 @@
       lm_ai_terminal: 'assets/sprites/landmarks/lm_ai_terminal.png',
       lm_ewaste: 'assets/sprites/landmarks/lm_ewaste.png',
       lm_digital_detox: 'assets/sprites/landmarks/lm_digital_detox.png',
+      lm_god_wall: 'assets/sprites/landmarks/lm_god_wall.png',
+      lm_online_tomb: 'assets/sprites/landmarks/lm_online_tomb.png',
+      lm_e_invite: 'assets/sprites/landmarks/lm_e_invite.png',
+      lm_online_ritual: 'assets/sprites/landmarks/lm_online_ritual.png',
     },
 
     MONSTER_SPRITES: {
@@ -328,6 +340,9 @@
       boss_tech_dragon: 'assets/sprites/monsters/boss_tech_dragon.png',
       mon_basic_slime: 'assets/sprites/monsters/mon_basic_slime.png',
       mon_goblin_archer: 'assets/sprites/monsters/mon_goblin_archer.png',
+      mon_litter_imp: 'assets/sprites/monsters/mon_litter_imp.png',
+      mon_incense_smog: 'assets/sprites/monsters/mon_incense_smog.png',
+      boss_dark_tudigong: 'assets/sprites/monsters/boss_dark_tudigong.png',
     },
 
     MONSTER_PORTRAITS: {
@@ -346,6 +361,9 @@
       mon_ewaste_golem: 'assets/portraits/mon_ewaste_golem-portrait.png',
       mon_screen_ghost: 'assets/portraits/mon_screen_ghost-portrait.png',
       boss_tech_dragon: 'assets/portraits/boss_tech_dragon-portrait.png',
+      mon_litter_imp: 'assets/portraits/mon_litter_imp-portrait.png',
+      mon_incense_smog: 'assets/portraits/mon_incense_smog-portrait.png',
+      boss_dark_tudigong: 'assets/portraits/boss_dark_tudigong-portrait.png',
     },
 
     TILESETS: {
@@ -354,6 +372,7 @@
       zone_3_media: buildZoneTileset('zone_3_media'),
       zone_4_ai_sec: buildZoneTileset('zone_4_ai_sec'),
       zone_5_future: buildZoneTileset('zone_5_future'),
+      zone_4_1_customs: buildZoneTileset('zone_4_1_customs'),
     },
 
     PROP_SPRITES: {
@@ -381,6 +400,7 @@
       eq_wpn_black_dragon_sword: 'assets/sprites/weapons/wpn_black_dragon_sword.png',
       eq_wpn_bamboo_brush: 'assets/sprites/weapons/wpn_bamboo_brush.png',
       eq_wpn_wind_tornado_staff: 'assets/sprites/weapons/wpn_wind_tornado_staff.png',
+      eq_wpn_earth_god_staff: 'assets/sprites/weapons/wpn_earth_god_staff.png',
     },
   };
 })();

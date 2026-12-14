@@ -40,7 +40,7 @@
 
         <div class="joycon-util-stack">
           <button type="button" class="joycon-btn" id="audioToggleBtn" aria-label="切換 16-bit 音效">🔊 音效開</button>
-          <button type="button" class="joycon-btn" id="openCodexBtn">📖 圖鑑 (0/14)</button>
+          <button type="button" class="joycon-btn" id="openCodexBtn">📖 圖鑑 (0/18)</button>
         </div>
 
         <div class="analog-joystick">
@@ -307,19 +307,21 @@
           <button type="button" class="joycon-btn" id="bgmToggleBtn" aria-label="切換背景配樂">🎵 配樂開</button>
         </div>
 
-        <div class="switch-ab-cluster">
-          <button type="button" class="action-btn btn-a" id="btnA" aria-label="A 鍵：揮劍攻擊或對話互動">
-            <span>A</span>
-            <span class="btn-sub" id="btnASubLabel">揮劍/互動</span>
-          </button>
-          <button type="button" class="action-btn btn-b" id="btnB" aria-label="B 鍵：圖鑑或返回">
-            <span>B</span>
-            <span class="btn-sub">圖鑑/返</span>
-          </button>
+        <div class="switch-ab-cluster skill-aim-wrap" id="skillAimWrap">
+          <div class="skill-cancel-zone" id="skillCancelZone" aria-hidden="true">✕ 取消</div>
+          <div class="skill-aim-pad" id="skillAimPad" role="application" aria-label="A 鍵技能輪盤：輕點攻擊或互動，長按滑動 360 度瞄準">
+            <button type="button" class="action-btn btn-a" id="btnA" aria-label="A 鍵：輕點揮劍或互動，長按滑動決定 360 度攻擊方向">
+              <span>A</span>
+              <span class="btn-sub" id="btnASubLabel">揮劍/瞄準</span>
+            </button>
+          </div>
         </div>
 
         <div class="joycon-util-stack">
-          <button type="button" class="joycon-btn joycon-mini-btn" id="quickHealBtn" title="花費 25 金幣恢復 40 體力">🔋 補給 (25🪙)</button>
+          <div class="joycon-bottom-pair">
+            <button type="button" class="joycon-btn joycon-mini-btn" id="quickHealBtn" title="花費 25 金幣恢復 40 體力">🔋 補給 (25🪙)</button>
+            <button type="button" class="joycon-btn joycon-mini-btn btn-b-compact" id="btnB" aria-label="B 鍵：圖鑑或返回" title="開啟圖鑑或關閉視窗">B 圖鑑/返</button>
+          </div>
           <div class="joycon-prompt-pill" id="nearbyPromptText">🧭 點擊發光地標讀課本！</div>
         </div>
       </aside>
@@ -397,18 +399,19 @@
             <circle cx="60" cy="60" r="16" fill="#E0F2FE"/>
           </svg>
         </div>
-        <span class="coming-soon-pill">✨ COMING SOON ✨</span>
-        <h2 class="story-title unit4-title" id="unit4PortalHeading">請前往第四單元</h2>
+        <span class="coming-soon-pill">🏯 第四單元 4-1 已開放</span>
+        <h2 class="story-title unit4-title" id="unit4PortalHeading">前往第四單元 4-1</h2>
         <div class="dragon-drop-banner hidden" id="unit4DragonDropBanner">
           🎁 獲得限定掉落：【黑龍套裝】（黑龍角戰盔＋黑龍翼鎧甲＋黑龍炎魔劍）
         </div>
         <p class="story-desc">
           恭喜擊敗第五區最終守護魔王，通往下一章的時空傳送門已開啟！<br>
-          <strong>第四單元精彩冒險正在籌備製作中，敬請期待！</strong>
+          <strong>第四單元 4-1「風俗與信仰」已開放探索（共用等級、金幣與裝備）；下一張「4-2 道德與法律」籌備中！</strong>
         </p>
         <div class="story-actions">
+          <button type="button" class="dq-btn dq-btn-primary" id="enterUnit4CustomsBtn">🏯 前往 4-1 風俗與信仰</button>
           <button type="button" class="dq-btn dq-btn-gold hidden" id="equipDragonSetBtn">🔥 一鍵穿戴黑龍套裝</button>
-          <button type="button" class="dq-btn dq-btn-primary" id="stayUnit3Btn">🔍 繼續留在第三單元探索</button>
+          <button type="button" class="dq-btn" id="stayUnit3Btn">🔍 繼續留在第三單元探索</button>
           <button type="button" class="dq-btn" id="unit4ReturnHomeBtn">🏠 返回主畫面</button>
         </div>
       </div>

@@ -62,9 +62,21 @@
       softCapLv: 12,
       requiredLandmarks: 2,
       bossId: "boss_tech_dragon",
-      nextZoneId: null,
+      nextZoneId: "zone_4_1_customs",
       themeColor: "#0F766E",
-      portalDesc: "恭喜完成「迎向科技發展新挑戰」全部五區試煉，成為新世代數位公民！"
+      portalDesc: "前往第四單元 4-1「風俗與信仰」，探索臺灣廟埕文化、生活規範與科技禮俗變遷！"
+    },
+    {
+      id: "zone_4_1_customs",
+      order: 6,
+      name: "風俗與信仰",
+      subtitle: "生活規範、風俗習慣、宗教信仰與科技變遷",
+      softCapLv: 14,
+      requiredLandmarks: 4,
+      bossId: "boss_dark_tudigong",
+      nextZoneId: null,
+      themeColor: "#B45309",
+      portalDesc: "恭喜完成第四單元第一課「風俗與信仰」！下一張地圖「4-2 道德與法律」即將登場！"
     }
   ];
 
@@ -398,6 +410,21 @@
       desc: "擊敗「失衡科技巨龍」限定掉落！高攻擊力神兵，揮劍釋放熾熱紅色龍焰並發射紅色火焰波（射程 6 格）！",
       eduConcept: "以善念駕馭尖端科技：將熾熱能量化為正義之光，照亮未來科技生活。",
       skillKey: "range_dragon_flame"
+    },
+    // --- 第四單元 4-1 魔王限定掉落【土地神杖】(商店買不到) ---
+    {
+      id: "eq_wpn_earth_god_staff",
+      slot: "weapon",
+      name: "土地神杖",
+      spriteKey: "eq_wpn_earth_god_staff",
+      tier: "魔王限定",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 9,
+      hpBonus: 20,
+      desc: "擊敗「暗黑土地公」限定掉落！T4 神兵，揮動時於四周 1 格發出 360° 金翠神光波，震擊身旁小怪與草叢木箱！",
+      eduConcept: "敬畏與自律：守護鄉里的土地神杖提醒我們，即使無人看見也應遵守生活規範。",
+      skillKey: "aoe_earth_pulse"
     }
   ];
 
@@ -607,6 +634,64 @@
       pros: "規劃每日合理上網時間、保護視力與充足睡眠，保持人際溫度與自我管理能力。",
       cons: "過度依賴網路或熬夜打電動、無時無刻滑短影音，會影響課業專注與身心健康。",
       examTip: "核心素養：科技帶來便利，但人類必須保有自律、同理心與獨立思考能力！"
+    },
+
+    // Zone 6 (Unit 4-1): 風俗與信仰 (4)
+    {
+      id: "lm_god_wall",
+      zoneId: "zone_4_1_customs",
+      title: "神明警示紅磚牆",
+      category: "宗教信仰與約束",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_god_wall",
+      summary: "臺灣巷弄與廟宇紅磚牆常見「舉頭三尺有神明，請勿亂丟垃圾」等標語，透過敬畏心理約束日常行為。",
+      pros: "宗教信仰能安定人心、勸人向善，現代廟宇也配合減香減金，兼具敬神與環保。",
+      cons: "宗教信仰不具國家強制力，仍須配合公德心與環保法規才能真正守護社區整潔。",
+      examTip: "課本 P.80 重點：俗諺「舉頭三尺有神明」展現宗教信仰約束人們行為的功能！"
+    },
+    {
+      id: "lm_online_tomb",
+      zoneId: "zone_4_1_customs",
+      title: "清明線上祭祖亭",
+      category: "風俗習慣與科技",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_online_tomb",
+      summary: "風俗習慣受自然環境與文化影響、長期流傳形成；現代結合網路出現「線上祭祖」新形式。",
+      pros: "讓無法返鄉的親友跨時空線上追思，省去塞車奔波並減少焚香燒紙造成的空氣汙染。",
+      cons: "過度依賴線上形式可能減少家族成員面對面團聚、掃墓互動與情感交流的機會。",
+      examTip: "課本 P.81 重點：科技改變「進行方式」，但人們慎終追遠、敬重祖先的心意不變！"
+    },
+    {
+      id: "lm_e_invite",
+      zoneId: "zone_4_1_customs",
+      title: "數位電子喜帖坊",
+      category: "禮俗數位化",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_e_invite",
+      summary: "婚禮喜帖從傳統紙本轉向透過手機通訊軟體寄送「電子喜帖」，並可即時統計出席人數。",
+      pros: "省下印製與郵寄成本、減少紙張浪費，又能迅速回覆出席與分享交通資訊。",
+      cons: "不熟悉智慧型手機的長輩可能看不懂操作，也需要留意線上連結的隱私與禮貌。",
+      examTip: "考題常考：電子喜帖是「科技發展讓傳統禮俗更環保便利」的代表例子！"
+    },
+    {
+      id: "lm_online_ritual",
+      zoneId: "zone_4_1_customs",
+      title: "雲端祈福法會壇",
+      category: "線上宗教活動",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_online_ritual",
+      summary: "許多寺廟與宗教團體推出線上點光明燈、直播法會與網路祈福，並寄送平安結緣品。",
+      pros: "突破時間與距離限制，讓行動不便或遠方信眾也能參與；同時減少交通碳排。",
+      cons: "無論線上或實體參與宗教活動，都應遵守相關禮儀規範，並尊重不同宗教文化。",
+      examTip: "臺灣是多元族群融合社會，尊重不同宗教信仰與風俗習慣才能減少衝突！"
     }
   ];
 
@@ -736,6 +821,31 @@
       coins: 50,
       isBoss: false,
       desc: "讓人忘記睡覺與運動的藍光幽靈，只有懂得健康自律與斷聯的勇者能擊敗它！"
+    },
+    // Zone 6 (Unit 4-1)
+    {
+      id: "mon_litter_imp",
+      zoneId: "zone_4_1_customs",
+      name: "亂丟垃圾精靈",
+      spriteKey: "mon_litter_imp",
+      hp: 58,
+      atk: 30,
+      exp: 58,
+      coins: 48,
+      isBoss: false,
+      desc: "愛在廟埕牆角亂丟飲料瓶的調皮精靈，遇見「舉頭三尺有神明」與公德心就會乖乖收手。"
+    },
+    {
+      id: "mon_incense_smog",
+      zoneId: "zone_4_1_customs",
+      name: "香煙迷霧怪",
+      spriteKey: "mon_incense_smog",
+      hp: 60,
+      atk: 32,
+      exp: 62,
+      coins: 52,
+      isBoss: false,
+      desc: "由過度焚香與紙錢濃煙凝聚的迷霧怪，需要環保減香與雲端祈福的新觀念來淨化！"
     }
   ];
 
@@ -800,6 +910,18 @@
       coins: 150,
       isBoss: true,
       desc: "未來共生聖殿的最終試煉巨龍，考驗全單元跨區素養與永續科技公民的決心！"
+    },
+    {
+      id: "boss_dark_tudigong",
+      zoneId: "zone_4_1_customs",
+      name: "暗黑土地公",
+      spriteKey: "boss_dark_tudigong",
+      hp: 300,
+      atk: 34,
+      exp: 220,
+      coins: 170,
+      isBoss: true,
+      desc: "被不守規範與環境濁氣影響的鄉里守護神，讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用風俗信仰知識喚醒祂！"
     }
   ];
 
@@ -940,7 +1062,10 @@
     { id: "qn_12", zoneId: "zone_4_ai_sec", text: "💡 考前速記：強密碼（英數符號）配雙重驗證（2FA）最安全，公用電腦用完必登出。" },
     { id: "qn_13", zoneId: "zone_4_ai_sec", text: "💡 考前速記：做簡報選「創用 CC」素材或合理引用，務必註明原作者與資料出處。" },
     { id: "qn_14", zoneId: "zone_4_ai_sec", text: "💡 考前速記：接到 AI 深偽（Deepfake）視訊借錢，快掛斷改撥原本電話確認！" },
-    { id: "qn_15", zoneId: "zone_5_future", text: "💡 考前速記：家電「1 級最省電」、冷氣 26～28 度；廢電池手機屬電子廢棄物應回收。" }
+    { id: "qn_15", zoneId: "zone_5_future", text: "💡 考前速記：家電「1 級最省電」、冷氣 26～28 度；廢電池手機屬電子廢棄物應回收。" },
+    { id: "qn_16", zoneId: "zone_4_1_customs", text: "💡 考前速記：風俗習慣受「自然環境與文化」長期流傳形成；法律才是唯一具強制力的規範。" },
+    { id: "qn_17", zoneId: "zone_4_1_customs", text: "💡 考前速記：「舉頭三尺有神明」是透過宗教信仰約束行為，減少亂丟垃圾。" },
+    { id: "qn_18", zoneId: "zone_4_1_customs", text: "💡 考前速記：線上祭祖、電子喜帖、雲端祈福讓生活更便利，但面對面互動可能減少。" }
   ];
 
   // 5 區繞路隱藏寶箱（每區 1 座）
@@ -989,6 +1114,15 @@
       healHp: 40,
       title: "🌱 開啟淨零永續黃金箱！",
       message: "發現聖殿深處的循環經濟寶箱！獲得 +50 知識金幣，並回復 2 顆心！"
+    },
+    {
+      id: "chest_z6",
+      zoneId: "zone_4_1_customs",
+      name: "廟埕福德寶箱",
+      coins: 55,
+      healHp: 40,
+      title: "🏮 開啟廟埕福德寶箱！",
+      message: "在榕樹下的紅磚角落發現平安補給箱！獲得 +55 知識金幣，並回復 2 顆心！"
     }
   ];
 

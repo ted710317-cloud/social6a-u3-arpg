@@ -409,24 +409,107 @@ button, input, select, textarea {
 }
 
 .switch-ab-cluster {
-  position: relative; width: 128px; height: 128px;
+  position: relative; width: var(--analog-base-size); height: var(--analog-base-size);
   display: flex; align-items: center; justify-content: center;
-  touch-action: none; user-select: none;
+  touch-action: none; user-select: none; overflow: visible;
+}
+
+.skill-aim-pad {
+  position: relative;
+  width: var(--analog-base-size);
+  height: var(--analog-base-size);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(24, 30, 40, 0.92) 0%, rgba(13, 17, 24, 0.92) 68%, rgba(7, 9, 13, 0.96) 100%);
+  border: 3px solid rgba(245, 198, 59, 0.36);
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.82), 0 4px 10px rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.skill-aim-pad::before {
+  content: ""; position: absolute; inset: 12px; border-radius: 50%;
+  border: 1.5px dashed rgba(245, 198, 59, 0.24); pointer-events: none;
+}
+.skill-aim-pad.is-aiming {
+  border-color: var(--dq-gold-bright);
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.82), 0 0 18px rgba(245, 198, 59, 0.55);
+}
+.skill-aim-pad.is-canceling {
+  border-color: #F87171;
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.82), 0 0 18px rgba(239, 68, 68, 0.65);
+}
+
+.skill-cancel-zone {
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.82);
+  z-index: 30;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(153, 27, 27, 0.92);
+  border: 2px solid #FCA5A5;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.14s ease, transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.skill-cancel-zone.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+.skill-cancel-zone.is-hovered {
+  background: #DC2626;
+  border-color: #FEF08A;
+  transform: translateX(-50%) scale(1.14);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
 }
 
 .action-btn {
+  position: relative; z-index: 2;
   width: var(--ab-btn-size); height: var(--ab-btn-size);
   border-radius: 50%; border: 3px solid var(--dq-border); color: #FFFFFF;
   font-weight: 800; font-size: 1.05rem; cursor: pointer; touch-action: none;
+  -webkit-touch-callout: none; user-select: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.72), 0 8px 16px rgba(0, 0, 0, 0.42);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
-.switch-ab-cluster .action-btn.btn-a { position: absolute; top: 4px; right: 4px; }
-.switch-ab-cluster .action-btn.btn-b { position: absolute; bottom: 4px; left: 4px; }
-.action-btn .btn-sub { font-size: 0.6rem; font-weight: 700; opacity: 0.94; }
+.action-btn .btn-sub { font-size: 0.58rem; font-weight: 700; opacity: 0.94; }
 .action-btn.btn-a { background: linear-gradient(180deg, #F5C63B 0%, #C78312 100%); color: #1A140A; }
-.action-btn.btn-b { background: linear-gradient(180deg, #149689 0%, #0A4D48 100%); }
-.action-btn:active, .action-btn.is-pressed { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.72); }
+.action-btn.btn-a.is-aiming {
+  transition: none;
+  box-shadow: 0 0 0 4px rgba(245, 198, 59, 0.55), 0 0 20px rgba(245, 198, 59, 0.5);
+}
+.action-btn.btn-a.is-canceling {
+  transition: none;
+  background: linear-gradient(180deg, #F87171 0%, #B91C1C 100%);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.65), 0 0 22px rgba(239, 68, 68, 0.6);
+}
+.action-btn:active, .action-btn.is-pressed { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.72); }
+
+.joycon-bottom-pair {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: stretch;
+}
+.btn-b-compact {
+  background: linear-gradient(180deg, #149689 0%, #0A4D48 100%);
+  border-color: rgba(167, 243, 208, 0.82);
+  color: #FFFFFF;
+  padding: 4px 8px;
+  min-width: 0;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.btn-b-compact:hover { background: linear-gradient(180deg, #17AB9C 0%, #0D615B 100%); border-color: #FEF08A; }
 
 /* ==========================================================================
    4. 頂部列 & 狀態欄
@@ -1380,14 +1463,14 @@ button, input, select, textarea {
     margin-top: auto;
     margin-bottom: 12px;
   }
-  .switch-ab-cluster { width: 148px; height: 148px; }
+  .switch-ab-cluster { width: var(--analog-base-size); height: var(--analog-base-size); }
   .action-btn { font-size: 1.24rem; }
   .action-btn .btn-sub { font-size: 0.68rem; }
 }
 
 @media (min-width: 720px) and (max-width: 960px) and (min-height: 501px) {
   :root { --joycon-width: 164px; --analog-base-size: 112px; --analog-knob-size: 48px; --ab-btn-size: 68px; }
-  .switch-ab-cluster { width: 136px; height: 138px; }
+  .switch-ab-cluster { width: var(--analog-base-size); height: var(--analog-base-size); }
   .action-btn { font-size: 1.18rem; }
   .action-btn .btn-sub { font-size: 0.64rem; }
 }
@@ -1415,7 +1498,10 @@ button, input, select, textarea {
   .joycon-left, .joycon-right { padding: 6px; gap: 4px; }
   .joycon-rail-badge, .keyboard-hint, #analogStatusPill, .joycon-prompt-pill { display: none !important; }
   .joycon-btn, .joycon-mini-btn { min-height: 32px; font-size: 0.72rem; padding: 3px 6px; }
-  .switch-ab-cluster { width: 92px; height: 92px; }
+  .switch-ab-cluster { width: var(--analog-base-size); height: var(--analog-base-size); }
+  .skill-cancel-zone { top: -36px; padding: 4px 10px; font-size: 0.7rem; }
+  .joycon-bottom-pair { gap: 4px; }
+  .btn-b-compact { padding: 3px 6px; font-size: 0.66rem; }
   .title-overlay { align-items: flex-start; padding: 4px; }
   .cover-hero-banner { max-height: 140px; aspect-ratio: 16 / 9; }
 }
@@ -1566,7 +1652,10 @@ button, input, select, textarea {
   .joycon-btn { min-height: 30px; font-size: 0.68rem; padding: 3px 4px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .joycon-mini-btn { width: 100%; min-height: 34px; font-size: 0.74rem; padding: 4px 6px; }
   .analog-joystick { padding: 2px; gap: 0; }
-  .switch-ab-cluster { width: 96px; height: 96px; }
+  .switch-ab-cluster { width: var(--analog-base-size); height: var(--analog-base-size); }
+  .skill-cancel-zone { top: -36px; padding: 4px 10px; font-size: 0.7rem; }
+  .joycon-bottom-pair { gap: 4px; }
+  .btn-b-compact { padding: 3px 6px; font-size: 0.66rem; }
 
   /* 進入 3 紀錄檔與創角畫面後隱藏大廳封面，釋出 ~200px 空間 */
   .cover-title-card:has(#slotSelectStepPane:not(.hidden)) .cover-hero-banner,

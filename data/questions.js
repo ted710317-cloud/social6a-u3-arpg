@@ -1605,6 +1605,644 @@
     "answerHash": "4d0e33209abf649a",
     "explanation": "具備倫理素養、環保意識與自律能力，才能迎向科技發展的新挑戰。",
     "landmarkId": "lm_digital_detox"
+  },
+  {
+    "id": "u4_z6_01",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "生活規範的主要意義是什麼？",
+    "options": [
+      "維持秩序並保障大眾權益",
+      "讓每個人都能完全隨心所欲行事",
+      "專門用來懲罰已經犯罪的人們",
+      "僅限在傳統廟會或節慶活動中使用"
+    ],
+    "answerHash": "0286643b4a0a1b8e",
+    "explanation": "規範讓社會生活有秩序，也守護每個人的權益。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_02",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "「舉頭三尺有神明」這句話提醒人們什麼？",
+    "options": [
+      "只要虔誠拜拜就不必遵守校規",
+      "心存敬畏、自我約束不做壞事",
+      "神明只會在白天出現監督人們的言行",
+      "遇到困難時只需祈禱即可不必自己努力"
+    ],
+    "answerHash": "cadd5965cc8319fc",
+    "explanation": "這句話提醒人敬畏神明、遵循良知，自我約束。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_03",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "牆上寫「亂丟垃圾，神明在看」，主要希望發揮什麼功能？",
+    "options": [
+      "裝飾社區巷弄的紅磚牆面",
+      "推廣廟宇舉辦的環境清潔比賽",
+      "勸導民眾自我約束、守規矩",
+      "提醒清潔隊員定時前來清運垃圾"
+    ],
+    "answerHash": "98b64ec7b080cc49",
+    "explanation": "告示牌借信仰提醒人們守規範、愛護環境。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_04",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "下列哪一項屬於「風俗習慣」？",
+    "options": [
+      "紅燈停車的交通規則",
+      "清明節掃墓祭祖",
+      "繳稅的規定",
+      "學校的校規"
+    ],
+    "answerHash": "0a98f1da8fd49593",
+    "explanation": "掃墓祭祖是代代相傳的風俗習慣。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_05",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "清明節返鄉掃墓，家人一起爬山除草，主要還能增進什麼？",
+    "options": [
+      "社區土地的市場價格",
+      "親人之間的情感聯繫",
+      "家族成員的網路使用速度",
+      "學生在學校的段考成績"
+    ],
+    "answerHash": "44b2dd1fb0d4055c",
+    "explanation": "返鄉掃墓能讓親人相聚、聯絡感情。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_06",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "「線上祭祖」最大的優點是什麼？",
+    "options": [
+      "完全不需要準備供品與表達敬意",
+      "從此不必再教導晚輩認識家族祖先",
+      "便利且不受距離限制",
+      "能夠替代所有傳統節慶與假期"
+    ],
+    "answerHash": "89521d5121d268b8",
+    "explanation": "線上祭祖讓住遠或忙碌的人也能表達心意。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_07",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "線上祭祖比較不足的地方是什麼？",
+    "options": [
+      "花費的金錢成本過高",
+      "少了親人實體相聚互動",
+      "無法在網路上看到祖先照片",
+      "必須先通過法律考試才能申請"
+    ],
+    "answerHash": "6603194da61e1716",
+    "explanation": "線上方式少了面對面相聚聯絡感情的機會。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_08",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "過年圍爐、中秋吃月餅，這些節慶活動屬於哪一類規範？",
+    "options": [
+      "法律",
+      "風俗習慣",
+      "校規",
+      "交通規則"
+    ],
+    "answerHash": "6b2942486f4015d2",
+    "explanation": "節慶習俗是風俗習慣的一部分。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_09",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "婚禮改用電子喜帖，下列哪一項是它的優點？",
+    "options": [
+      "印製與郵寄費用比紙本更昂貴",
+      "省時環保、可隨時更新補傳",
+      "能強迫所有賓客都必須親自出席",
+      "較容易讓年輕世代完全忘記婚禮日期"
+    ],
+    "answerHash": "353f43b6f678a60d",
+    "explanation": "電子喜帖省時省紙，還能更新與補傳。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z6_10",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 1,
+    "stem": "紙本喜帖逐漸被電子喜帖取代，這顯示什麼？",
+    "options": [
+      "科技改變了傳統禮俗的做法",
+      "現代人結婚已經不再通知親友",
+      "傳統紙本喜帖已被法律全面禁止",
+      "電子通訊軟體完全取代了面對面祝福"
+    ],
+    "answerHash": "9990827755b260f2",
+    "explanation": "科技讓傳統禮俗出現新的做法。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z6_11",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "電子喜帖可能讓年長者遇到什麼困難？",
+    "options": [
+      "喜帖上的文字全部改用外文書寫",
+      "不習慣用手機操作查看",
+      "必須親自前往郵局領取紙本回條",
+      "電子喜帖的檔案體積過於龐大"
+    ],
+    "answerHash": "1a907a5f7ec574f1",
+    "explanation": "年長者可能不熟悉手機操作，需要家人協助。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z6_12",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "透過直播參與線上宗教法會，對環境有什麼好處？",
+    "options": [
+      "增加廟宇周邊的交通碳排放",
+      "減少往返交通的碳排放",
+      "完全取代所有社區的資源回收",
+      "讓各地寺廟不再需要維護建築"
+    ],
+    "answerHash": "bc1a7b720f3782e4",
+    "explanation": "線上參與減少交通往返，有助減碳。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z6_13",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "參加線上法會時，應該保持什麼態度？",
+    "options": [
+      "邊玩手機遊戲邊開著直播畫面",
+      "保持虔誠心意並遵守宗教禮儀",
+      "在直播留言區大聲喧嘩或開玩笑",
+      "隨意截圖轉傳法會現場的信眾隱私"
+    ],
+    "answerHash": "cdc552638a91e980",
+    "explanation": "即使線上參與，也要保持虔誠並遵守禮儀。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z6_14",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "法會寄送「結緣品」給信眾，主要有什麼意義？",
+    "options": [
+      "作為商業販售以賺取高額利潤",
+      "象徵保平安並傳遞祝福",
+      "用來比較不同寺廟誰送得最貴重",
+      "替代法律成為維持治安的工具"
+    ],
+    "answerHash": "90e8451761cc0e8e",
+    "explanation": "結緣品象徵祝福與保平安。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z6_15",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "下列哪一種行為最符合「自我約束」？",
+    "options": [
+      "趁四周無人看見時隨手丟棄飲料瓶",
+      "無人看見也將垃圾帶走分類",
+      "等到被警察或師長抓到才願意道歉",
+      "看見大家違規時就跟著一起做壞事"
+    ],
+    "answerHash": "b7dcb3f038f9ef66",
+    "explanation": "自我約束是在無人看見時也守規矩。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_16",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "宗教信仰對社會有什麼正面的影響？",
+    "options": [
+      "讓人們從此不必遵守國家法律",
+      "勸人行善、守規範並安定人心",
+      "規定全體國民只能信仰同一種宗教",
+      "取代學校教育成為唯一學習管道"
+    ],
+    "answerHash": "2a77463919380fe2",
+    "explanation": "信仰能安定人心，提醒人行善守規範。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_17",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "成年禮、婚禮、喪禮這些人生重要儀式，屬於什麼？",
+    "options": [
+      "政府強制執行的法律條文",
+      "人生禮俗與風俗習慣",
+      "社區管理的交通規則",
+      "各級學校的段考規定"
+    ],
+    "answerHash": "0adeee754846dbd3",
+    "explanation": "人生各階段的儀式是重要的風俗禮俗。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z6_18",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "科技讓祭祖、喜帖、法會出現新做法，下列敘述何者正確？",
+    "options": [
+      "科技發明已經完全取代了人類心意",
+      "做法改變，但表達心意不變",
+      "所有傳統風俗習慣都已徹底消失",
+      "改用數位方式後就不再需要任何禮儀"
+    ],
+    "answerHash": "37bad606bfa7ffae",
+    "explanation": "科技改變做法，慎終追遠與祝福的心意不變。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z6_19",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "小明清明節無法返鄉，他可以怎麼做來表達對祖先的心意？",
+    "options": [
+      "完全忘記祖先與節日由來",
+      "使用線上祭祖追思",
+      "請同學代替自己去廟裡拜拜",
+      "在網路上張貼無關的搞笑圖片"
+    ],
+    "answerHash": "1e0859ce29e15ad1",
+    "explanation": "線上祭祖能讓無法返鄉的人表達心意。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_20",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "下列哪一項最能說明「規範守護權益」？",
+    "options": [
+      "大家守規矩，環境乾淨又安全",
+      "每個人都能毫無限制地隨心所欲",
+      "規定越多越能限制所有人的自由",
+      "只有特定身分的人才會受到規範保護"
+    ],
+    "answerHash": "502f3593801421a6",
+    "explanation": "人人守規範，公共環境與每個人的權益都受保障。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_21",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "生活中的規範大致可分為哪幾類？",
+    "options": [
+      "風俗習慣、宗教信仰、道德與法律",
+      "自然環境、歷史文化、地理與經濟",
+      "國語、數學、社會與自然科學領域",
+      "食、衣、住、行與育樂五種生活項目"
+    ],
+    "answerHash": "885d28c7dd378152",
+    "explanation": "本課介紹風俗、信仰、道德與法律四類規範。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_22",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "為什麼社會需要生活規範？",
+    "options": [
+      "限制人們一切行動與想法",
+      "維持秩序、減少衝突並保障權益",
+      "讓日常生活變得單調又缺乏變化",
+      "純粹為了增加學校段考的命題內容"
+    ],
+    "answerHash": "63b69f64f581b2d7",
+    "explanation": "規範能維持秩序並保障每個人的權益。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_23",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "土地公廟常見於臺灣鄉里，主要象徵什麼？",
+    "options": [
+      "守護地方並保佑平安",
+      "社區舉辦運動競賽的場地",
+      "地方政府徵收稅金的辦公處",
+      "提供全村免費上網的圖書館"
+    ],
+    "answerHash": "e4ac35418bf5e971",
+    "explanation": "土地公是守護鄉里的神明，象徵保佑平安。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z6_24",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "下列哪一種態度最符合宗教信仰的精神？",
+    "options": [
+      "只求神明保佑卻不願幫助他人",
+      "心存善念並樂於行善助人",
+      "嘲笑與自己不同信仰的同學",
+      "利用宗教名義欺負弱勢的鄰居"
+    ],
+    "answerHash": "dc89d233ba733045",
+    "explanation": "信仰的核心是善念與行善，也要尊重他人信仰。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z6_25",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "面對不同宗教信仰的人，我們應該怎麼做？",
+    "options": [
+      "強迫別人跟自己一樣",
+      "尊重彼此的信仰自由",
+      "嘲笑對方",
+      "禁止對方拜拜"
+    ],
+    "answerHash": "5b5016364c01c555",
+    "explanation": "每個人都有信仰自由，應互相尊重。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z6_26",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "下列哪一個節日與「慎終追遠」最有關？",
+    "options": [
+      "中秋節",
+      "清明節",
+      "端午節",
+      "兒童節"
+    ],
+    "answerHash": "31177bb3fede1c91",
+    "explanation": "清明掃墓祭祖，表達慎終追遠的心意。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_27",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "端午節划龍舟、吃粽子的由來與下列何者有關？",
+    "options": [
+      "紀念屈原",
+      "慶祝豐收",
+      "迎接新年",
+      "祭拜土地公"
+    ],
+    "answerHash": "f841e1831e596f83",
+    "explanation": "端午習俗與紀念屈原有關。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_28",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "風俗習慣的形成，通常來自於什麼？",
+    "options": [
+      "政府短期發布的緊急行政命令",
+      "人們長期共同生活累積的習慣",
+      "立法院每年定期表決的法條",
+      "外國旅遊手冊強制的觀光規定"
+    ],
+    "answerHash": "19ba8b5ba7d0d921",
+    "explanation": "風俗是人們長期生活累積、代代相傳的習慣。",
+    "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z6_29",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "下列哪一項是科技改變禮俗的例子？",
+    "options": [
+      "用手機傳電子喜帖",
+      "用毛筆書寫傳統對聯",
+      "步行前往社區廟宇祈福",
+      "用現金向攤販購買供品"
+    ],
+    "answerHash": "ddcdd56580410830",
+    "explanation": "電子喜帖是科技改變傳統禮俗的例子。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z6_30",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上第四單元第一課",
+    "difficulty": 2,
+    "stem": "面對科技帶來的新做法，我們應該抱持什麼態度？",
+    "options": [
+      "完全拒絕所有新科技進入傳統文化",
+      "善用便利並保留傳統心意禮儀",
+      "只追求數位便利而放棄一切傳統禮儀",
+      "盲目跟隨網路流行而不思考背後意義"
+    ],
+    "answerHash": "636e969b97d83a65",
+    "explanation": "善用科技的便利，也要保留傳統的心意。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z1_06",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上題庫",
+    "difficulty": 2,
+    "stem": "爸爸收到同事傳來的「電子喜帖」，小美好奇問：「為什麼不用紙本喜帖呢？」請問爸爸怎麼回答最恰當？",
+    "options": [
+      "使用電子喜帖更環保又方便",
+      "因為這是自古流傳的傳統習俗",
+      "因為要遵守法律的強制規定",
+      "因為國家政策禁止印製紙本"
+    ],
+    "answerHash": "e670a0d8f4808fc4",
+    "explanation": "科技發展改變了傳統活動形式，電子喜帖讓寄送與統計更便利，也減少紙張浪費。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z1_10",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上題庫",
+    "difficulty": 2,
+    "stem": "社會規範在日常生活中發揮了許多作用，下列有關社會規範的敘述，哪一個「錯誤」？",
+    "options": [
+      "宗教信仰無法約束人們的行為",
+      "風俗習慣會受到科技發展而改變形式",
+      "道德能指引人們表現誠實、助人與公德心",
+      "法律透過強制力維持社會秩序"
+    ],
+    "answerHash": "9b6498ff42f811d3",
+    "explanation": "宗教信仰同樣能藉由教義與敬畏之心約束人們的行為，並非無法約束。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z1_11",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上題庫",
+    "difficulty": 2,
+    "stem": "有關科技發展對社會規範帶來的影響，下列哪一項敘述「錯誤」？",
+    "options": [
+      "會影響風俗習慣和宗教信仰的活動形式",
+      "讓傳統活動變得更方便與省時",
+      "可能減少了人們之間的實體互動",
+      "使道德成為唯一具有強制力的社會規範"
+    ],
+    "answerHash": "f787584d05da364c",
+    "explanation": "目前唯一具有強制力的社會規範仍然是「法律」，而非道德。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z1_12",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上題庫",
+    "difficulty": 2,
+    "stem": "關於各種社會規範的敘述，下列哪一項「錯誤」？",
+    "options": [
+      "風俗習慣會受到自然環境與文化的影響",
+      "參與宗教活動時，要遵守相關規定和禮儀",
+      "道德是唯一具有強制力的社會規範",
+      "立法機關可透過修訂法律來守護用路人權益"
+    ],
+    "answerHash": "43c1084c2ceece69",
+    "explanation": "唯一具有強制力的社會規範是「法律」；道德主要是依靠良心與社會輿論約束。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z1_13",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上題庫",
+    "difficulty": 2,
+    "stem": "關於現代社會中各種社會規範的運作，下列哪一項敘述「正確」？",
+    "options": [
+      "社會規範會因為科技發展而完全失去約束力",
+      "社會規範能幫助大家減少衝突、維持社會秩序",
+      "只要不違法就一定合乎道德，不會受譴責",
+      "參加宗教活動時，不需要遵守任何禮儀"
+    ],
+    "answerHash": "9d9f39034c0b6f66",
+    "explanation": "科技只會改變活動形式，並不會讓社會規範失去約束力；社會規範共同維持著秩序與和諧。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z1_14",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上題庫",
+    "difficulty": 2,
+    "stem": "班上同學來自不同縣市與族群，過年祭祀儀式與圍爐菜餚各有差異。當生活習慣不同時，社會規範能發揮什麼作用？",
+    "options": [
+      "提供相處依據，減少衝突並維持秩序",
+      "規定所有家庭只能採用同一種過年儀式",
+      "要求少數族群完全放棄原有的傳統習俗",
+      "單靠國家法律處罰生活習慣不同的人們"
+    ],
+    "answerHash": "c187129ffda0a828",
+    "explanation": "尊重多元風俗習慣的同時，社會規範能提供共同相處的依據，減少衝突並維持社會秩序。",
+    "landmarkId": "lm_online_ritual"
+  },
+  {
+    "id": "u4_z1_17",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上課本 P.80",
+    "difficulty": 2,
+    "stem": "現代廟宇推動「減香、減金」與環保金爐，兼顧傳統敬神心意與空氣品質，這展現了傳統風俗信仰的哪種態度？",
+    "options": [
+      "隨時代與環境需求適度調整做法",
+      "打算逐步廢除所有的傳統宗教信仰",
+      "規定民眾今後不得再走進實體廟宇",
+      "用電子遊戲完全取代傳統的祭祀禮儀"
+    ],
+    "answerHash": "230569cb3ddd512d",
+    "explanation": "在保留敬意與文化核心的前提下，配合環保減碳調整儀式，能讓傳統信仰永續流傳。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z1_18",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上課本 P.81",
+    "difficulty": 2,
+    "stem": "面對親友傳來的數位電子喜帖與線上婚禮直播連結，下列哪一種態度最符合現代社會的禮儀與規範？",
+    "options": [
+      "誠心回覆出席並送上祝福",
+      "因為不是紙本就當作沒收到而忽略",
+      "未經同意將私密婚禮連結轉發網友",
+      "要求新人一定要補寄昂貴的紙本喜帖"
+    ],
+    "answerHash": "1157251d3f55dce9",
+    "explanation": "形式雖然數位化，但親友邀請的誠意與祝福的心意不變，仍應遵守禮貌與隱私尊重。",
+    "landmarkId": "lm_e_invite"
+  },
+  {
+    "id": "u4_z1_19",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上課本 P.80-81",
+    "difficulty": 3,
+    "stem": "為什麼在現代法律已經很完善的情況下，社會依然需要「風俗習慣」與「宗教信仰」？",
+    "options": [
+      "凝聚認同、安定人心並彌補法律不足",
+      "因為國家法律完全無法規範任何犯罪行為",
+      "因為宗教信仰比國家法律更具強制處罰力",
+      "因為風俗習慣每天都能對違規者強制罰款"
+    ],
+    "answerHash": "1cb0487678bc19ae",
+    "explanation": "法律是最低限度的強制規範，而風俗與信仰能凝聚情感、撫慰人心與自律，兩者相輔相成。",
+    "landmarkId": "lm_god_wall"
+  },
+  {
+    "id": "u4_z1_20",
+    "zoneId": "zone_4_1_customs",
+    "source": "翰林六上課本 P.80-81",
+    "difficulty": 1,
+    "stem": "是非題：科技發展雖然讓「線上祭祖」、「電子喜帖」等新方式出現，但人們對祖先與親友的敬意與祝福本質並沒有改變。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "15df30cd7b37f025",
+    "explanation": "科技改變的是「進行方式」，背後感恩追思與傳遞祝福的文化精神依然延續。",
+    "landmarkId": "lm_online_tomb"
   }
 ];
 
