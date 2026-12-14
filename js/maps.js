@@ -439,7 +439,7 @@
         '########################',
         '#TT....pppppppp....TT..#',
         '#T.....p......p.....T..#',
-        '#P.S...p..TT..p....pppp#',
+        '#P.S...p..TT..p....pppP#',
         '#ppppppp......ppppp....#',
         '#p.....p..........p....#',
         '#p..,,.p...,,.....ppppp#',
@@ -454,14 +454,16 @@
         '########################'
       ],
       spawn: { x: 2, y: 3 },
-      returnSpawn: { x: 2, y: 3 },
+      returnSpawn: { x: 21, y: 3 },
       shopSpot: { x: 3, y: 3, label: '廟埕補給攤' },
       portals: {
         prevZone: 'zone_5_future',
         prevTrigger: { x: 1, y: 3 },
-        nextZone: null,
-        nextTrigger: null,
-        requiresBoss: true
+        nextZone: 'zone_4_2_morals_law',
+        nextTrigger: { x: 22, y: 3 },
+        requiresBoss: true,
+        comingSoonTitle: '4-2 道德與法律',
+        comingSoonMsg: '🏛️ 通往第四單元第二張地圖「4-2 道德與法律」的傳送門已解除封印！下一關正在籌備製作中，敬請期待！'
       },
       landmarkPlacements: [
         { spriteKey: 'lm_god_wall', idHint: 'lm_god_wall', tileX: 16, tileY: 2, wTiles: 2, hTiles: 2 },
@@ -524,7 +526,13 @@
       return { direction: 'prev', targetZone: p.prevZone, requiresBoss: false };
     }
     if (p.nextTrigger && p.nextTrigger.x === tx && p.nextTrigger.y === ty && p.nextZone) {
-      return { direction: 'next', targetZone: p.nextZone, requiresBoss: !!p.requiresBoss };
+      return {
+        direction: 'next',
+        targetZone: p.nextZone,
+        requiresBoss: !!p.requiresBoss,
+        comingSoonTitle: p.comingSoonTitle || '',
+        comingSoonMsg: p.comingSoonMsg || ''
+      };
     }
     return null;
   }

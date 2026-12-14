@@ -2477,7 +2477,7 @@
       const latch = state.lockedPortalLatch;
       const zDefLatch = getZoneDef(state.zoneId);
       const bossDefeatedNow = zDefLatch && state.defeatedBosses.indexOf(zDefLatch.bossId) !== -1;
-      if (latch.zoneId !== state.zoneId || bossDefeatedNow || Math.hypot(state.px - latch.x, state.py - latch.y) > 1.3) {
+      if (latch.zoneId !== state.zoneId || (!latch.isComingSoon && bossDefeatedNow) || Math.hypot(state.px - latch.x, state.py - latch.y) > 1.3) {
         state.lockedPortalLatch = null;
       }
     }
@@ -2499,6 +2499,19 @@
             }
             return;
           }
+        }
+        if (portal.direction === 'next' && !window.U3_MAPS.ZONES[portal.targetZone]) {
+          const zMapNow = window.U3_MAPS.getZoneMap(state.zoneId);
+          const ptx = (zMapNow.portals && zMapNow.portals.nextTrigger) ? zMapNow.portals.nextTrigger.x : Math.round(state.px);
+          const pty = (zMapNow.portals && zMapNow.portals.nextTrigger) ? zMapNow.portals.nextTrigger.y : Math.round(state.py);
+          const alreadyLatched = state.lockedPortalLatch && state.lockedPortalLatch.zoneId === state.zoneId && state.lockedPortalLatch.x === ptx && state.lockedPortalLatch.y === pty;
+          state.stepProtectUntil = Date.now() + 1200;
+          bounceHeroFromLockedPortal(zMapNow, ptx, pty);
+          if (!alreadyLatched) {
+            state.lockedPortalLatch = { zoneId: state.zoneId, x: ptx, y: pty, isComingSoon: true };
+            openDialog(portal.comingSoonTitle || '下一關傳送門', [portal.comingSoonMsg || '🏛️ 下一張冒險地圖正在籌備製作中，敬請期待！']);
+          }
+          return;
         }
         enterZone(portal.targetZone, portal.direction === 'prev' ? 'return' : 'next');
         return;
@@ -3320,6 +3333,39 @@
         ctx.lineWidth = 3;
         ctx.strokeText('需擊敗魔王', pcx, pcy + DRAW_TILE * 0.48);
         ctx.fillText('需擊敗魔王', pcx, pcy + DRAW_TILE * 0.48);
+        ctx.restore();
+      } else if (zMap.portals.nextZone && !window.U3_MAPS.ZONES[zMap.portals.nextZone]) {
+        const ntx = zMap.portals.nextTrigger.x;
+        const nty = zMap.portals.nextTrigger.y;
+        const pcx = (ntx - camX) * DRAW_TILE + DRAW_TILE / 2;
+        const pcy = (nty - camY) * DRAW_TILE + DRAW_TILE / 2;
+        const pulse = 0.75 + Math.sin(nowMs / 220) * 0.22;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, ' + pulse.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(pcx, pcy, DRAW_TILE * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.9)';
+        ctx.lineWidth = 2.2;
+        ctx.arc(pcx, pcy, DRAW_TILE * 0.54, nowMs / 500, nowMs / 500 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🏛️', pcx, pcy - 2);
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#FEF08A';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.lineWidth = 3;
+        const nextLabel = (zMap.portals.comingSoonTitle || '下一關') + '（籌備中）';
+        ctx.strokeText(nextLabel, pcx, pcy + DRAW_TILE * 0.48);
+        ctx.fillText(nextLabel, pcx, pcy + DRAW_TILE * 0.48);
         ctx.restore();
       }
     }
