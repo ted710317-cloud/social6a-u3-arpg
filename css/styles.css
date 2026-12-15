@@ -441,7 +441,7 @@ button, input, select, textarea {
 
 .skill-cancel-zone {
   position: absolute;
-  top: -44px;
+  top: -92px;
   left: 50%;
   transform: translateX(-50%) scale(0.82);
   z-index: 30;
@@ -1499,7 +1499,7 @@ button, input, select, textarea {
   .joycon-rail-badge, .keyboard-hint, #analogStatusPill, .joycon-prompt-pill { display: none !important; }
   .joycon-btn, .joycon-mini-btn { min-height: 32px; font-size: 0.72rem; padding: 3px 6px; }
   .switch-ab-cluster { width: var(--analog-base-size); height: var(--analog-base-size); }
-  .skill-cancel-zone { top: -36px; padding: 4px 10px; font-size: 0.7rem; }
+  .skill-cancel-zone { top: -78px; padding: 4px 10px; font-size: 0.7rem; }
   .joycon-bottom-pair { gap: 4px; }
   .btn-b-compact { padding: 3px 6px; font-size: 0.66rem; }
   .title-overlay { align-items: flex-start; padding: 4px; }
@@ -1653,7 +1653,7 @@ button, input, select, textarea {
   .joycon-mini-btn { width: 100%; min-height: 34px; font-size: 0.74rem; padding: 4px 6px; }
   .analog-joystick { padding: 2px; gap: 0; }
   .switch-ab-cluster { width: var(--analog-base-size); height: var(--analog-base-size); }
-  .skill-cancel-zone { top: -36px; padding: 4px 10px; font-size: 0.7rem; }
+  .skill-cancel-zone { top: -78px; padding: 4px 10px; font-size: 0.7rem; }
   .joycon-bottom-pair { gap: 4px; }
   .btn-b-compact { padding: 3px 6px; font-size: 0.66rem; }
 

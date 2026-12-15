@@ -5127,12 +5127,12 @@
           if (skillCancelZone) {
             skillCancelZone.classList.add('is-visible');
             const cRect = skillCancelZone.getBoundingClientRect();
-            const pad = 16;
+            const pad = 10;
             if (cx >= cRect.left - pad && cx <= cRect.right + pad && cy >= cRect.top - pad && cy <= cRect.bottom + pad) {
               isCancel = true;
             }
           }
-          if (!isCancel && dy < -rect.height * 0.62 && Math.abs(dx) < rect.width * 0.75) {
+          if (!isCancel && dy < -rect.height * 1.15 && Math.abs(dx) < rect.width * 0.65) {
             isCancel = true;
           }
           state.aimSkill.canceling = isCancel;
