@@ -2106,6 +2106,21 @@
     return '';
   }
 
+  function renderTeacherClassChips(classes, activeCc) {
+    const bar = document.getElementById('teacherClassChipsBar');
+    if (!bar) return;
+    const list = Array.isArray(classes) ? classes : [];
+    if (!list.length) {
+      bar.innerHTML = '<span class="teacher-chips-label">🚪 已登入班級房間：</span><span class="teacher-chips-empty">尚無班級登入紀錄</span>';
+      return;
+    }
+    bar.innerHTML = '<span class="teacher-chips-label">🚪 已登入班級房間（點擊切換）：</span>' +
+      list.map(function (c) {
+        const isActive = c.classCode === activeCc;
+        return '<button type="button" class="teacher-class-chip' + (isActive ? ' is-active' : '') + '" data-teacher-class="' + escapeHtml(c.classCode) + '">🏫 ' + escapeHtml(c.classCode) + ' 班 <span class="teacher-chip-count">' + c.studentCount + '人</span></button>';
+      }).join('');
+  }
+
   function renderTeacherDashBody(students, teacherCc) {
     const body = document.getElementById('teacherDashBody');
     if (!body) return;
@@ -2325,9 +2340,19 @@
           '<input id="teacherClassInput" class="dq-input" type="text" maxlength="8" value="' + escapeHtml(teacherCc) + '" placeholder="如 607、601">' +
           '<button type="button" class="dq-btn dq-btn-primary" id="teacherLoadClassBtn" style="min-height:38px;padding:6px 12px;">🔍 切換班級</button>' +
         '</div>' +
+        '<div class="teacher-class-chips-bar" id="teacherClassChipsBar"><span class="teacher-chips-label">🚪 已登入班級房間：</span><span class="teacher-chips-loading">⏳ 偵測中…</span></div>' +
         buildTeacherPinBarHtml() +
         '<div id="teacherDashBody" style="padding:12px;text-align:center;">⏳ 正在從 Firebase 載入 ' + escapeHtml(teacherCc) + ' 班進度…</div>';
 
+      if (Array.isArray(window.__U3_ACTIVE_CLASSES)) {
+        renderTeacherClassChips(window.__U3_ACTIVE_CLASSES, teacherCc);
+      }
+      if (window.U3_SAVE && typeof window.U3_SAVE.loadActiveClassesOnce === 'function') {
+        window.U3_SAVE.loadActiveClassesOnce().then(function (classes) {
+          window.__U3_ACTIVE_CLASSES = classes;
+          if (state.modalType === 'teacher') renderTeacherClassChips(classes, teacherCc);
+        });
+      }
       window.U3_SAVE.loadAllStudentsOnce(teacherCc).then(function (students) {
         window.__U3_LAST_STUDENTS = students;
         renderTeacherDashBody(students, teacherCc);
@@ -5743,6 +5768,10 @@
       } else if (id === 'teacherLoadClassBtn') {
         const inp = document.getElementById('teacherClassInput');
         const nextCc = window.U3_SAVE ? window.U3_SAVE.resolveClassCode(inp ? inp.value : '607') : '607';
+        state.teacherClassCode = nextCc;
+        renderModal();
+      } else if (target.hasAttribute('data-teacher-class')) {
+        const nextCc = window.U3_SAVE ? window.U3_SAVE.resolveClassCode(target.getAttribute('data-teacher-class')) : '607';
         state.teacherClassCode = nextCc;
         renderModal();
       } else if (id === 'teacherUnlockPinBtn') {

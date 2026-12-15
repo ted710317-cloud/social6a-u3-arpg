@@ -596,6 +596,74 @@
     });
   }
 
+  function loadActiveClassesOnce() {
+    const classSeats = {};
+    function addSeat(cc, rawSeat) {
+      const code = resolveClassCode(cc);
+      const seat = normalizeSeatNo(rawSeat);
+      if (!code || !seat) return;
+      if (!classSeats[code]) classSeats[code] = new Set();
+      classSeats[code].add(seat);
+    }
+
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf(LOCAL_PREFIX) === 0) {
+          addSeat(DEFAULT_CLASS, k.slice(LOCAL_PREFIX.length));
+        } else if (k.indexOf(LOCAL_CLASS_PREFIX) === 0) {
+          const rest = k.slice(LOCAL_CLASS_PREFIX.length);
+          const sep = rest.indexOf('_');
+          if (sep > 0) addSeat(rest.slice(0, sep), rest.slice(sep + 1));
+        }
+      }
+    } catch (_err) {}
+
+    function toSortedClasses() {
+      return Object.keys(classSeats)
+        .filter(function (cc) { return classSeats[cc] && classSeats[cc].size > 0; })
+        .map(function (cc) { return { classCode: cc, studentCount: classSeats[cc].size }; })
+        .sort(function (a, b) {
+          return a.classCode.localeCompare(b.classCode, undefined, { numeric: true });
+        });
+    }
+
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(toSortedClasses());
+
+    return Promise.all([
+      db.ref(RTDB_STUDENTS_PATH).once('value').catch(function () { return null; }),
+      db.ref(RTDB_CLASSES_PREFIX).once('value').catch(function () { return null; })
+    ]).then(function (snaps) {
+      const defSnap = snaps[0];
+      const clsSnap = snaps[1];
+      const defVal = defSnap && typeof defSnap.val === 'function' ? defSnap.val() : null;
+      if (defVal && typeof defVal === 'object') {
+        Object.keys(defVal).forEach(function (k) {
+          const rec = defVal[k];
+          if (rec && typeof rec === 'object') addSeat(DEFAULT_CLASS, rec.seatNo || k);
+        });
+      }
+      const clsVal = clsSnap && typeof clsSnap.val === 'function' ? clsSnap.val() : null;
+      if (clsVal && typeof clsVal === 'object') {
+        Object.keys(clsVal).forEach(function (rawCc) {
+          const node = clsVal[rawCc];
+          const students = node && node.students;
+          if (students && typeof students === 'object') {
+            Object.keys(students).forEach(function (k) {
+              const rec = students[k];
+              if (rec && typeof rec === 'object') addSeat(rawCc, rec.seatNo || k);
+            });
+          }
+        });
+      }
+      return toSortedClasses();
+    }).catch(function () {
+      return toSortedClasses();
+    });
+  }
+
   function exportClassCsv(students, classCode, includePin) {
     const cc = resolveClassCode(classCode);
     const headers = ['班級', '座號'];
@@ -675,6 +743,7 @@
     exportSaveCode: exportSaveCode,
     importSaveCode: importSaveCode,
     loadAllStudentsOnce: loadAllStudentsOnce,
+    loadActiveClassesOnce: loadActiveClassesOnce,
     exportClassCsv: exportClassCsv,
     resetStudentSave: resetStudentSave
   };
