@@ -262,6 +262,7 @@
     resetAnalog: null,
     resetSkillAim: null,
     suppressBtnAClickUntil: 0,
+    magicBurstAnim: null,
     aimSkill: { active: false, aiming: false, moved: false, canceling: false, angle: Math.PI / 2, dx: 0, dy: 1 }
   };
 
@@ -1289,10 +1290,20 @@
     if (hpVal) hpVal.textContent = state.hp + ' / ' + maxHp;
     renderHeartsHUD();
 
+    const magicPct = Math.min(100, Math.max(0, Math.floor(Number(state.magic || 0))));
+    const magicReady = magicPct >= 100;
     const mFill = document.getElementById('magicBarFill');
     const mVal = document.getElementById('magicValueText');
-    if (mFill) mFill.style.width = Math.min(100, state.magic) + '%';
-    if (mVal) mVal.textContent = Math.min(100, state.magic) + '%';
+    const mBox = document.getElementById('hudMagicBox');
+    const mBtn = document.getElementById('magicBurstBtn');
+    if (mFill) mFill.style.width = magicPct + '%';
+    if (mVal) mVal.textContent = magicReady ? '100% 就緒!' : (magicPct + '%');
+    if (mBox) mBox.classList.toggle('is-ready', magicReady);
+    if (mBtn) {
+      mBtn.disabled = !magicReady;
+      mBtn.classList.toggle('is-ready', magicReady);
+      mBtn.textContent = magicReady ? '⚡ 施放聚氣衝擊波 (Q)' : ('⚡ 聚氣必殺 ' + magicPct + '%');
+    }
 
     const wIcon = document.getElementById('hudWeaponIcon');
     if (wIcon) {
@@ -3503,6 +3514,75 @@
     });
   }
 
+  function triggerMagicBurst() {
+    if (!state.started || state.battle || state.modalType || state.dialog || state.activeLandmark || state.worldIntroActive || state.unit4PortalOpen) return;
+    if ((state.magic || 0) < 100) {
+      showToast('⚡ 聚氣尚在累積中（目前 ' + Math.floor(state.magic || 0) + '%），答對 4 題集滿 100% 即可施放！');
+      return;
+    }
+    const now = performance.now();
+    state.magic = 0;
+    state.magicBurstAnim = { x: state.px, y: state.py, bornMs: now, until: now + 620 };
+    state.invulnUntil = Math.max(state.invulnUntil, now + 900);
+
+    const maxHp = getMaxHp();
+    const prevHp = state.hp;
+    state.hp = Math.min(maxHp, state.hp + 20);
+    const healed = state.hp - prevHp;
+    spawnFloatText(state.px, state.py - 0.75, healed > 0 ? ('+' + healed + ' ❤️ 聚氣回血!') : '⚡ 聚氣清場衝擊波!', '#FACC15');
+
+    AudioEngine.playLevelUp();
+    AudioEngine.playSlash();
+
+    const burstRange = 3.2;
+    state.zoneProps.forEach(function (p) {
+      if (!p.cut && Math.hypot(p.x - state.px, p.y - state.py) <= burstRange) {
+        cutPropBySlash(p, now);
+      }
+    });
+
+    if (Array.isArray(state.enemyProjectiles)) {
+      state.enemyProjectiles = state.enemyProjectiles.filter(function (pr) {
+        return Math.hypot(pr.x - state.px, pr.y - state.py) > 3.6;
+      });
+    }
+
+    let clearedMobs = 0;
+    let stunnedMobs = 0;
+    state.zoneMonsters.forEach(function (m) {
+      if (m.defeated) return;
+      const dist = Math.hypot(m.x - state.px, m.y - state.py);
+      if (dist <= burstRange) {
+        if (m.noQuiz) {
+          hitMonsterByAttack(m, 999);
+          clearedMobs += 1;
+        } else {
+          m.slowUntil = now + 4000;
+          const dx = m.x - state.px;
+          const dy = m.y - state.py;
+          const d = Math.hypot(dx, dy) || 1;
+          const pushX = m.x + (dx / d) * 0.85;
+          const pushY = m.y + (dy / d) * 0.85;
+          if (!m.isBoss && window.U3_MAPS && window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pushX), Math.round(pushY))) {
+            m.x = pushX;
+            m.y = pushY;
+          }
+          spawnFloatText(m.x, m.y - 0.65, '⚡ 震懾緩速 4s!', '#38BDF8');
+          stunnedMobs += 1;
+        }
+      }
+    });
+
+    const parts = [];
+    if (clearedMobs > 0) parts.push('清除 ' + clearedMobs + ' 隻小怪');
+    if (stunnedMobs > 0) parts.push('震懾 ' + stunnedMobs + ' 隻守護怪');
+    if (healed > 0) parts.push('回復 1 顆愛心');
+    showToast('⚡ 聚氣清場衝擊波！' + (parts.length ? parts.join('、') + '！' : '周圍敵彈與障礙已清除！'));
+
+    updateHud();
+    saveProgress(false);
+  }
+
   function handleActionA() {
     if (state.dialog) { advanceDialog(); return; }
     if (state.activeLandmark) {
@@ -4347,6 +4427,49 @@
       ctx.beginPath();
       ctx.arc(cx4, cy4, waveR, sa4.angle - spread * 0.9, sa4.angle + spread * 0.9);
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // 9.8 ⚡ 主動聚氣清場衝擊波（3 格金色電光震波）
+    if (state.magicBurstAnim && nowMs < state.magicBurstAnim.until) {
+      const mb = state.magicBurstAnim;
+      const progB = Math.min(1, Math.max(0, (nowMs - mb.bornMs) / (mb.until - mb.bornMs)));
+      const cxB = Math.round((mb.x - camX) * DRAW_TILE + DRAW_TILE / 2);
+      const cyB = Math.round((mb.y - camY) * DRAW_TILE + DRAW_TILE / 2);
+      const maxR = DRAW_TILE * 3.2;
+      const curR = Math.max(12, maxR * Math.pow(progB, 0.72));
+      ctx.save();
+      const grad = ctx.createRadialGradient(cxB, cyB, curR * 0.15, cxB, cyB, curR);
+      grad.addColorStop(0, 'rgba(250, 204, 21, 0)');
+      grad.addColorStop(0.65, 'rgba(250, 204, 21, ' + ((1 - progB) * 0.28).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cxB, cyB, curR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 1 - progB;
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 14 * (1 - progB * 0.45);
+      ctx.beginPath();
+      ctx.arc(cxB, cyB, curR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 6 * (1 - progB * 0.4);
+      ctx.beginPath();
+      ctx.arc(cxB, cyB, Math.max(8, curR * 0.82), 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4 + progB * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(cxB + Math.cos(ang) * (curR * 0.42), cyB + Math.sin(ang) * (curR * 0.42));
+        ctx.lineTo(cxB + Math.cos(ang) * curR, cyB + Math.sin(ang) * curR);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -5284,6 +5407,9 @@
         if (state.started && !state.battle && !state.modalType) { ev.preventDefault(); handleActionA(); }
       } else if ((ev.code === 'KeyE' || ev.key === 'e' || ev.key === 'E') && state.started && !state.battle) {
         openModal('equip');
+      } else if ((ev.code === 'KeyQ' || ev.key === 'q' || ev.key === 'Q') && state.started && !state.battle && !state.modalType && !state.dialog) {
+        ev.preventDefault();
+        triggerMagicBurst();
       } else if (ev.code === 'Escape' && state.modalType) {
         closeModal();
       } else if (ev.code === 'Escape' && window.U3_TEST_MODE) {
@@ -5647,6 +5773,10 @@
       else if (id === 'landmarkTtsBtn' && state.activeLandmark) {
         speakText(state.activeLandmark.title + '。' + state.activeLandmark.summary + '。優點：' + state.activeLandmark.pros + '。挑戰：' + state.activeLandmark.cons);
       } else if (id === 'dialogTtsBtn' && state.dialog) speakText(state.dialog.pages[state.dialog.idx]);
+      else if (id === 'magicBurstBtn' || target.closest('#hudMagicBox')) {
+        triggerMagicBurst();
+        blurActiveControl();
+      }
       else if (id === 'audioToggleBtn') { AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled; target.textContent = AudioEngine.sfxEnabled ? '🔊 音效開' : '🔇 音效關'; blurActiveControl(); }
       else if (id === 'bgmToggleBtn') {
         AudioEngine.bgmEnabled = !AudioEngine.bgmEnabled;

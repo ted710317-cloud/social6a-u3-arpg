@@ -511,6 +511,45 @@ button, input, select, textarea {
 }
 .btn-b-compact:hover { background: linear-gradient(180deg, #17AB9C 0%, #0D615B 100%); border-color: #FEF08A; }
 
+@keyframes magicReadyPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55), 0 0 12px rgba(250, 204, 21, 0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.7), 0 0 20px rgba(250, 204, 21, 0.85); }
+}
+.zelda-hud-magic.is-ready {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 2px 5px;
+  margin: -2px -5px;
+  animation: magicReadyPulse 1.3s ease-in-out infinite;
+}
+.zelda-hud-magic.is-ready .zelda-magic-label {
+  color: #FEF08A;
+}
+.magic-burst-btn {
+  width: 100%;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border-color: rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.65);
+  color: rgba(248, 250, 252, 0.55);
+  transition: transform 0.12s ease, box-shadow 0.14s ease;
+}
+.magic-burst-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+.magic-burst-btn.is-ready {
+  cursor: pointer;
+  opacity: 1;
+  background: linear-gradient(180deg, #FACC15 0%, #D97706 100%);
+  border-color: #FEF08A;
+  color: #1A140A;
+  animation: magicReadyPulse 1.3s ease-in-out infinite;
+}
+.magic-burst-btn.is-ready:hover {
+  transform: translateY(-1px);
+}
+
 /* ==========================================================================
    4. 頂部列 & 狀態欄
    ========================================================================== */
