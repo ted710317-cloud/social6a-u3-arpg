@@ -4951,9 +4951,31 @@
     }).join('');
   }
 
+  let openingVideoUnlockHandler = null;
+  function clearOpeningVideoUnlock() {
+    const ov = document.getElementById('openingVideoOverlay');
+    if (ov && openingVideoUnlockHandler) {
+      ov.removeEventListener('pointerdown', openingVideoUnlockHandler);
+    }
+    openingVideoUnlockHandler = null;
+  }
+
+  function syncOpeningVideoSoundBtn(autoBlocked) {
+    const video = document.getElementById('openingVideoEl');
+    const unmuteBtn = document.getElementById('unmuteOpeningVideoBtn');
+    if (!unmuteBtn || !video) return;
+    unmuteBtn.classList.remove('hidden');
+    if (video.muted) {
+      unmuteBtn.textContent = autoBlocked ? '🔇 瀏覽器暫時靜音（點此開聲）' : '🔇 已靜音（點此開聲）';
+    } else {
+      unmuteBtn.textContent = '🔊 聲音開（點此靜音）';
+    }
+  }
+
   function closeOpeningVideo() {
     const ov = document.getElementById('openingVideoOverlay');
     const video = document.getElementById('openingVideoEl');
+    clearOpeningVideoUnlock();
     state.openingVideoOpen = false;
     if (video) {
       try { video.pause(); video.currentTime = 0; } catch (_e) {}
@@ -4973,9 +4995,9 @@
       return;
     }
 
+    clearOpeningVideoUnlock();
     state.openingVideoOpen = true;
     ov.classList.remove('hidden');
-    if (unmuteBtn) unmuteBtn.classList.add('hidden');
     if (playBtn) playBtn.classList.add('hidden');
     try { video.currentTime = 0; } catch (_e) {}
 
@@ -4990,13 +5012,25 @@
 
     video.muted = false;
     video.volume = 1;
+    syncOpeningVideoSoundBtn(false);
     let playPromise;
     try { playPromise = video.play(); } catch (err) { playPromise = Promise.reject(err); }
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(function () {
-        // 瀏覽器阻擋有聲自動播放時，自動降級為靜音自動播放＋顯示「點擊開啟聲音」
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(function () {
+        syncOpeningVideoSoundBtn(false);
+      }).catch(function () {
+        // 瀏覽器阻擋首次有聲自動播放時，暫時靜音播放並於點選畫面任意處時自動開聲
         video.muted = true;
-        if (unmuteBtn) unmuteBtn.classList.remove('hidden');
+        syncOpeningVideoSoundBtn(true);
+        openingVideoUnlockHandler = function (ev) {
+          if (ev.target && ev.target.closest('#unmuteOpeningVideoBtn, #skipOpeningVideoBtn, #playOpeningVideoBtn')) return;
+          clearOpeningVideoUnlock();
+          video.muted = false;
+          video.volume = 1;
+          video.play().catch(function () {});
+          syncOpeningVideoSoundBtn(false);
+        };
+        ov.addEventListener('pointerdown', openingVideoUnlockHandler);
         try {
           const mutedP = video.play();
           if (mutedP && typeof mutedP.catch === 'function') {
@@ -5686,23 +5720,27 @@
       else if (id === 'replayOpeningVideoBtn') startOpeningVideo(false);
       else if (id === 'unmuteOpeningVideoBtn') {
         const video = document.getElementById('openingVideoEl');
+        clearOpeningVideoUnlock();
         if (video) {
-          video.muted = false;
-          video.volume = 1;
-          video.play().catch(function () {});
+          video.muted = !video.muted;
+          if (!video.muted) {
+            video.volume = 1;
+            video.play().catch(function () {});
+          }
+          syncOpeningVideoSoundBtn(false);
         }
-        target.classList.add('hidden');
         const pb = document.getElementById('playOpeningVideoBtn');
         if (pb) pb.classList.add('hidden');
       } else if (id === 'playOpeningVideoBtn') {
         const video = document.getElementById('openingVideoEl');
-        const ub = document.getElementById('unmuteOpeningVideoBtn');
+        clearOpeningVideoUnlock();
         if (video) {
           video.muted = false;
           video.volume = 1;
+          syncOpeningVideoSoundBtn(false);
           video.play().catch(function () {
             video.muted = true;
-            if (ub) ub.classList.remove('hidden');
+            syncOpeningVideoSoundBtn(true);
             return video.play();
           }).catch(function () {});
         }
