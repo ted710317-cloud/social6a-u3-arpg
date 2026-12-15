@@ -2141,22 +2141,39 @@
       return;
     }
     const showPin = !!state.teacherPinUnlocked;
+    const totalBosses = Math.max(1, listFromCollection(getContent().BOSSES).length);
+    function fmtLastOnline(ts) {
+      const n = Number(ts || 0);
+      if (!n) return { short: '-', full: '' };
+      const d = new Date(n);
+      if (isNaN(d.getTime())) return { short: '-', full: '' };
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return {
+        short: mm + '/' + dd + ' ' + hh + ':' + mi,
+        full: d.toLocaleString('zh-TW', { hour12: false })
+      };
+    }
     const rowsHtml = list.map(function (st) {
       const p = st.progress || {};
       const acc = p.totalAnswered > 0 ? Math.round((p.totalCorrect / p.totalAnswered) * 100) + '%' : '-';
       const pinVal = showPin ? (getTeacherRowPin(st, teacherCc) || '未設定') : '';
+      const lastOnline = fmtLastOnline(st.updatedAt);
       return '<tr><td><strong>' + escapeHtml(st.displaySeat || st.seatNo) + '</strong></td>' +
         (showPin ? '<td class="teacher-pin-cell"><code>' + escapeHtml(pinVal) + '</code></td>' : '') +
         '<td>' + escapeHtml(getHeroDef(st.heroBuild.heroId).name) + '</td>' +
         '<td>Lv.' + (p.level || 1) + '</td>' +
         '<td>' + escapeHtml(getZoneDef(p.zone).name) + '</td>' +
         '<td>' + Object.keys(p.readLandmarks || {}).length + '</td>' +
-        '<td>' + (p.defeatedBosses || []).length + ' / 5</td>' +
-        '<td>' + acc + '</td></tr>';
+        '<td>' + (p.defeatedBosses || []).length + ' / ' + totalBosses + '</td>' +
+        '<td>' + acc + '</td>' +
+        '<td style="white-space:nowrap;" title="' + escapeHtml(lastOnline.full) + '">' + escapeHtml(lastOnline.short) + '</td></tr>';
     }).join('');
     body.innerHTML = '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號</th>' +
       (showPin ? '<th>🔑 PIN 碼</th>' : '') +
-      '<th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+      '<th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th><th>最後上線</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
   }
 
   function buildTeacherPinBarHtml() {
