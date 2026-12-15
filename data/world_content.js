@@ -74,9 +74,21 @@
       softCapLv: 14,
       requiredLandmarks: 4,
       bossId: "boss_dark_tudigong",
-      nextZoneId: null,
+      nextZoneId: "zone_4_2_law",
       themeColor: "#B45309",
-      portalDesc: "恭喜完成第四單元第一課「風俗與信仰」！下一張地圖「4-2 道德與法律」即將登場！"
+      portalDesc: "前往第四單元 4-2「道德與法律」，走進秩序街區，守護兒少權益！"
+    },
+    {
+      id: "zone_4_2_law",
+      order: 7,
+      name: "道德與法律",
+      subtitle: "道德自律、法律強制力與兒少權益守護",
+      softCapLv: 15,
+      requiredLandmarks: 4,
+      bossId: "boss_unbalanced_scale",
+      nextZoneId: null,
+      themeColor: "#1E40AF",
+      portalDesc: "恭喜完成第四單元第一課！道德與法律相輔相成，下一課即將登場！"
     }
   ];
 
@@ -240,7 +252,7 @@
       price: 1000,
       atkBonus: 9,
       hpBonus: 10,
-      desc: "傳說限定風屬性魔導杖！揮擊發射 3 個扇形蒼藍龍捲風（射程 6.5 格），橫掃敵群與障礙！",
+      desc: "傳說限定風屬性魔導杖！揮擊發射 2 個扇形蒼藍龍捲風（射程 6.5 格），橫掃敵群與障礙！",
       eduConcept: "風力再生能源與智慧調度：借鏡自然風能轉化潔淨電力，以科技調和效率與永續。",
       skillKey: "range_wind_tornado"
     },
@@ -425,6 +437,61 @@
       desc: "擊敗「暗黑土地公」限定掉落！T4 神兵，揮動時於四周 1 格發出 360° 金翠神光波，震擊身旁小怪與草叢木箱！",
       eduConcept: "敬畏與自律：守護鄉里的土地神杖提醒我們，即使無人看見也應遵守生活規範。",
       skillKey: "aoe_earth_pulse"
+    },
+    // --- 第四單元 4-2 魔王限定掉落【守序天平杖】(商店買不到) ---
+    {
+      id: "eq_wpn_order_scale_staff",
+      slot: "weapon",
+      name: "守序天平杖",
+      spriteKey: "eq_wpn_order_scale_staff",
+      tier: "魔王限定",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 8,
+      hpBonus: 30,
+      desc: "擊敗「失衡天平魔」限定掉落！T4 神兵，揮動時朝前方 2 格發出直線金藍秩序光束，貫穿小怪與草叢木箱！",
+      eduConcept: "守法是底線，公德是高度：天平杖提醒我們，秩序靠法律守護，也靠自律成就。",
+      skillKey: "line_order_beam"
+    },
+    // --- 第四單元 4-2 秩序補給攤販售【守序警察套裝】 ---
+    {
+      id: "eq_head_police_cap",
+      slot: "head",
+      name: "守序警帽",
+      spriteKey: "eq_head_police_cap",
+      tier: "秩序套裝",
+      price: 600,
+      atkBonus: 3,
+      hpBonus: 20,
+      desc: "深藍警帽配金色警徽與紅藍警示燈，答題時顯示題目分類標籤，幫你快速判斷考的是道德、法律還是兒少權益！",
+      eduConcept: "法律守護秩序：警察依法執行公務，維護社會秩序與人民權益。",
+      skillKey: "law_insight"
+    },
+    {
+      id: "eq_cape_police_uniform",
+      slot: "cape",
+      name: "正義警徽披風",
+      spriteKey: "eq_cape_police_uniform",
+      tier: "秩序套裝",
+      price: 700,
+      atkBonus: 2,
+      hpBonus: 40,
+      desc: "深藍正義披風配金色警徽與紅藍飾紋，巡邏守護讓地圖上小怪的擦撞與箭矢傷害減少 30%！",
+      eduConcept: "守法是底線：法律具有強制力，違反規定必須依法受罰。",
+      skillKey: "patrol_guard"
+    },
+    {
+      id: "eq_wpn_police_baton",
+      slot: "weapon",
+      name: "秩序警棍",
+      spriteKey: "eq_wpn_police_baton",
+      tier: "秩序套裝",
+      price: 800,
+      atkBonus: 8,
+      hpBonus: 10,
+      desc: "黑金警棍配藍色寶石，近戰揮擊發出 1 格藍紅秩序光波，額外 +4 傷害並讓小怪緩速 2.5 秒！",
+      eduConcept: "公德是高度：除了守法，主動禮讓與自律讓社會更美好。",
+      skillKey: "baton_stun"
     }
   ];
 
@@ -692,6 +759,63 @@
       pros: "突破時間與距離限制，讓行動不便或遠方信眾也能參與；同時減少交通碳排。",
       cons: "無論線上或實體參與宗教活動，都應遵守相關禮儀規範，並尊重不同宗教文化。",
       examTip: "臺灣是多元族群融合社會，尊重不同宗教信仰與風俗習慣才能減少衝突！"
+    },
+    // Zone 4-2: 道德與法律 (4)
+    {
+      id: "lm_white_line",
+      zoneId: "zone_4_2_law",
+      title: "白線停車公德牌",
+      category: "道德與公德心",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_white_line",
+      summary: "停車不壓白線、不擋住出入口與通道，即使沒有警察在場也自律配合，這是道德與公德心的表現。",
+      pros: "靠良心與自律維持秩序，讓公共空間順暢、人人方便，也減少糾紛。",
+      cons: "道德沒有國家強制處罰，少數人不守公德時，仍需要法律與管理來補強。",
+      examTip: "課本 P.82 重點：看到「沒人看見仍自律、不壓白線」就是道德與公德心！"
+    },
+    {
+      id: "lm_crosswalk",
+      zoneId: "zone_4_2_law",
+      title: "斑馬線禮讓號誌",
+      category: "法律與強制力",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_crosswalk",
+      summary: "駕駛行經斑馬線必須禮讓行人優先通行，不禮讓或闖紅燈依法受罰，展現法律的強制力。",
+      pros: "法律由政府依法制定公布，規則明確、具強制力，能有效保障行人安全與公共秩序。",
+      cons: "只怕罰單才守法的人，在沒警察時可能鬆懈，因此守法之外還需要公德心。",
+      examTip: "課本 P.83 重點：看到「罰款、強制、依法處罰」就是法律的強制力！"
+    },
+    {
+      id: "lm_child_guard",
+      zoneId: "zone_4_2_law",
+      title: "兒少守護站",
+      category: "兒少權益保障",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_child_guard",
+      summary: "《兒童及少年福利與權益保障法》保障兒少的生存、發展、受保護與參與等權益，也規範成人與業者不得侵害兒少。",
+      pros: "讓兒童與少年在安全的環境中成長，遭受虐待或侵害時能通報求助、獲得保護。",
+      cons: "保護也包含規範與限制，例如少年深夜出入特定場所受到限制，避免接觸不良環境。",
+      examTip: "課本 P.84-85 重點：兒少權法是「保護＋規範」，不是只有優待、沒有任何限制！"
+    },
+    {
+      id: "lm_venn_plaza",
+      zoneId: "zone_4_2_law",
+      title: "道德法律維恩廣場",
+      category: "道德與法律比較",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_venn_plaza",
+      summary: "廣場中央的維恩圖把道德與法律放在一起看：兩者都為了維護秩序、保障權益；不同的是道德靠自律、法律靠強制。",
+      pros: "分清相同與不同，面對情境題能正確判斷屬於道德、法律或兩者兼具。",
+      cons: "法律只是道德的最低限度，只守法不守公德，社會仍可能不便又冷漠。",
+      examTip: "課本 P.85 重點：比較題先找「相同目的」，再分「維持力量與違反後果」！"
     }
   ];
 
@@ -846,6 +970,42 @@
       coins: 52,
       isBoss: false,
       desc: "由過度焚香與紙錢濃煙凝聚的迷霧怪，需要環保減香與雲端祈福的新觀念來淨化！"
+    },
+    {
+      id: "mon_parking_bully",
+      zoneId: "zone_4_2_law",
+      name: "違停路霸怪",
+      spriteKey: "mon_parking_bully",
+      hp: 62,
+      atk: 32,
+      exp: 64,
+      coins: 54,
+      isBoss: false,
+      desc: "愛把車停在白線上擋住通道的路霸怪，最怕聽到「公德心」三個字。"
+    },
+    {
+      id: "mon_redlight_dasher",
+      zoneId: "zone_4_2_law",
+      name: "闖紅燈衝鋒怪",
+      spriteKey: "mon_redlight_dasher",
+      hp: 64,
+      atk: 33,
+      exp: 68,
+      coins: 56,
+      isBoss: false,
+      desc: "紅燈也硬衝的衝鋒怪，唯有「依法受罰」的法律強制力能讓它乖乖停下。"
+    },
+    {
+      id: "mon_rights_confuser",
+      zoneId: "zone_4_2_law",
+      name: "權益混淆怪",
+      spriteKey: "mon_rights_confuser",
+      hp: 66,
+      atk: 34,
+      exp: 72,
+      coins: 60,
+      isBoss: false,
+      desc: "把道德與法律攪在一起的混淆怪，維恩廣場的比較知識是它最大的弱點。"
     }
   ];
 
@@ -922,6 +1082,18 @@
       coins: 170,
       isBoss: true,
       desc: "被不守規範與環境濁氣影響的鄉里守護神，讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用風俗信仰知識喚醒祂！"
+    },
+    {
+      id: "boss_unbalanced_scale",
+      zoneId: "zone_4_2_law",
+      name: "失衡天平魔",
+      spriteKey: "boss_unbalanced_scale",
+      hp: 940,
+      atk: 38,
+      exp: 240,
+      coins: 185,
+      isBoss: true,
+      desc: "由「只怕罰單、不守公德」與「把兒少權益當兒戲」的失衡力量凝聚而成，讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用道德與法律知識讓天平恢復平衡！"
     }
   ];
 
@@ -951,6 +1123,58 @@
       lines: [
         "前方就是守護各區的 Boss 試煉場！不過先別急著硬闖——",
         "請先到地圖上點閱本區至少 2 座「📖 課本知識地標」，把發電廠或科技重點看懂後再挑戰魔王，命中弱點一刀更痛喔！"
+      ]
+    },
+    {
+      id: "npc_farmer_customs",
+      name: "廟埕耆老林伯伯",
+      roleTitle: "風俗信仰守護者",
+      zoneId: "zone_4_1_customs",
+      spriteKey: "npc_farmer",
+      portraitKey: "npc_farmer",
+      tipTag: "風俗與信仰",
+      lines: [
+        "來到紅磚廟埕啦！牆上那句「舉頭三尺有神明」，提醒我們沒人看見時也要自律、不亂丟垃圾。",
+        "現在清明可以線上祭祖、喜帖也能用電子版，方式變方便了，但感恩追思與祝福的心意可不能少喔！"
+      ]
+    },
+    {
+      id: "npc_supplier_customs",
+      name: "補給商阿福",
+      roleTitle: "廟埕補給攤",
+      zoneId: "zone_4_1_customs",
+      spriteKey: "npc_supplier",
+      portraitKey: "npc_supplier",
+      tipTag: "裝備與補血",
+      lines: [
+        "歡迎來到廟埕補給攤！讀完 4 座知識地標、清除小怪，才能解除暗黑土地公的防護罩。",
+        "答題容易失血的話，先買護盾或補血道具再挑戰魔王，比較穩喔！"
+      ]
+    },
+    {
+      id: "npc_guard_law",
+      name: "交通守護員阿勇",
+      roleTitle: "秩序街區把關者",
+      zoneId: "zone_4_2_law",
+      spriteKey: "npc_guard",
+      portraitKey: "npc_guard",
+      tipTag: "道德與法律",
+      lines: [
+        "前方是失衡天平魔的試煉場！先讀完 4 座知識地標、清除小怪，防護罩才會解除。",
+        "記住：停車不壓白線是公德心，斑馬線不禮讓行人會受罰——道德靠自律，法律有強制力！"
+      ]
+    },
+    {
+      id: "npc_supplier_law",
+      name: "補給商阿福",
+      roleTitle: "秩序補給攤",
+      zoneId: "zone_4_2_law",
+      spriteKey: "npc_supplier",
+      portraitKey: "npc_supplier",
+      tipTag: "裝備與補血",
+      lines: [
+        "歡迎來到秩序補給攤！兒少守護站那座地標很重要，兒少權法是「保護＋規範」喔。",
+        "挑戰失衡天平魔前，先確認愛心和裝備都準備好了嗎？"
       ]
     },
     {

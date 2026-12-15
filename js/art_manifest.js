@@ -196,6 +196,34 @@
         up: 'assets/sprites/equip/eq_wpn_earth_god_staff-up.png',
         right: 'assets/sprites/equip/eq_wpn_earth_god_staff-right.png',
       },
+      eq_wpn_order_scale_staff: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_order_scale_staff-down.png',
+        up: 'assets/sprites/equip/eq_wpn_order_scale_staff-up.png',
+        right: 'assets/sprites/equip/eq_wpn_order_scale_staff-right.png',
+      },
+      eq_head_police_cap: {
+        slot: 'head',
+        layer: 2,
+        down: 'assets/sprites/equip/eq_head_police_cap-down.png',
+        up: 'assets/sprites/equip/eq_head_police_cap-up.png',
+        right: 'assets/sprites/equip/eq_head_police_cap-right.png',
+      },
+      eq_cape_police_uniform: {
+        slot: 'cape',
+        layer: 0,
+        down: 'assets/sprites/equip/eq_cape_police_uniform-down.png',
+        up: 'assets/sprites/equip/eq_cape_police_uniform-up.png',
+        right: 'assets/sprites/equip/eq_cape_police_uniform-right.png',
+      },
+      eq_wpn_police_baton: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_police_baton-down.png',
+        up: 'assets/sprites/equip/eq_wpn_police_baton-up.png',
+        right: 'assets/sprites/equip/eq_wpn_police_baton-right.png',
+      },
       eq_off_shield: {
         slot: 'offhand',
         layer: 4,
@@ -275,6 +303,10 @@
       eq_cape_wind_mage: 'assets/sprites/icons/eq_cape_wind_mage.png',
       eq_wpn_wind_tornado_staff: 'assets/sprites/icons/eq_wpn_wind_tornado_staff.png',
       eq_wpn_earth_god_staff: 'assets/sprites/icons/eq_wpn_earth_god_staff.png',
+      eq_wpn_order_scale_staff: 'assets/sprites/icons/eq_wpn_order_scale_staff.png',
+      eq_head_police_cap: 'assets/sprites/icons/eq_head_police_cap.png',
+      eq_cape_police_uniform: 'assets/sprites/icons/eq_cape_police_uniform.png',
+      eq_wpn_police_baton: 'assets/sprites/icons/eq_wpn_police_baton.png',
     },
 
     NPC_SPRITES: {
@@ -320,6 +352,10 @@
       lm_online_tomb: 'assets/sprites/landmarks/lm_online_tomb.png',
       lm_e_invite: 'assets/sprites/landmarks/lm_e_invite.png',
       lm_online_ritual: 'assets/sprites/landmarks/lm_online_ritual.png',
+      lm_white_line: 'assets/sprites/landmarks/lm_white_line.png',
+      lm_crosswalk: 'assets/sprites/landmarks/lm_crosswalk.png',
+      lm_child_guard: 'assets/sprites/landmarks/lm_child_guard.png',
+      lm_venn_plaza: 'assets/sprites/landmarks/lm_venn_plaza.png',
     },
 
     MONSTER_SPRITES: {
@@ -343,6 +379,10 @@
       mon_litter_imp: 'assets/sprites/monsters/mon_litter_imp.png',
       mon_incense_smog: 'assets/sprites/monsters/mon_incense_smog.png',
       boss_dark_tudigong: 'assets/sprites/monsters/boss_dark_tudigong.png',
+      mon_parking_bully: 'assets/sprites/monsters/mon_parking_bully.png',
+      mon_redlight_dasher: 'assets/sprites/monsters/mon_redlight_dasher.png',
+      mon_rights_confuser: 'assets/sprites/monsters/mon_rights_confuser.png',
+      boss_unbalanced_scale: 'assets/sprites/monsters/boss_unbalanced_scale.png',
     },
 
     MONSTER_PORTRAITS: {
@@ -364,6 +404,10 @@
       mon_litter_imp: 'assets/portraits/mon_litter_imp-portrait.png',
       mon_incense_smog: 'assets/portraits/mon_incense_smog-portrait.png',
       boss_dark_tudigong: 'assets/portraits/boss_dark_tudigong-portrait.png',
+      mon_parking_bully: 'assets/portraits/mon_parking_bully-portrait.png',
+      mon_redlight_dasher: 'assets/portraits/mon_redlight_dasher-portrait.png',
+      mon_rights_confuser: 'assets/portraits/mon_rights_confuser-portrait.png',
+      boss_unbalanced_scale: 'assets/portraits/boss_unbalanced_scale-portrait.png',
     },
 
     TILESETS: {
@@ -373,6 +417,7 @@
       zone_4_ai_sec: buildZoneTileset('zone_4_ai_sec'),
       zone_5_future: buildZoneTileset('zone_5_future'),
       zone_4_1_customs: buildZoneTileset('zone_4_1_customs'),
+      zone_4_2_law: buildZoneTileset('zone_4_2_law'),
     },
 
     PROP_SPRITES: {
@@ -401,6 +446,8 @@
       eq_wpn_bamboo_brush: 'assets/sprites/weapons/wpn_bamboo_brush.png',
       eq_wpn_wind_tornado_staff: 'assets/sprites/weapons/wpn_wind_tornado_staff.png',
       eq_wpn_earth_god_staff: 'assets/sprites/weapons/wpn_earth_god_staff.png',
+      eq_wpn_order_scale_staff: 'assets/sprites/weapons/wpn_order_scale_staff.png',
+      eq_wpn_police_baton: 'assets/sprites/weapons/wpn_police_baton.png',
     },
   };
 })();

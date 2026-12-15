@@ -15,7 +15,8 @@
     'zone_3_media',
     'zone_4_ai_sec',
     'zone_5_future',
-    'zone_4_1_customs'
+    'zone_4_1_customs',
+    'zone_4_2_law'
   ];
 
   // 圖磚代號：
@@ -454,16 +455,14 @@
         '########################'
       ],
       spawn: { x: 2, y: 3 },
-      returnSpawn: { x: 21, y: 3 },
+      returnSpawn: { x: 2, y: 3 },
       shopSpot: { x: 3, y: 3, label: '廟埕補給攤' },
       portals: {
         prevZone: 'zone_5_future',
         prevTrigger: { x: 1, y: 3 },
-        nextZone: 'zone_4_2_morals_law',
+        nextZone: 'zone_4_2_law',
         nextTrigger: { x: 22, y: 3 },
-        requiresBoss: true,
-        comingSoonTitle: '4-2 道德與法律',
-        comingSoonMsg: '🏛️ 通往第四單元第二張地圖「4-2 道德與法律」的傳送門已解除封印！下一關正在籌備製作中，敬請期待！'
+        requiresBoss: true
       },
       landmarkPlacements: [
         { spriteKey: 'lm_god_wall', idHint: 'lm_god_wall', tileX: 16, tileY: 2, wTiles: 2, hTiles: 2 },
@@ -472,8 +471,8 @@
         { spriteKey: 'lm_online_ritual', idHint: 'lm_online_ritual', tileX: 14, tileY: 11, wTiles: 2, hTiles: 2 }
       ],
       npcs: [
-        { id: 'npc_supplier', spriteKey: 'npc_supplier', x: 4, y: 3 },
-        { id: 'npc_farmer', spriteKey: 'npc_farmer', x: 15, y: 3 }
+        { id: 'npc_supplier_customs', spriteKey: 'npc_supplier', x: 4, y: 3 },
+        { id: 'npc_farmer_customs', spriteKey: 'npc_farmer', x: 15, y: 3 }
       ],
       props: [
         { id: 'z4_1_b1', type: 'bush', x: 3, y: 6 },
@@ -496,6 +495,84 @@
         { mobId: 'mon_basic_slime', x: 7, y: 4 },
         { mobId: 'mon_basic_slime', x: 8, y: 8 },
         { mobId: 'mon_goblin_archer', x: 18, y: 11 }
+      ]
+    },
+    zone_4_2_law: {
+      id: 'zone_4_2_law',
+      title: '道德與法律',
+      palette: {
+        ground: '#3E4C5E',
+        groundAlt: '#46586C',
+        path: '#D6CCBC',
+        tall: '#5B6B7E',
+        water: '#16768A',
+        bridge: '#92562E',
+        wall: '#1E293B',
+        tree: '#166534',
+        portal: '#38BDF8',
+        shop: '#F59E0B'
+      },
+      grid: [
+        '########################',
+        '#TT....pppppppp....TT..#',
+        '#T.....p......p.....T..#',
+        '#P.S...p..TT..p....pppP#',
+        '#ppppppp......ppppp....#',
+        '#p.....p..........p....#',
+        '#p..,,.p...,,.....ppppp#',
+        '#p..,,.pppppppppp.....p#',
+        '#p..............p..,,.p#',
+        '#p....TT........p..,,.p#',
+        '#p..............ppppppp#',
+        '#ppppppp..~~..........p#',
+        '#T.....p..~~..TT..p...p#',
+        '#T.....pppppppppppp...T#',
+        '#TT...............T...T#',
+        '########################'
+      ],
+      spawn: { x: 2, y: 3 },
+      returnSpawn: { x: 2, y: 3 },
+      shopSpot: { x: 3, y: 3, label: '秩序補給攤' },
+      portals: {
+        prevZone: 'zone_4_1_customs',
+        prevTrigger: { x: 1, y: 3 },
+        nextZone: null,
+        nextTrigger: null,
+        requiresBoss: true
+      },
+      landmarkPlacements: [
+        { spriteKey: 'lm_child_guard', idHint: 'lm_child_guard', tileX: 16, tileY: 2, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_white_line', idHint: 'lm_white_line', tileX: 4, tileY: 8, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_crosswalk', idHint: 'lm_crosswalk', tileX: 11, tileY: 4, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_venn_plaza', idHint: 'lm_venn_plaza', tileX: 14, tileY: 11, wTiles: 2, hTiles: 2 }
+      ],
+      npcs: [
+        { id: 'npc_supplier_law', spriteKey: 'npc_supplier', x: 4, y: 3 },
+        { id: 'npc_guard_law', spriteKey: 'npc_guard', x: 15, y: 3 }
+      ],
+      props: [
+        { id: 'z4_2_b1', type: 'bush', x: 3, y: 6 },
+        { id: 'z4_2_b2', type: 'bush', x: 8, y: 2 },
+        { id: 'z4_2_b3', type: 'bush', x: 13, y: 9 },
+        { id: 'z4_2_b4', type: 'bush', x: 20, y: 8 },
+        { id: 'z4_2_b5', type: 'bush', x: 4, y: 13 }
+      ],
+      chests: [
+        { id: 'chest_zone_4_2', x: 21, y: 13, coins: 65 }
+      ],
+      monsterSpawns: [
+        { x: 4, y: 6, isBoss: false, slotIndex: 0 },
+        { x: 11, y: 6, isBoss: false, slotIndex: 1 },
+        { x: 19, y: 8, isBoss: false, slotIndex: 2 },
+        { x: 9, y: 13, isBoss: false, slotIndex: 0 },
+        { x: 21, y: 6, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 7, y: 4 },
+        { mobId: 'mon_basic_slime', x: 8, y: 8 },
+        { mobId: 'mon_basic_slime', x: 12, y: 7 },
+        { mobId: 'mon_goblin_archer', x: 18, y: 11 },
+        { mobId: 'mon_goblin_archer', x: 15, y: 13 }
       ]
     }
   };

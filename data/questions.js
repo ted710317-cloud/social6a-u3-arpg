@@ -2243,6 +2243,478 @@
     "answerHash": "15df30cd7b37f025",
     "explanation": "科技改變的是「進行方式」，背後感恩追思與傳遞祝福的文化精神依然延續。",
     "landmarkId": "lm_online_tomb"
+  },
+  {
+    "id": "u4_z7_01",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "道德主要靠什麼力量維持？",
+    "options": [
+      "警察巡邏開罰單",
+      "良知與自我約束",
+      "神明降下懲罰",
+      "他人強制要求"
+    ],
+    "answerHash": "218378455271df4f",
+    "explanation": "道德靠內心的良知與自律，不需要外力強迫。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_02",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "停車時不壓白線、不擋住出入口，主要展現什麼？",
+    "options": [
+      "公德心",
+      "運氣好",
+      "車技高超",
+      "怕被拍照"
+    ],
+    "answerHash": "ce4eb25df0ccbff9",
+    "explanation": "不壓白線、不擋通道是體貼他人的公德心表現。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_03",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "沒有人看見時，仍把垃圾丟進垃圾桶，這是怎樣的行為？",
+    "options": [
+      "自律的道德行為",
+      "純粹浪費時間",
+      "怕被罰才不得不做",
+      "和生活規範無關"
+    ],
+    "answerHash": "1ee5b1234c6fb4c1",
+    "explanation": "沒人看見也守規矩，就是自律的道德行為。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_04",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "違反道德規範時，通常會有什麼結果？",
+    "options": [
+      "立刻被警察拘留關押",
+      "受輿論批評或良心不安",
+      "收到法院強制罰鍰通知",
+      "完全不會有任何心理壓力"
+    ],
+    "answerHash": "a5bb19ef80f544b6",
+    "explanation": "道德沒有法律罰則，但會受到輿論批評，也會良心不安。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_05",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "排隊買東西時不插隊，屬於哪一種規範表現？",
+    "options": [
+      "道德與生活規範",
+      "國家法律強制罰則",
+      "傳統宗教祭祀儀式",
+      "個人隨興生活喜好"
+    ],
+    "answerHash": "99fa91366a2fbbb5",
+    "explanation": "不插隊是守秩序、尊重他人的道德與生活規範。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_06",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "是非題：道德完全不需要自律，只要怕被處罰就夠了。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "23ca63cf37e1c084",
+    "explanation": "道德的核心正是自律與良知，只怕處罰不算守道德。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_07",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "在公車上主動讓座給行動不便的長輩，主要屬於什麼？",
+    "options": [
+      "道德行為",
+      "法律義務罰則",
+      "商業行為",
+      "運氣問題"
+    ],
+    "answerHash": "a079dabe01047f86",
+    "explanation": "讓座是體貼他人的道德行為，展現公德心。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_08",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "下列哪一種做法最能展現公德心？",
+    "options": [
+      "離開座位隨手帶走垃圾",
+      "把機車停在人行道通道中央",
+      "在安靜圖書館內高聲談笑",
+      "排隊結帳時趁機偷偷插隊"
+    ],
+    "answerHash": "f75c7732ffa0c595",
+    "explanation": "帶走垃圾、不影響他人，就是公德心的表現。",
+    "landmarkId": "lm_white_line"
+  },
+  {
+    "id": "u4_z7_09",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "法律是由誰依法制定並公布的？",
+    "options": [
+      "社區鄰居私下口頭約定",
+      "政府與立法機關",
+      "網路論壇投票表決結果",
+      "民間團體自行公告實施"
+    ],
+    "answerHash": "18f6f2bb35daf36a",
+    "explanation": "法律由政府依法制定，具有正式效力。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_10",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "法律和道德最大的不同是什麼？",
+    "options": [
+      "法律的歷史起源比道德更早",
+      "法律具強制力，違者受罰",
+      "道德的處罰金額比法律更高",
+      "兩者違反後的處罰方式相同"
+    ],
+    "answerHash": "a3011688ce878281",
+    "explanation": "法律具有強制力，違反會受到處罰；道德靠自律。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_11",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "駕駛行經斑馬線沒有禮讓行人，可能會怎樣？",
+    "options": [
+      "依法受罰",
+      "得到獎勵",
+      "完全沒事",
+      "被稱讚"
+    ],
+    "answerHash": "33d4ed7480291535",
+    "explanation": "未禮讓行人違反交通法規，會依法受罰。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_12",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "闖紅燈被警察開罰單，說明法律具有什麼特性？",
+    "options": [
+      "強制力",
+      "娛樂性",
+      "隨意性",
+      "保密性"
+    ],
+    "answerHash": "673cefe27b34d10c",
+    "explanation": "開罰單是法律強制力的展現，違反就要受處罰。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_13",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "是非題：只要沒被警察看到，違反法律也沒有關係。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "d554a775a338aef7",
+    "explanation": "法律不分有沒有被看到都要遵守，守法是公民責任。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_14",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "法律的主要目的之一是什麼？",
+    "options": [
+      "限制人民一切日常行動自由",
+      "維持秩序與保障權益",
+      "只用來保護特定身分的群體",
+      "完全取代家庭倫理與道德"
+    ],
+    "answerHash": "3790d5bc377343f2",
+    "explanation": "法律維持社會秩序，也保障每個人的權益。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_15",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "下列哪一項屬於法律規範？",
+    "options": [
+      "禁止闖紅燈，違者受罰",
+      "搭公車主動讓座給長輩",
+      "遇見師長鄰居主動問好",
+      "排隊領餐時禮讓身旁同學"
+    ],
+    "answerHash": "1a1d0f16ddf8fcb3",
+    "explanation": "闖紅燈受罰是法律規定，具有強制力。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_16",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "酒後駕車依法受到處罰，主要展現法律的什麼作用？",
+    "options": [
+      "以強制力守護用路人安全",
+      "純粹為了增加政府罰款收入",
+      "減少路上行人並加快車流速度",
+      "用來完全取代校園品德教育"
+    ],
+    "answerHash": "12acadfa10673f4a",
+    "explanation": "處罰酒駕是為了保護所有用路人的安全與權益。",
+    "landmarkId": "lm_crosswalk"
+  },
+  {
+    "id": "u4_z7_17",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "《兒童及少年福利與權益保障法》的主要目的是什麼？",
+    "options": [
+      "專門處罰犯錯的兒童與少年",
+      "保障兒少權益與身心健康",
+      "讓兒童及少年可以免去受教育",
+      "規定兒少每日只能在家中活動"
+    ],
+    "answerHash": "3c28089a90a1feef",
+    "explanation": "兒少權法保障兒少的權益，幫助他們健康成長。",
+    "landmarkId": "lm_child_guard"
+  },
+  {
+    "id": "u4_z7_18",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "下列哪一項是兒少權法對兒少的保護？",
+    "options": [
+      "可以被任意虐待",
+      "免受虐待與剝削",
+      "必須深夜外出",
+      "不用受教育"
+    ],
+    "answerHash": "f5ec819151d38af7",
+    "explanation": "兒少受法律保護，免受虐待、剝削與傷害。",
+    "landmarkId": "lm_child_guard"
+  },
+  {
+    "id": "u4_z7_19",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "兒少權法除了保護兒少，還有什麼內容？",
+    "options": [
+      "對兒少行為的保護限制",
+      "完全不設任何行為規範限制",
+      "鼓勵少年深夜外出增加見聞",
+      "取消未成年人應享有的權益"
+    ],
+    "answerHash": "c1c15b0ffff95c68",
+    "explanation": "兒少權法保護與限制並存，目的都是守護兒少。",
+    "landmarkId": "lm_child_guard"
+  },
+  {
+    "id": "u4_z7_20",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "法律限制少年深夜出入特定場所，主要是為了什麼？",
+    "options": [
+      "故意限制青少年的交友自由",
+      "維護兒少身心安全健康",
+      "幫營業場所減少冷氣電費支出",
+      "讓未成年人提早學習法律條文"
+    ],
+    "answerHash": "60b61adf98c3abcf",
+    "explanation": "限制是為了保護兒少遠離危險環境，健康成長。",
+    "landmarkId": "lm_child_guard"
+  },
+  {
+    "id": "u4_z7_21",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "是非題：兒少權法只有優待和保護，完全沒有任何限制。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "7374329803c3ff70",
+    "explanation": "兒少權法同時有保護與行為限制，兩者都是為了兒少好。",
+    "landmarkId": "lm_child_guard"
+  },
+  {
+    "id": "u4_z7_22",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "發現兒童受到虐待時，應該怎麼做？",
+    "options": [
+      "當作沒看見以免惹上麻煩",
+      "通報相關單位協助保護",
+      "直接衝上前用暴力教訓對方",
+      "把影片傳到網路上讓大家公審"
+    ],
+    "answerHash": "ab420910960341ae",
+    "explanation": "發現兒少受虐應通報相關單位，讓兒少得到保護。",
+    "landmarkId": "lm_child_guard"
+  },
+  {
+    "id": "u4_z7_23",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "下列哪一項最符合兒少權法的精神？",
+    "options": [
+      "保護權益並引導正向行為",
+      "讓兒童及少年完全不受任何規範",
+      "剝奪兒少接受學校教育的權利",
+      "讓未成年人提早承擔成人勞務"
+    ],
+    "answerHash": "d96f644f6b2f467c",
+    "explanation": "保護權益加上正向引導，就是兒少權法的精神。",
+    "landmarkId": "lm_child_guard"
+  },
+  {
+    "id": "u4_z7_24",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "道德與法律有什麼相同點？",
+    "options": [
+      "皆有助維持秩序與保障權益",
+      "兩者都必須靠警察開罰單來維持",
+      "兩者都由個人私下隨意自行制定",
+      "兩者皆只適用在學校校園範圍內"
+    ],
+    "answerHash": "ac18f523678448c6",
+    "explanation": "道德與法律都能維持秩序、保障大家的權益。",
+    "landmarkId": "lm_venn_plaza"
+  },
+  {
+    "id": "u4_z7_25",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "道德與法律有什麼不同點？",
+    "options": [
+      "道德靠自律，法律具強制力",
+      "道德具強制力，法律只靠自律",
+      "兩者處罰方式與效果完全相同",
+      "遵守道德後就可以不必遵守法律"
+    ],
+    "answerHash": "adb0cc10c5caabfd",
+    "explanation": "道德靠良知自律，法律靠政府的強制力。",
+    "landmarkId": "lm_venn_plaza"
+  },
+  {
+    "id": "u4_z7_26",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "「主動讓座」和「闖紅燈受罰」分別屬於什麼？",
+    "options": [
+      "道德、法律",
+      "法律、道德",
+      "都是法律",
+      "都是道德"
+    ],
+    "answerHash": "e40ca0703051d057",
+    "explanation": "讓座是道德行為，闖紅燈受罰是法律強制力。",
+    "landmarkId": "lm_venn_plaza"
+  },
+  {
+    "id": "u4_z7_27",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "只怕罰單才守規矩，沒警察就亂停車，這個人缺少什麼？",
+    "options": [
+      "公德心與自我約束",
+      "行車駕駛的停車技術",
+      "對交通號誌的記憶力",
+      "與警察溝通的表達能力"
+    ],
+    "answerHash": "f068f14f43907146",
+    "explanation": "守規範不能只靠怕處罰，還需要公德心與自律。",
+    "landmarkId": "lm_venn_plaza"
+  },
+  {
+    "id": "u4_z7_28",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "最理想的公民行為是什麼？",
+    "options": [
+      "自律守道德也遵守法律",
+      "只要不被開罰單即可隨意行事",
+      "只守道德而不必理會法律規定",
+      "只看心情決定是否要遵守規範"
+    ],
+    "answerHash": "1c5d1774452831cf",
+    "explanation": "道德與法律互相配合，才是最理想的公民行為。",
+    "landmarkId": "lm_venn_plaza"
+  },
+  {
+    "id": "u4_z7_29",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 1,
+    "stem": "是非題：有了法律之後，就完全不需要道德了。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "d0f9c460fcb9cea9",
+    "explanation": "法律與道德互相配合，道德的自律能補足法律管不到的地方。",
+    "landmarkId": "lm_venn_plaza"
+  },
+  {
+    "id": "u4_z7_30",
+    "zoneId": "zone_4_2_law",
+    "source": "翰林六上課本 P.82-85",
+    "difficulty": 2,
+    "stem": "小明停車壓到白線擋住通道，被提醒後立刻移車並道歉，這主要展現什麼？",
+    "options": [
+      "反省自律與公德心",
+      "擔心車牌被路人拍照檢舉",
+      "害怕鄰居立刻報警拖吊車輛",
+      "為了展現高超的倒車技術"
+    ],
+    "answerHash": "45e1238c514b3cf2",
+    "explanation": "知錯能改、體貼他人，就是自律與公德心的展現。",
+    "landmarkId": "lm_venn_plaza"
   }
 ];
 

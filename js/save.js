@@ -218,6 +218,17 @@
         inventory: normalizeList(p.inventory),
         defeatedBosses: normalizeList(p.defeatedBosses),
         openedChests: normalizeList(p.openedChests),
+        droppedEquip: (p.droppedEquip && typeof p.droppedEquip === 'object' && p.droppedEquip.eqId) ? {
+          eqId: String(p.droppedEquip.eqId),
+          name: String(p.droppedEquip.name || ''),
+          slot: String(p.droppedEquip.slot || 'weapon'),
+          zoneId: String(p.droppedEquip.zoneId || 'zone_1_energy'),
+          x: Number(p.droppedEquip.x || 2),
+          y: Number(p.droppedEquip.y || 3),
+          prevHeroId: String(p.droppedEquip.prevHeroId || 'zhen'),
+          droppedAtMs: Number(p.droppedEquip.droppedAtMs || 0)
+        } : null,
+        lostBossDrops: normalizeList(p.lostBossDrops),
         readLandmarks: (p.readLandmarks && typeof p.readLandmarks === 'object') ? p.readLandmarks : {},
         questionStats: (p.questionStats && typeof p.questionStats === 'object') ? p.questionStats : {},
         slowReadMode: !!p.slowReadMode,
