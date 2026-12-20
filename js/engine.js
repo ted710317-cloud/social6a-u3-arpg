@@ -27,7 +27,8 @@
     eq_wpn_black_dragon_sword: 'boss_tech_dragon',
     eq_wpn_earth_god_staff: 'boss_dark_tudigong',
     eq_wpn_order_scale_staff: 'boss_unbalanced_scale',
-    eq_off_equality_shield: 'boss_bias_shadow'
+    eq_off_equality_shield: 'boss_bias_shadow',
+    eq_aura_civic_triad: 'boss_tax_blackhole'
   };
   function getBossForExclusiveEquip(eqId) { return BOSS_EXCLUSIVE_MAP[eqId] || null; }
   function bossNeedsDropRecovery(bossId) {
@@ -42,7 +43,7 @@
 
   // 巨型 Boss 尺寸類別（v1.1）：僅影響體型相關參數（繪製尺寸/判定半徑/接觸距離/舞台呈現），
   // 不觸發巨龍專屬的狂暴、龍焰、答錯傷害 40 與最終擊殺邏輯。
-  const GIANT_BOSS_IDS = { boss_tech_dragon: true, boss_bias_shadow: true };
+  const GIANT_BOSS_IDS = { boss_tech_dragon: true, boss_bias_shadow: true, boss_tax_blackhole: true };
   function isGiantBossMonster(m) {
     return !!(m && m.def && GIANT_BOSS_IDS[m.def.id]);
   }
@@ -463,6 +464,58 @@
     return false;
   }
 
+  function grantCivicAuraReward(forceRestore) {
+    const eqId = 'eq_aura_civic_triad';
+    if (forceRestore && Array.isArray(state.lostBossDrops)) {
+      const idx = state.lostBossDrops.indexOf(eqId);
+      if (idx !== -1) state.lostBossDrops.splice(idx, 1);
+    }
+    if (!forceRestore && isEquipProtectedFromAutoGrant(eqId)) return false;
+    if (state.inventory.indexOf(eqId) === -1) {
+      state.inventory.push(eqId);
+      return true;
+    }
+    return false;
+  }
+
+  // 公民三印・公德循環（4-4）：計數為戰鬥暫態，不入存檔（比照 correctStreak）。
+  // 「同一場戰鬥」= 與同一隻怪物實體的連續交戰；計數存在 monObj 上。
+  function hasCivicCycleSkill() {
+    return hasEquippedSkill('civic_cycle') || state.equipped.aura === 'eq_aura_civic_triad';
+  }
+
+  function resetCivicBattleState(monObj, clearCoinBonus) {
+    if (!monObj) return;
+    monObj.civicStreak = 0;
+    if (clearCoinBonus) monObj.civicCoinBonus = false;
+  }
+
+  function clearAllCivicBattleStates() {
+    (state.zoneMonsters || []).forEach(function (m) { resetCivicBattleState(m, true); });
+  }
+
+  function onCivicCorrectAnswer(monObj) {
+    if (!monObj || !hasCivicCycleSkill()) return;
+    monObj.civicStreak = (monObj.civicStreak || 0) + 1;
+    if (monObj.civicStreak >= 2) {
+      monObj.civicStreak = 0;
+      monObj.civicCoinBonus = true;
+      const healed = Math.min(getMaxHp(), state.hp + 20) - state.hp;
+      state.hp = Math.min(getMaxHp(), state.hp + 20);
+      spawnFloatText(state.px, state.py - 0.9, '🏅 +' + healed + ' ❤️', '#FACC15');
+      showToast('🏅 公民三印・公德循環：回復 1 顆愛心！本戰金幣 +15%');
+    }
+  }
+
+  function onCivicWrongAnswer(monObj) {
+    if (monObj) monObj.civicStreak = 0;
+  }
+
+  function getCivicCoinGain(coinBase, monObj) {
+    const civicMul = (monObj && monObj.civicCoinBonus) ? 1.15 : 1;
+    return Math.max(2, Math.round(coinBase * 0.45 * getCoinMultiplier() * civicMul));
+  }
+
   const EQUIP_SLOTS = ['head', 'weapon', 'offhand', 'cape', 'aura'];
   const HERO_IDS = ['zhen', 'boy', 'girl'];
 
@@ -689,6 +742,7 @@
     Object.keys(art.NPC_SPRITES || {}).forEach(function (k) { loadImageCached(art.NPC_SPRITES[k]); });
     Object.keys(art.PROP_SPRITES || {}).forEach(function (k) { loadImageCached(art.PROP_SPRITES[k]); });
     Object.keys(art.EQUIP_ICONS || {}).forEach(function (k) { loadImageCached(art.EQUIP_ICONS[k]); });
+    Object.keys(art.AURA_BADGES || {}).forEach(function (k) { loadImageCached(art.AURA_BADGES[k]); });
     Object.keys(art.WEAPON_SWING_SPRITES || {}).forEach(function (k) { loadImageCached(art.WEAPON_SWING_SPRITES[k]); });
     Object.keys(art.TILESETS || {}).forEach(function (zid) {
       const ts = art.TILESETS[zid] || {};
@@ -703,6 +757,52 @@
   function getLoadedImg(src) {
     const e = src && state.images[src];
     return (e && e.loaded) ? e.img : null;
+  }
+
+  // 公民三印守護環：三枚徽章（受教/服兵役/納稅）以橢圓軌道繞主角旋轉；後半圈畫在主角後方、前半圈在前方
+  const CIVIC_BADGE_DEFS = [
+    { key: 'badge_education', label: '教', color: '#0EA5E9' },
+    { key: 'badge_military', label: '兵', color: '#16A34A' },
+    { key: 'badge_tax', label: '稅', color: '#D97706' }
+  ];
+
+  function drawCivicAuraBadges(ctx, cx, cy, drawSize, nowMs, frontLayer) {
+    if (!hasCivicCycleSkill()) return;
+    const art = getArt();
+    const rx = drawSize * 0.44;
+    const ry = drawSize * 0.17;
+    CIVIC_BADGE_DEFS.forEach(function (bd, i) {
+      const ang = nowMs * 0.0022 + (i * Math.PI * 2) / 3;
+      const sinV = Math.sin(ang);
+      const isFront = sinV >= 0;
+      if (isFront !== frontLayer) return;
+      const depth = sinV * 0.5 + 0.5; // 0=後方遠、1=前方近
+      const scale = 0.78 + depth * 0.34;
+      const bx = cx + Math.cos(ang) * rx;
+      const by = cy + sinV * ry;
+      const size = 30 * scale;
+      ctx.save();
+      ctx.globalAlpha = 0.72 + depth * 0.28;
+      const src = (art.AURA_BADGES && art.AURA_BADGES[bd.key]) || (art.EQUIP_ICONS && art.EQUIP_ICONS[bd.key]);
+      const img = getLoadedImg(src);
+      if (img) {
+        ctx.drawImage(img, bx - size / 2, by - size / 2, size, size);
+      } else {
+        ctx.fillStyle = bd.color;
+        ctx.strokeStyle = '#FFFBEB';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, by, size * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold ' + Math.round(13 * scale) + 'px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bd.label, bx, by + 1);
+      }
+      ctx.restore();
+    });
   }
 
   function composeHeroSprites() {
@@ -1030,6 +1130,7 @@
     if (state.defeatedBosses.indexOf('boss_dark_tudigong') !== -1) grantEarthGodStaffReward(false);
     if (state.defeatedBosses.indexOf('boss_unbalanced_scale') !== -1) grantOrderScaleStaffReward(false);
     if (state.defeatedBosses.indexOf('boss_bias_shadow') !== -1) grantEqualityShieldReward(false);
+    if (state.defeatedBosses.indexOf('boss_tax_blackhole') !== -1) grantCivicAuraReward(false);
   }
 
   function saveProgress(forceCloud) {
@@ -1136,7 +1237,9 @@
           aimAngle: 0,
           lockX: 0,
           lockY: 0,
-          aimType: null
+          aimType: null,
+          civicStreak: 0,
+          civicCoinBonus: false
         };
       }
       const def = mobs[sp.slotIndex % Math.max(1, mobs.length)] || mobs[0];
@@ -1159,7 +1262,9 @@
         patrolRadius: 2.2,
         patrolAngle: idx * 1.7,
         pauseUntil: 0,
-        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0
+        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0,
+        civicStreak: 0,
+        civicCoinBonus: false
       };
     }).filter(Boolean);
 
@@ -1219,6 +1324,7 @@
     state.zoneChests = (zMap.chests || []).map(function (c) {
       return { id: c.id, x: c.x, y: c.y, coins: c.coins || 35, opened: state.openedChests.indexOf(c.id) !== -1 };
     });
+    clearAllCivicBattleStates();
     state.zoneMonsters = spawnZoneMonsters(zMap.id);
     ensureHeroUnstuck();
     bakeZoneTerrain(zMap.id);
@@ -1772,6 +1878,13 @@
       if (state.recentQIds.length > 5) state.recentQIds.shift();
     }
 
+    // 公德循環：進入新怪戰鬥時清除其他怪的計數（換怪歸零，回頭打舊怪不殘留）；同一隻怪續戰保留計數
+    (state.zoneMonsters || []).forEach(function (m) {
+      if (m !== monObj) resetCivicBattleState(m, true);
+    });
+    if (typeof monObj.civicStreak !== 'number') monObj.civicStreak = 0;
+    if (typeof monObj.civicCoinBonus !== 'boolean') monObj.civicCoinBonus = false;
+
     state.battle = {
       monObj: monObj,
       phase: 'quiz',
@@ -1882,7 +1995,7 @@
         expGain = Math.max(1, Math.round(expGain * 0.15));
       }
       const coinBase = Number(monObj.def.coins || (monObj.noQuiz ? 4 : 18)) * (monObj.isWanted ? 2 : 1);
-      const coinGain = Math.max(2, Math.round(coinBase * 0.45 * getCoinMultiplier()));
+      const coinGain = getCivicCoinGain(coinBase, monObj);
 
       state.exp += expGain;
       while (state.exp >= getExpToNext(state.level)) {
@@ -1902,6 +2015,8 @@
           showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定 T4 武器【守序天平杖】！揮動可朝前方 2 格發出秩序光束！');
         } else if (monObj.def.id === 'boss_bias_shadow') {
           showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定 T4 盾牌【憲法平權聖盾】！每戰抵擋 1 次答錯反擊、每圖首死不掉裝備！');
+        } else if (monObj.def.id === 'boss_tax_blackhole') {
+          showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定光環【公民三印守護環】！同場戰鬥連對 2 題回復 1 顆愛心、本戰金幣 +15%！');
         } else {
           showToast('👑 擊敗「' + monObj.def.name + '」！通往下一區傳送門已開啟！');
         }
@@ -1911,6 +2026,8 @@
       if (monObj.isBoss && monObj.def.id === 'boss_dark_tudigong') grantEarthGodStaffReward(true);
       if (monObj.isBoss && monObj.def.id === 'boss_unbalanced_scale') grantOrderScaleStaffReward(true);
       if (monObj.isBoss && monObj.def.id === 'boss_bias_shadow') grantEqualityShieldReward(true);
+      if (monObj.isBoss && monObj.def.id === 'boss_tax_blackhole') grantCivicAuraReward(true);
+      resetCivicBattleState(monObj, true);
 
       // 在地圖噴出金幣與愛心掉落物（硬派版：一般怪/免答題怪僅 15% 掉半心，Boss 掉滿心）
       spawnDrop(monObj.x, monObj.y, 'coin', coinGain);
@@ -1972,6 +2089,8 @@
         showToast('🛸 斷聯無人機發動：連對 5 題回復 1 顆愛心！');
       }
 
+      onCivicCorrectAnswer(b.monObj);
+
       const mon = b.monObj;
       state.battle = null;
       state.invulnUntil = performance.now() + 2000;
@@ -1988,6 +2107,7 @@
       saveProgress(false);
     } else {
       state.correctStreak = 0;
+      onCivicWrongAnswer(b.monObj);
       st.wrong += 1;
       st.streak = 0;
       state.questionStats[q.id] = st;
@@ -2819,7 +2939,8 @@
         if (d > 0.05) {
           const slowMul = (m.slowUntil && nowMs < m.slowUntil) ? 0.5 : 1.0;
           const rageMul = (isFinalDragon && m.enraged) ? 1.35 : 1.0;
-          const spd = (m.isBoss ? 0.9 : 1.45) * rageMul * slowMul * dt;
+          const bossBaseSpd = (m.def && m.def.id === 'boss_tax_blackhole') ? 0.65 : 0.9; // 逃稅黑洞巨怪體型沉重，移動較慢
+          const spd = (m.isBoss ? bossBaseSpd : 1.45) * rageMul * slowMul * dt;
           const candX = m.x + (dx / d) * spd;
           const candY = m.y + (dy / d) * spd;
           if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(candX), Math.round(candY)) && !isLandmarkTile(Math.round(candX), Math.round(candY))) {
@@ -2861,7 +2982,7 @@
       // 前四關守關魔王「酷霸式」全圖專屬主動干擾攻擊（魔王存活且玩家離開左側安全區 state.px > 4）
       if (m.isBoss && !isFinalDragon && nowMs >= m.knockUntil) {
         const bossId = m.def && m.def.id;
-        if (state.px <= 4 || (bossId === 'boss_bias_shadow' && getBossShieldStatus().shielded)) {
+        if (state.px <= 4 || ((bossId === 'boss_bias_shadow' || bossId === 'boss_tax_blackhole') && getBossShieldStatus().shielded)) {
           m.aimWarnUntil = 0;
           m.aimType = null;
         } else if (m.aimWarnUntil > 0) {
@@ -2989,7 +3110,6 @@
                   bornMs: nowMs
                 });
               });
-            }
             } else if (bossId === 'boss_bias_shadow') {
               const baseAng = Math.atan2(state.py - m.y, state.px - m.x);
               [-14, 0, 14].forEach(function (deg) {
@@ -3010,6 +3130,27 @@
                   bornMs: nowMs
                 });
               });
+            } else if (bossId === 'boss_tax_blackhole') {
+              // 漏稅衝擊波：朝四周 8 方向均勻震出環形投射（每發 25 傷害、速度 5.5、射程 7 格）
+              for (let k = 0; k < 8; k += 1) {
+                const ang = m.aimAngle + (k * Math.PI) / 4;
+                state.enemyProjectiles.push({
+                  kind: 'tax_shockwave',
+                  ownerName: m.def.name,
+                  isBoss: true,
+                  dmg: 25,
+                  passesWall: true,
+                  hitbox: 0.44,
+                  x: m.x + Math.cos(ang) * 0.65,
+                  y: m.y + Math.sin(ang) * 0.65,
+                  vx: Math.cos(ang) * 5.5,
+                  vy: Math.sin(ang) * 5.5,
+                  angle: ang,
+                  distLeft: 7,
+                  bornMs: nowMs
+                });
+              }
+            }
             m.aimType = null;
           }
         } else if (nowMs >= (m.shootCooldownUntil || 0)) {
@@ -3256,7 +3397,7 @@
         : (epr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(epr.x), Math.round(epr.y)));
       const blockedProp = !epr.passesWall && state.zoneProps.some(function (p) { return !p.cut && Math.hypot(p.x - epr.x, p.y - epr.y) <= 0.58; });
       if (blockedWall || blockedProp) {
-        const pColor = epr.kind === 'dragon_flame' ? '#EF4444' : (epr.kind === 'plasma' ? '#38BDF8' : (epr.kind === 'rumor' ? '#F97316' : '#D97706'));
+        const pColor = epr.kind === 'dragon_flame' ? '#EF4444' : (epr.kind === 'plasma' ? '#38BDF8' : (epr.kind === 'rumor' ? '#F97316' : (epr.kind === 'tax_shockwave' ? '#B45309' : '#D97706')));
         for (let k = 0; k < 3; k += 1) {
           state.particles.push({ x: epr.x, y: epr.y, vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5, color: pColor, until: nowMs + 220 });
         }
@@ -4175,8 +4316,9 @@
       const oy = my + (DRAW_TILE - size) + bob * 0.4;
       if (isGiantBoss) {
         ctx.save();
-        ctx.fillStyle = isFinalDragon ? 'rgba(239, 68, 68, 0.2)' : 'rgba(139, 92, 246, 0.22)';
-        ctx.strokeStyle = isFinalDragon ? 'rgba(245, 198, 59, 0.65)' : 'rgba(167, 139, 250, 0.7)';
+        const isTaxBoss = m.def && m.def.id === 'boss_tax_blackhole';
+        ctx.fillStyle = isFinalDragon ? 'rgba(239, 68, 68, 0.2)' : (isTaxBoss ? 'rgba(146, 64, 14, 0.24)' : 'rgba(139, 92, 246, 0.22)');
+        ctx.strokeStyle = isFinalDragon ? 'rgba(245, 198, 59, 0.65)' : (isTaxBoss ? 'rgba(217, 119, 6, 0.72)' : 'rgba(167, 139, 250, 0.7)');
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(mx + DRAW_TILE / 2, my + DRAW_TILE - 4, DRAW_TILE * 0.95, DRAW_TILE * 0.28, 0, 0, Math.PI * 2);
@@ -4236,6 +4378,21 @@
           ctx.fill();
           ctx.stroke();
           ctx.setLineDash([]);
+        } else if (m.aimType === 'boss_tax_blackhole') {
+          // 漏稅衝擊波預警：暗金環形圈 + 8 方向刻度
+          ctx.strokeStyle = 'rgba(217, 119, 6, ' + pulseA + ')';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(sx, sy, DRAW_TILE * 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 3;
+          for (let k = 0; k < 8; k += 1) {
+            const a = m.aimAngle + (k * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(a) * DRAW_TILE * 1.1, sy + Math.sin(a) * DRAW_TILE * 1.1);
+            ctx.lineTo(sx + Math.cos(a) * DRAW_TILE * 1.9, sy + Math.sin(a) * DRAW_TILE * 1.9);
+            ctx.stroke();
+          }
         } else {
           ctx.strokeStyle = m.aimType === 'boss_energy_golem'
             ? ('rgba(56, 189, 248, ' + pulseA + ')')
@@ -4261,7 +4418,8 @@
           boss_tech_dragon: { icon: '🔥!', color: '#EF4444' },
           boss_dark_tudigong: { icon: '🧿!', color: '#A855F7' },
           boss_unbalanced_scale: { icon: '⚖️!', color: '#F59E0B' },
-          boss_bias_shadow: { icon: '📣!', color: '#A78BFA' }
+          boss_bias_shadow: { icon: '📣!', color: '#A78BFA' },
+          boss_tax_blackhole: { icon: '🕳️!', color: '#D97706' }
         };
         const wMeta = (m.isBoss && warnMap[m.aimType || (m.def && m.def.id)]) || { icon: '🏹!', color: '#FB923C' };
         ctx.fillStyle = wMeta.color;
@@ -4436,10 +4594,23 @@
       ctx.beginPath();
       ctx.ellipse((state.px - camX) * DRAW_TILE + DRAW_TILE / 2, (state.py - camY) * DRAW_TILE + DRAW_TILE - 6, 26, 9, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+      drawCivicAuraBadges(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, false);
+      ctx.save();
       ctx.translate(hx + drawSize / 2, hy + drawSize);
       if (tilt) ctx.rotate(tilt);
       ctx.drawImage(heroSprite, -drawSize / 2, -drawSize, drawSize, drawSize);
       ctx.restore();
+
+      drawCivicAuraBadges(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, true);
+    }
+    if (heroSprite && !(nowMs >= state.invulnUntil || Math.floor(nowMs / 90) % 2 === 0)) {
+      // 無敵閃爍隱藏幀：仍畫後層徽章避免光環閃爍消失
+      const drawSizeB = Math.round(DRAW_TILE * 1.52);
+      const hxB = Math.round((state.px - camX) * DRAW_TILE + (DRAW_TILE - drawSizeB) / 2);
+      const hyB = Math.round((state.py - camY) * DRAW_TILE + (DRAW_TILE - drawSizeB) + 4);
+      drawCivicAuraBadges(ctx, hxB + drawSizeB / 2, hyB + drawSizeB * 0.52, drawSizeB, nowMs, false);
+      drawCivicAuraBadges(ctx, hxB + drawSizeB / 2, hyB + drawSizeB * 0.52, drawSizeB, nowMs, true);
     }
 
     // 9. 薩爾達式實體武器動態掃掠揮砍／獵鷹弓平舉瞄準 ＋ 雙層劍氣弧光
@@ -5132,6 +5303,19 @@
         ctx.beginPath();
         ctx.arc(0, 0, 6.5 * pulse, 0, Math.PI * 2);
         ctx.fill();
+      } else if (epr.kind === 'tax_shockwave') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.04) * 0.16;
+        ctx.rotate(epr.angle);
+        ctx.fillStyle = 'rgba(69, 26, 3, 0.55)';
+        ctx.beginPath(); ctx.ellipse(-3, 0, 23 * pulse, 16 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1C0A00';
+        ctx.beginPath(); ctx.arc(0, 0, 13 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 16 * pulse, -0.9, 0.9); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 20 * pulse, -0.9, 0.9); ctx.stroke();
+        ctx.fillStyle = '#FDE68A';
+        ctx.beginPath(); ctx.arc(3, 0, 4.5 * pulse, 0, Math.PI * 2); ctx.fill();
       } else if (epr.kind === 'rumor_wave') {
         const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.04) * 0.16;
         ctx.rotate(epr.angle);
@@ -6172,6 +6356,11 @@
           updateHud();
           saveProgress(false);
           showToast('🛡️ 已取得限定 T4 盾牌【憲法平權聖盾】！');
+        } else if (state.zoneId === 'zone_4_4_tax') {
+          grantCivicAuraReward();
+          updateHud();
+          saveProgress(false);
+          showToast('🏅 已取得限定光環【公民三印守護環】！');
         } else {
           showToast('✅ 本區魔王已擊敗！');
         }
@@ -6223,6 +6412,7 @@
       } else if (id === 'battleTtsBtn' && state.battle && state.battle.q) speakText(state.battle.q.stem);
       else if (id === 'slowReadToggleBtn' && state.battle) { state.slowReadMode = !state.slowReadMode; saveProgress(false); renderBattleOverlay(); }
       else if (id === 'battleFleeBtn' && state.battle) {
+        resetCivicBattleState(state.battle.monObj, true); // 逃跑：公德循環連對與金幣加成一併清除
         if (state.battle.monObj && state.battle.monObj.iceSlowPending) {
           state.battle.monObj.slowUntil = performance.now() + 3000;
           state.battle.monObj.iceSlowPending = false;
@@ -6238,6 +6428,7 @@
         b.eliminatedIdx = shuffleArray(wrongs).slice(0, 2);
         renderBattleOverlay();
       } else if (id === 'battleContinueBtn' && state.battle) {
+        // 答錯後回地圖仍屬同一場戰鬥：連對已歸零，金幣加成保留至本場結算（不清除 civicCoinBonus）
         if (state.battle.monObj && state.battle.monObj.iceSlowPending) {
           state.battle.monObj.slowUntil = performance.now() + 3000;
           state.battle.monObj.iceSlowPending = false;
@@ -6246,6 +6437,7 @@
         state.battle = null;
         renderBattleOverlay();
       } else if (id === 'battleDefeatReviveBtn') {
+        clearAllCivicBattleStates(); // 死亡復活：公德循環計數全部清除
         const pen = (state.battle && state.battle.defeatPenalty) || buildDefeatPenaltyPreview();
         if (pen.equalityGuardSaved) {
           if (!state.equalityGuardUsedZones) state.equalityGuardUsedZones = {};
@@ -6570,6 +6762,8 @@
         projRadius: getMonsterProjRadius(m),
         giantBoss: isGiantBossMonster(m),
         contactDist: isGiantBossMonster(m) ? 0.96 : (m.isBoss ? 0.85 : 0.62),
+        civicStreak: m.civicStreak || 0,
+        civicCoinBonus: !!m.civicCoinBonus,
         x: m.x,
         y: m.y
       };

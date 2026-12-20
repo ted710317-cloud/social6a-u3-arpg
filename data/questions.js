@@ -3187,6 +3187,478 @@
       "answerHash": "d4a4a57deebc85a3",
       "explanation": "賄選讓選舉結果取決於金錢而非民意，破壞民主的公平性。",
       "landmarkId": "lm_voting_plaza"
+  },
+  {
+    "id": "u4_z9_01",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "國民的三大義務包括哪三項？",
+    "options": [
+      "受國民教育、服兵役、納稅",
+      "投票選舉、繳交稅金、當志工",
+      "上學讀書、買保險、捐款行善",
+      "服兵役、投票選舉、購買房屋"
+    ],
+    "answerHash": "19658555dcf31caf",
+    "explanation": "國民三大義務是受國民教育、服兵役與納稅。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_02",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "受國民教育在憲法中的性質是什麼？",
+    "options": [
+      "只是權利可以放棄",
+      "既是權利也是義務",
+      "只是義務沒有權利",
+      "只是學校的校規"
+    ],
+    "answerHash": "fc42d3fdd2b0905b",
+    "explanation": "受國民教育既是人民的權利，也是應盡的義務。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_03",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "我國實施幾年的國民基本教育？",
+    "options": [
+      "六年",
+      "九年",
+      "十二年",
+      "十六年"
+    ],
+    "answerHash": "b63590435fa290a7",
+    "explanation": "我國實施十二年國民基本教育。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_04",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "幾歲到幾歲的孩子應入學接受國民教育？",
+    "options": [
+      "3～6歲",
+      "7～12歲",
+      "16～18歲",
+      "6～15歲"
+    ],
+    "answerHash": "57d44a1f9fff88ab",
+    "explanation": "6～15 歲的孩子應入學接受國民教育。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_05",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "是非題：受國民教育只是權利，學生可以完全不去上學也不用負責。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "6556292405393c20",
+    "explanation": "受教也是義務，無故缺課經勸導未改善，家長可能被罰款。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_06",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "孩子無故缺課，經勸導仍未改善，家長可能面臨什麼結果？",
+    "options": [
+      "可能被罰款",
+      "一定會被關進監獄",
+      "孩子立刻被退學處分",
+      "家長要去學校當志工"
+    ],
+    "answerHash": "64205c9a7b07a53b",
+    "explanation": "無故缺課經勸導未改善，家長可能被罰款。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_07",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "小安覺得上學很累，想長期請假在家打電動。下列哪個想法正確？",
+    "options": [
+      "不想上學就可以永遠不去",
+      "受教也是義務，應按時上學",
+      "只要家長同意就可長期不上學",
+      "上學只是權利，想去才去"
+    ],
+    "answerHash": "08307cc659f092b7",
+    "explanation": "受國民教育是義務，應該按時上學學習。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_08",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 3,
+    "stem": "為什麼受國民教育被規定為「義務」，而不只是權利？",
+    "options": [
+      "讓學校每天都有學生可以管理",
+      "讓家長可以安心去上班賺錢",
+      "讓孩子學到基本知識與能力",
+      "讓政府可以收取更多學費收入"
+    ],
+    "answerHash": "86412e39b8995351",
+    "explanation": "規定為義務，是為了讓每個孩子都學到基本知識與能力。",
+    "landmarkId": "lm_national_education"
+  },
+  {
+    "id": "u4_z9_09",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "服兵役的主要目的是什麼？",
+    "options": [
+      "讓年輕人有工作可以賺錢",
+      "學習開車與修理機器技術",
+      "參加比賽爭取運動獎牌榮譽",
+      "保家衛國、守護國家安全"
+    ],
+    "answerHash": "9c7fb3e797d9aa75",
+    "explanation": "服兵役是為了保家衛國、守護國家安全。",
+    "landmarkId": "lm_military_guard"
+  },
+  {
+    "id": "u4_z9_10",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "我國男性滿幾歲依法要服兵役？",
+    "options": [
+      "15歲",
+      "18歲",
+      "16歲",
+      "20歲"
+    ],
+    "answerHash": "a8eb11c1d2a80163",
+    "explanation": "男性滿 18 歲依法服兵役。",
+    "landmarkId": "lm_military_guard"
+  },
+  {
+    "id": "u4_z9_11",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "關於女性服兵役，下列敘述何者正確？",
+    "options": [
+      "可依意願報名志願役",
+      "完全不能參加任何軍隊",
+      "滿18歲一律依法服役",
+      "只能擔任文書行政工作"
+    ],
+    "answerHash": "2714837ca21da36c",
+    "explanation": "女性可以依自己的意願報名志願役。",
+    "landmarkId": "lm_military_guard"
+  },
+  {
+    "id": "u4_z9_12",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "是非題：服兵役是國民保家衛國的義務，男性滿18歲依法服役。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "9659def8e26e49c9",
+    "explanation": "服兵役是國民義務，男性滿 18 歲依法服役。",
+    "landmarkId": "lm_military_guard"
+  },
+  {
+    "id": "u4_z9_13",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "阿哲滿18歲收到兵役通知，他應該怎麼做？",
+    "options": [
+      "躲起來不要讓任何人找到",
+      "請朋友代替自己去報到",
+      "依法報到接受兵役訓練",
+      "直接把通知單丟進垃圾桶"
+    ],
+    "answerHash": "8d2d5b1b3b71fc2f",
+    "explanation": "收到兵役通知應依法報到，接受兵役訓練。",
+    "landmarkId": "lm_military_guard"
+  },
+  {
+    "id": "u4_z9_14",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "下列哪一項屬於國軍守護國家的工作？",
+    "options": [
+      "制定學校的考試題目",
+      "守護領土與人民安全",
+      "決定商店商品的售價",
+      "安排公車的行駛班次"
+    ],
+    "answerHash": "e2e78099be02adaa",
+    "explanation": "國軍的工作是守護領土與人民安全。",
+    "landmarkId": "lm_military_guard"
+  },
+  {
+    "id": "u4_z9_15",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 3,
+    "stem": "如果國民都不願服兵役，國家可能面臨什麼問題？",
+    "options": [
+      "學校的學生人數會變得太少",
+      "商店的商品價格會一直上漲",
+      "公園的遊樂設施會沒人維修",
+      "國防不足，國家安全受威脅"
+    ],
+    "answerHash": "c7d5c03df612f6cc",
+    "explanation": "沒人服役會使國防力量不足，國家安全受到威脅。",
+    "landmarkId": "lm_military_guard"
+  },
+  {
+    "id": "u4_z9_16",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "統一發票的主要功能是什麼？",
+    "options": [
+      "消費與繳稅的憑證",
+      "商店打折的優惠券",
+      "抽獎活動的參加卡",
+      "停車場的停車票根"
+    ],
+    "answerHash": "f636930e1fa47387",
+    "explanation": "統一發票是消費與繳稅的憑證。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_17",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "買東西結帳時，消費者應該怎麼做？",
+    "options": [
+      "只拿商品不用任何憑證",
+      "要求商家不要開立發票",
+      "向商家索取統一發票",
+      "把發票留在櫃檯不帶走"
+    ],
+    "answerHash": "eb1d62b95ae67df0",
+    "explanation": "消費時應向商家索取統一發票。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_18",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "哪些人需要依法納稅？",
+    "options": [
+      "只有開店的商家要納稅",
+      "國民與商家都要納稅",
+      "只有上班族才需要納稅",
+      "只有有錢人才需要納稅"
+    ],
+    "answerHash": "16beaf9d02ae65bb",
+    "explanation": "納稅是國民與商家共同的義務。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_19",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "是非題：商家賣東西不開發票、逃漏稅，是合法的省錢方法。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "05b21ac921b16dbe",
+    "explanation": "漏開發票、逃漏稅是違法行為，不是合法省錢方法。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_20",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "媽媽買晚餐時，店員說「不開發票可以便宜一點」，媽媽應該怎麼做？",
+    "options": [
+      "答應不開發票省一點錢",
+      "以後都只來這家店消費",
+      "堅持索取統一發票",
+      "把這件事當作沒發生過"
+    ],
+    "answerHash": "5cdf5a1c984a4cfd",
+    "explanation": "不開發票可能幫助商家逃漏稅，應堅持索取發票。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_21",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "商家誠實開立發票，對社會有什麼幫助？",
+    "options": [
+      "幫助政府依法收稅",
+      "商店的生意會立刻變得更好",
+      "商品價格會自動變得更便宜",
+      "顧客會因此買更多的東西"
+    ],
+    "answerHash": "89955ff44e5cb839",
+    "explanation": "誠實開立發票能幫助政府掌握交易、依法收稅。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_22",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 3,
+    "stem": "如果許多商家都逃漏稅，最可能造成什麼影響？",
+    "options": [
+      "學校的考試題目變簡單",
+      "道路上的車輛會變少",
+      "天氣會變得比較涼爽",
+      "公共建設經費不足"
+    ],
+    "answerHash": "9eda5afdbf3289d4",
+    "explanation": "逃漏稅會讓公共建設經費不足，影響大家的生活。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_23",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "下列哪一種行為屬於「納稅」義務的實踐？",
+    "options": [
+      "每天準時到學校上課學習",
+      "滿18歲依法報到服兵役",
+      "投票選出心目中的候選人",
+      "商家依法申報繳交稅金"
+    ],
+    "answerHash": "a4f89ebd711a2f32",
+    "explanation": "依法申報並繳交稅金，就是實踐納稅義務。",
+    "landmarkId": "lm_invoice_station"
+  },
+  {
+    "id": "u4_z9_24",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "政府收到的稅金主要用在哪裡？",
+    "options": [
+      "分給官員當個人獎金",
+      "公共建設與公共服務",
+      "存在銀行永遠不使用",
+      "拿去買禮物送給商家"
+    ],
+    "answerHash": "0aa8be8313642f3b",
+    "explanation": "稅金主要用於公共建設與公共服務。",
+    "landmarkId": "lm_public_works"
+  },
+  {
+    "id": "u4_z9_25",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 1,
+    "stem": "下列哪一項是稅金建設的公共設施？",
+    "options": [
+      "私人的豪華別墅",
+      "商店裡的商品貨架",
+      "學校、公園與路燈",
+      "個人家中的電視機"
+    ],
+    "answerHash": "45ea0e520ba8f3e4",
+    "explanation": "學校、公園、路燈都是稅金建設的公共設施。",
+    "landmarkId": "lm_public_works"
+  },
+  {
+    "id": "u4_z9_26",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "是非題：我們每天走的馬路、用的路燈和搭的公車，許多都是稅金建設的成果。",
+    "options": [
+      "○ 正確",
+      "✕ 錯誤"
+    ],
+    "answerHash": "9573c8e3d40eeaee",
+    "explanation": "馬路、路燈、大眾運輸多是稅金建設的成果。",
+    "landmarkId": "lm_public_works"
+  },
+  {
+    "id": "u4_z9_27",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "「取之於民、用之於民」是什麼意思？",
+    "options": [
+      "稅金來自人民、用於人民",
+      "向人民借錢之後不用歸還",
+      "人民的東西都可以隨便拿取",
+      "政府的錢只能用在官員身上"
+    ],
+    "answerHash": "f0f784115357c750",
+    "explanation": "稅金取之於民，也用在人民的公共建設上。",
+    "landmarkId": "lm_public_works"
+  },
+  {
+    "id": "u4_z9_28",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "小華抱怨「為什麼要繳稅？」下列哪個回答最恰當？",
+    "options": [
+      "繳稅只是為了讓政府有錢花",
+      "不繳稅也不會有任何影響",
+      "只有大人需要煩惱這件事",
+      "稅金會變成公共建設"
+    ],
+    "answerHash": "ab5294969801c93f",
+    "explanation": "稅金會轉化為學校、公園、醫療等公共建設。",
+    "landmarkId": "lm_public_works"
+  },
+  {
+    "id": "u4_z9_29",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 2,
+    "stem": "權利與義務的關係，下列敘述何者正確？",
+    "options": [
+      "只有權利，完全不需要盡義務",
+      "享受建設也要盡義務",
+      "盡了義務，就不能再享有權利",
+      "義務是別人的事，與我無關"
+    ],
+    "answerHash": "1b8bd324f0088dbb",
+    "explanation": "享受公共建設的權利，也要盡國民的義務。",
+    "landmarkId": "lm_public_works"
+  },
+  {
+    "id": "u4_z9_30",
+    "zoneId": "zone_4_4_tax",
+    "source": "翰林六上課本 P.90-91",
+    "difficulty": 3,
+    "stem": "阿明享受免費的公園與圖書館，卻說「納稅是別人的事」。他的想法有什麼問題？",
+    "options": [
+      "公園和圖書館本來就不該免費",
+      "納稅應該只由商家來負責",
+      "只享受權利卻不願盡義務",
+      "義務只要盡一次就足夠了"
+    ],
+    "answerHash": "a0854cead18888d4",
+    "explanation": "權利與義務相對，只享受建設卻不盡義務是不對的。",
+    "landmarkId": "lm_public_works"
   }
 ];
 

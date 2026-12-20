@@ -98,9 +98,21 @@
       softCapLv: 16,
       requiredLandmarks: 4,
       bossId: "boss_bias_shadow",
-      nextZoneId: null,
+      nextZoneId: "zone_4_4_tax",
       themeColor: "#6D28D9",
-      portalDesc: "恭喜通過憲法與民主第一試煉！下一張地圖「稅金築夢鎮」即將登場！"
+      portalDesc: "前往第四單元 4-4「稅金築夢鎮・國民三大義務」，認識受國民教育、服兵役與納稅如何讓社會運轉！"
+    },
+    {
+      id: "zone_4_4_tax",
+      order: 9,
+      name: "4-4 稅金築夢鎮・國民三大義務",
+      subtitle: "受國民教育、服兵役與納稅：權利與義務的循環",
+      softCapLv: 17,
+      requiredLandmarks: 4,
+      bossId: "boss_tax_blackhole",
+      nextZoneId: null,
+      themeColor: "#92400E",
+      portalDesc: "恭喜通過憲法與民主第二試煉！下一張地圖「民主議事城」即將登場！"
     }
   ];
 
@@ -479,6 +491,21 @@
       desc: "擊敗「封口偏見影魔」限定掉落！T4 盾牌，每場戰鬥自動抵擋 1 次答錯反擊傷害，且每張地圖第一次死亡不掉裝備！",
       eduConcept: "憲法守護平等：法律之前人人平等，憲法保障每個人不受歧視、自由表達的權利。",
       skillKey: "equality_guard"
+    },
+    // --- 第四單元 4-4 魔王限定掉落【公民三印守護環】(商店買不到) ---
+    {
+      id: "eq_aura_civic_triad",
+      slot: "aura",
+      name: "公民三印守護環",
+      spriteKey: "eq_aura_civic_triad",
+      tier: "魔王限定",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 4,
+      hpBonus: 20,
+      desc: "擊敗「逃稅黑洞巨怪」限定掉落！受教、服兵役、納稅三枚徽章繞身守護：同一場戰鬥連對 2 題回復 1 顆愛心，本場金幣 +15%（每場一次）！",
+      eduConcept: "公德循環：受國民教育、服兵役、納稅是國民三大義務；盡義務換來學校、公園、醫療等公共建設，權利與義務彼此循環。",
+      skillKey: "civic_cycle"
     },
     // --- 第四單元 4-2 秩序補給攤販售【守序警察套裝】 ---
     {
@@ -899,6 +926,62 @@
       pros: "人民能選出民意代表、罷免不適任者，也能創制與複決法案，落實民主。",
       cons: "賄選會讓選舉結果取決於金錢而非民意，破壞民主的公平性，依法受罰。",
       examTip: "課本 P.89 重點：參政權記住「選舉、罷免、創制、複決、應考試、服公職」！"
+    },
+    {
+      id: "lm_national_education",
+      zoneId: "zone_4_4_tax",
+      title: "十二年國教小學堂",
+      category: "受國民教育",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_national_education",
+      summary: "受國民教育既是權利也是義務：我國實施十二年國民基本教育，6～15 歲的孩子應入學接受國民教育。",
+      pros: "人人都有受教育的權利，學習知識與技能，未來能自立並參與社會。",
+      cons: "無故缺課經勸導仍未改善，家長可能被罰款；受教是義務，不能任意放棄。",
+      examTip: "課本 P.90 重點：受國民教育「既是權利也是義務」，6～15 歲應入學！"
+    },
+    {
+      id: "lm_military_guard",
+      zoneId: "zone_4_4_tax",
+      title: "國軍守護營區",
+      category: "服兵役",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_military_guard",
+      summary: "服兵役是國民保家衛國的義務：男性滿 18 歲依法服兵役，女性可以依自己的意願報名志願役。",
+      pros: "國軍守護國家安全，讓人民能安心生活、安心上學與工作。",
+      cons: "服役需要暫時離開校園與工作崗位，接受訓練並遵守軍紀。",
+      examTip: "課本 P.90 重點：男性滿 18 歲依法服役；女性可依意願報名志願役！"
+    },
+    {
+      id: "lm_invoice_station",
+      zoneId: "zone_4_4_tax",
+      title: "統一發票站",
+      category: "納稅與統一發票",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_invoice_station",
+      summary: "納稅是國民與商家共同的義務；統一發票是消費與繳稅的憑證，買東西時記得向商家索取發票。",
+      pros: "索取發票能幫助政府掌握交易、依法收稅，讓商家誠實納稅。",
+      cons: "商家漏開發票、逃漏稅，會讓公共建設的經費變少，影響大家的生活。",
+      examTip: "課本 P.91 重點：統一發票是「消費與繳稅憑證」，消費記得索取發票！"
+    },
+    {
+      id: "lm_public_works",
+      zoneId: "zone_4_4_tax",
+      title: "公共建設站",
+      category: "稅金用途",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_public_works",
+      summary: "政府把稅金用在公共建設：蓋學校、公園、醫療設施、大眾運輸與路燈，取之於民、用之於民。",
+      pros: "大家繳的稅變成每天用得到的生活設施，讓社會更方便、更安全。",
+      cons: "如果有人逃漏稅，公共建設經費不足，修路、蓋校舍都可能延誤。",
+      examTip: "課本 P.91 重點：稅金用途記住「學校、公園、醫療、大眾運輸、路燈」！"
     }
   ];
 
@@ -1125,6 +1208,42 @@
       coins: 72,
       isBoss: false,
       desc: "拿著紅包想買票的幽靈，參政權投票廣場的公平選舉知識是它最大的剋星。"
+    },
+    {
+      id: "mon_truant_sleep",
+      zoneId: "zone_4_4_tax",
+      name: "翹課瞌睡蟲",
+      spriteKey: "mon_truant_sleep",
+      hp: 74,
+      atk: 38,
+      exp: 88,
+      coins: 76,
+      isBoss: false,
+      desc: "總想睡過頭、翹課躲進被窩的瞌睡蟲，唯有「受教是權利也是義務」的觀念能叫醒它。"
+    },
+    {
+      id: "mon_invoice_evader",
+      zoneId: "zone_4_4_tax",
+      name: "漏開發票怪",
+      spriteKey: "mon_invoice_evader",
+      hp: 76,
+      atk: 39,
+      exp: 92,
+      coins: 80,
+      isBoss: false,
+      desc: "結帳時把發票藏起來的怪商人，最怕聽到「消費記得索取統一發票」。"
+    },
+    {
+      id: "mon_draft_slime",
+      zoneId: "zone_4_4_tax",
+      name: "偷懶閃兵史萊姆",
+      spriteKey: "mon_draft_slime",
+      hp: 78,
+      atk: 40,
+      exp: 96,
+      coins: 84,
+      isBoss: false,
+      desc: "軟趴趴只想偷懶逃避責任的史萊姆，國軍守護營區「保家衛國」的義務知識是它的剋星。"
     }
   ];
 
@@ -1225,6 +1344,18 @@
       coins: 205,
       isBoss: true,
       desc: "戴著蒙眼封口面具的影魔法師，用造謠大聲公與禁止通行路障壓制平等與自由；讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用憲法知識揭開它的面具！"
+    },
+    {
+      id: "boss_tax_blackhole",
+      zoneId: "zone_4_4_tax",
+      name: "逃稅黑洞巨怪",
+      spriteKey: "boss_tax_blackhole",
+      hp: 1050,
+      atk: 42,
+      exp: 290,
+      coins: 225,
+      isBoss: true,
+      desc: "張開黑洞大口吞噬稅金與發票的巨怪，稅金被吸走，學校與公園就蓋不起來；讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用國民三大義務知識封住黑洞！"
     }
   ];
 
@@ -1332,6 +1463,32 @@
       lines: [
         "歡迎來到憲法校園補給攤！友善無障礙校園那座地標很重要，平等是機會平等，不是每個人拿一樣多喔。",
         "挑戰封口偏見影魔前，先確認愛心和裝備都準備好了嗎？"
+      ]
+    },
+    {
+      id: "npc_guard_tax",
+      name: "稅金小鎮守護員阿勇",
+      roleTitle: "稅金築夢鎮把關者",
+      zoneId: "zone_4_4_tax",
+      spriteKey: "npc_guard",
+      portraitKey: "npc_guard",
+      tipTag: "國民三大義務",
+      lines: [
+        "前方是逃稅黑洞巨怪的試煉場！先讀完 4 座知識地標、清除小怪，防護罩才會解除。",
+        "三大義務口訣：「受教、服兵役、納稅」！盡義務，社會才能蓋學校、守家園、修馬路喔！"
+      ]
+    },
+    {
+      id: "npc_supplier_tax",
+      name: "補給商阿福",
+      roleTitle: "稅金小鎮補給攤",
+      zoneId: "zone_4_4_tax",
+      spriteKey: "npc_supplier",
+      portraitKey: "npc_supplier",
+      tipTag: "裝備與補血",
+      lines: [
+        "歡迎來到稅金小鎮補給攤！買東西記得索取統一發票，稅金會變成學校、公園和路燈喔。",
+        "挑戰逃稅黑洞巨怪前，先確認愛心和裝備都準備好了嗎？"
       ]
     },
     {
@@ -1449,7 +1606,10 @@
     { id: "qn_18", zoneId: "zone_4_1_customs", text: "💡 考前速記：線上祭祖、電子喜帖、雲端祈福讓生活更便利，但面對面互動可能減少。" },
     { id: "qn_19", zoneId: "zone_4_3_constitution", text: "💡 考前速記：憲法是根本大法，法律牴觸憲法者無效；憲法規範人民權利義務與政府組織。" },
     { id: "qn_20", zoneId: "zone_4_3_constitution", text: "💡 考前速記：平等權是機會與權利平等；自由權有界線，不得侵害他人權利與公共利益。" },
-    { id: "qn_21", zoneId: "zone_4_3_constitution", text: "💡 考前速記：參政權包括選舉、罷免、創制、複決、應考試、服公職；賄選違法。" }
+    { id: "qn_21", zoneId: "zone_4_3_constitution", text: "💡 考前速記：參政權包括選舉、罷免、創制、複決、應考試、服公職；賄選違法。" },
+    { id: "qn_22", zoneId: "zone_4_4_tax", text: "💡 考前速記：國民三大義務是受國民教育、服兵役、納稅；享受權利也要盡義務。" },
+    { id: "qn_23", zoneId: "zone_4_4_tax", text: "💡 考前速記：受國民教育既是權利也是義務；十二年國教，6～15 歲應入學，無故缺課家長可能被罰款。" },
+    { id: "qn_24", zoneId: "zone_4_4_tax", text: "💡 考前速記：統一發票是消費與繳稅憑證要索取；稅金用於學校、公園、醫療、大眾運輸與路燈。" }
   ];
 
   // 5 區繞路隱藏寶箱（每區 1 座）
@@ -1516,6 +1676,15 @@
       healHp: 40,
       title: "⚖️ 開啟憲法校園寶箱！",
       message: "在投票廣場旁發現權利補給箱！獲得 +75 知識金幣，並回復 2 顆心！"
+    },
+    {
+      id: "chest_zone_4_4",
+      zoneId: "zone_4_4_tax",
+      name: "稅金築夢寶箱",
+      coins: 85,
+      healHp: 40,
+      title: "🏘️ 開啟稅金築夢寶箱！",
+      message: "在公共建設站旁發現築夢補給箱！獲得 +85 知識金幣，並回復 2 顆心！"
     }
   ];
 

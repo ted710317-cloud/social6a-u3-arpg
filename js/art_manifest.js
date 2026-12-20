@@ -218,6 +218,13 @@
         up: 'assets/sprites/equip/eq_off_equality_shield-up.png',
         right: 'assets/sprites/equip/eq_off_equality_shield-right.png',
       },
+      eq_aura_civic_triad: {
+        slot: 'aura',
+        layer: 4,
+        down: 'assets/sprites/equip/eq_aura_civic_triad-down.png',
+        up: 'assets/sprites/equip/eq_aura_civic_triad-up.png',
+        right: 'assets/sprites/equip/eq_aura_civic_triad-right.png',
+      },
       eq_head_police_cap: {
         slot: 'head',
         layer: 2,
@@ -320,6 +327,10 @@
       eq_wpn_earth_god_staff: 'assets/sprites/icons/eq_wpn_earth_god_staff.png',
       eq_wpn_order_scale_staff: 'assets/sprites/icons/eq_wpn_order_scale_staff.png',
       eq_off_equality_shield: 'assets/sprites/icons/eq_off_equality_shield.png',
+      eq_aura_civic_triad: 'assets/sprites/icons/eq_aura_civic_triad.png',
+      badge_education: 'assets/sprites/icons/badge_education.png',
+      badge_military: 'assets/sprites/icons/badge_military.png',
+      badge_tax: 'assets/sprites/icons/badge_tax.png',
       eq_head_police_cap: 'assets/sprites/icons/eq_head_police_cap.png',
       eq_cape_police_uniform: 'assets/sprites/icons/eq_cape_police_uniform.png',
       eq_wpn_police_baton: 'assets/sprites/icons/eq_wpn_police_baton.png',
@@ -376,6 +387,16 @@
       lm_crosswalk: 'assets/sprites/landmarks/lm_crosswalk.png',
       lm_child_guard: 'assets/sprites/landmarks/lm_child_guard.png',
       lm_venn_plaza: 'assets/sprites/landmarks/lm_venn_plaza.png',
+      lm_national_education: 'assets/sprites/landmarks/lm_national_education.png',
+      lm_military_guard: 'assets/sprites/landmarks/lm_military_guard.png',
+      lm_invoice_station: 'assets/sprites/landmarks/lm_invoice_station.png',
+      lm_public_works: 'assets/sprites/landmarks/lm_public_works.png',
+    },
+
+    AURA_BADGES: {
+      badge_education: 'assets/sprites/icons/badge_education.png',
+      badge_military: 'assets/sprites/icons/badge_military.png',
+      badge_tax: 'assets/sprites/icons/badge_tax.png',
     },
 
     MONSTER_SPRITES: {
@@ -407,6 +428,10 @@
       mon_bias_blocker: 'assets/sprites/monsters/mon_bias_blocker.png',
       mon_vote_ghost: 'assets/sprites/monsters/mon_vote_ghost.png',
       boss_bias_shadow: 'assets/sprites/monsters/boss_bias_shadow.png',
+      mon_truant_sleep: 'assets/sprites/monsters/mon_truant_sleep.png',
+      mon_invoice_evader: 'assets/sprites/monsters/mon_invoice_evader.png',
+      mon_draft_slime: 'assets/sprites/monsters/mon_draft_slime.png',
+      boss_tax_blackhole: 'assets/sprites/monsters/boss_tax_blackhole.png',
     },
 
     MONSTER_PORTRAITS: {
@@ -436,6 +461,10 @@
       mon_bias_blocker: 'assets/portraits/mon_bias_blocker-portrait.png',
       mon_vote_ghost: 'assets/portraits/mon_vote_ghost-portrait.png',
       boss_bias_shadow: 'assets/portraits/boss_bias_shadow-portrait.png',
+      mon_truant_sleep: 'assets/portraits/mon_truant_sleep-portrait.png',
+      mon_invoice_evader: 'assets/portraits/mon_invoice_evader-portrait.png',
+      mon_draft_slime: 'assets/portraits/mon_draft_slime-portrait.png',
+      boss_tax_blackhole: 'assets/portraits/boss_tax_blackhole-portrait.png',
     },
 
     TILESETS: {
@@ -447,6 +476,7 @@
       zone_4_1_customs: buildZoneTileset('zone_4_1_customs'),
       zone_4_2_law: buildZoneTileset('zone_4_2_law'),
       zone_4_3_constitution: buildZoneTileset('zone_4_3_constitution'),
+      zone_4_4_tax: buildZoneTileset('zone_4_4_tax'),
     },
 
     PROP_SPRITES: {
