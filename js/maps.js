@@ -29,7 +29,7 @@
   const ZONES = {
     zone_1_energy: {
       id: 'zone_1_energy',
-      title: '能源動力谷',
+      title: '3-1 能源動力谷',
       palette: {
         ground: '#2D6A3E',
         groundAlt: '#347846',
@@ -109,7 +109,7 @@
 
     zone_2_biotech: {
       id: 'zone_2_biotech',
-      title: '生技實驗園區',
+      title: '3-2 生技實驗園區',
       palette: {
         ground: '#235E56',
         groundAlt: '#296C62',
@@ -188,7 +188,7 @@
 
     zone_3_media: {
       id: 'zone_3_media',
-      title: '資訊迷霧街區',
+      title: '3-3 資訊迷霧街區',
       palette: {
         ground: '#2B3554',
         groundAlt: '#323E61',
@@ -266,7 +266,7 @@
 
     zone_4_ai_sec: {
       id: 'zone_4_ai_sec',
-      title: 'AI 資安要塞',
+      title: '3-4 AI 資安要塞',
       palette: {
         ground: '#1F293D',
         groundAlt: '#26324A',
@@ -345,7 +345,7 @@
 
     zone_5_future: {
       id: 'zone_5_future',
-      title: '未來共生聖殿',
+      title: '3-5 未來共生聖殿',
       palette: {
         ground: '#244A40',
         groundAlt: '#2B574B',
@@ -424,7 +424,7 @@
 
     zone_4_1_customs: {
       id: 'zone_4_1_customs',
-      title: '風俗與信仰',
+      title: '4-1 風俗與信仰',
       palette: {
         ground: '#A85644',
         groundAlt: '#9C4E3C',
@@ -500,7 +500,7 @@
     },
     zone_4_2_law: {
       id: 'zone_4_2_law',
-      title: '道德與法律',
+      title: '4-2 道德與法律',
       palette: {
         ground: '#3E4C5E',
         groundAlt: '#46586C',
@@ -578,7 +578,7 @@
     },
     zone_4_3_constitution: {
       id: 'zone_4_3_constitution',
-      title: '憲法校園・平等與自由',
+      title: '4-3 憲法校園・平等與自由',
       palette: {
         ground: '#4A5470',
         groundAlt: '#525E7C',

@@ -9,7 +9,7 @@
     {
       id: "zone_1_energy",
       order: 1,
-      name: "能源動力谷",
+      name: "3-1 能源動力谷",
       subtitle: "電力發展、再生能源與環境代價",
       softCapLv: 3,
       requiredLandmarks: 2,
@@ -21,7 +21,7 @@
     {
       id: "zone_2_biotech",
       order: 2,
-      name: "生技實驗園區",
+      name: "3-2 生技實驗園區",
       subtitle: "複製動物、基因改造與生命倫理",
       softCapLv: 5,
       requiredLandmarks: 2,
@@ -33,7 +33,7 @@
     {
       id: "zone_3_media",
       order: 3,
-      name: "資訊迷霧街區",
+      name: "3-3 資訊迷霧街區",
       subtitle: "事實查核、媒體識讀與數位落差",
       softCapLv: 7,
       requiredLandmarks: 2,
@@ -45,7 +45,7 @@
     {
       id: "zone_4_ai_sec",
       order: 4,
-      name: "AI 資安要塞",
+      name: "3-4 AI 資安要塞",
       subtitle: "帳號安全、智慧財產與人工智慧風險",
       softCapLv: 9,
       requiredLandmarks: 2,
@@ -57,7 +57,7 @@
     {
       id: "zone_5_future",
       order: 5,
-      name: "未來共生聖殿",
+      name: "3-5 未來共生聖殿",
       subtitle: "電子廢棄物回收、淨零排放與健康上網",
       softCapLv: 12,
       requiredLandmarks: 2,
@@ -69,7 +69,7 @@
     {
       id: "zone_4_1_customs",
       order: 6,
-      name: "風俗與信仰",
+      name: "4-1 風俗與信仰",
       subtitle: "生活規範、風俗習慣、宗教信仰與科技變遷",
       softCapLv: 14,
       requiredLandmarks: 4,
@@ -81,7 +81,7 @@
     {
       id: "zone_4_2_law",
       order: 7,
-      name: "道德與法律",
+      name: "4-2 道德與法律",
       subtitle: "道德自律、法律強制力與兒少權益守護",
       softCapLv: 15,
       requiredLandmarks: 4,
@@ -93,7 +93,7 @@
     {
       id: "zone_4_3_constitution",
       order: 8,
-      name: "憲法校園・平等與自由",
+      name: "4-3 憲法校園・平等與自由",
       subtitle: "憲法根本大法、平等權、自由權與參政權",
       softCapLv: 16,
       requiredLandmarks: 4,
