@@ -218,6 +218,7 @@
     pinCode: '',
     teacherPinUnlocked: false,
     teacherPinError: '',
+    loginMode: 'class',
     accountRecord: null,
     activeSlotId: '1',
     pendingResetAction: null,
@@ -6993,10 +6994,54 @@
     });
   }
 
+  function formatAccountLabel(cc, seat) {
+    if (window.U3_SAVE && window.U3_SAVE.isGuestClass(cc)) {
+      return '訪客「' + seat + '」';
+    }
+    return (cc || '607') + ' 班座號 ' + seat;
+  }
+
+  function setLoginMode(mode) {
+    const isGuest = mode === 'guest';
+    state.loginMode = isGuest ? 'guest' : 'class';
+    const tabClass = document.getElementById('loginTabClass');
+    const tabGuest = document.getElementById('loginTabGuest');
+    const classFields = document.getElementById('classLoginFields');
+    const guestFields = document.getElementById('guestLoginFields');
+    const row = document.getElementById('loginFieldsRow');
+    const sub = document.getElementById('loginSubtitle');
+    const errEl = document.getElementById('loginErrorMsg');
+    if (tabClass) {
+      tabClass.classList.toggle('is-active', !isGuest);
+      tabClass.setAttribute('aria-selected', isGuest ? 'false' : 'true');
+    }
+    if (tabGuest) {
+      tabGuest.classList.toggle('is-active', isGuest);
+      tabGuest.setAttribute('aria-selected', isGuest ? 'true' : 'false');
+    }
+    if (classFields) classFields.classList.toggle('hidden', isGuest);
+    if (guestFields) guestFields.classList.toggle('hidden', !isGuest);
+    if (row) {
+      row.classList.toggle('three-cols', !isGuest);
+      row.classList.toggle('two-cols', isGuest);
+    }
+    if (sub) {
+      sub.innerHTML = isGuest
+        ? '免填班級座號！輸入自訂 <strong>訪客暱稱（2～12 字）</strong> 與 <strong>4 位數 PIN 碼</strong>，一樣享有雲端跨裝置存檔！'
+        : '輸入 <strong>班級（如 607、601）</strong>、<strong>座號（01～40）</strong> 與自訂 <strong>4 位數 PIN 碼</strong>；各班資料獨立儲存！';
+    }
+    if (errEl) errEl.classList.add('hidden');
+  }
+
   function renderSlotSelectUI() {
     const cc = state.classCode || '607';
+    const isGuest = window.U3_SAVE && window.U3_SAVE.isGuestClass(cc);
     const titleEl = document.getElementById('slotSelectTitle');
-    if (titleEl) titleEl.textContent = '🎓 ' + cc + ' 班 · 座號 ' + state.seatNo + ' 的專屬冒險紀錄室';
+    if (titleEl) {
+      titleEl.textContent = isGuest
+        ? ('☁️ 訪客「' + state.seatNo + '」的專屬冒險紀錄室')
+        : ('🎓 ' + cc + ' 班 · 座號 ' + state.seatNo + ' 的專屬冒險紀錄室');
+    }
 
     const acc = state.accountRecord || (window.U3_SAVE ? window.U3_SAVE.createEmptyAccount(state.seatNo, state.pinHash, cc) : { slots: {} });
     const slots = acc.slots || {};
@@ -7007,7 +7052,7 @@
     if (confirmBox && confirmText) {
       if (state.pendingResetAction) {
         if (state.pendingResetAction.type === 'all') {
-          confirmText.textContent = '⚠️ 確定要清空座號 ' + state.seatNo + ' 的「全部 3 個紀錄檔」嗎？此操作無法復原！';
+          confirmText.textContent = '⚠️ 確定要清空' + formatAccountLabel(cc, state.seatNo) + ' 的「全部 3 個紀錄檔」嗎？此操作無法復原！';
         } else {
           const sid = state.pendingResetAction.slotId;
           const targetSlot = slots[sid];
@@ -7681,18 +7726,36 @@
       });
     }
 
+    const tabClassBtn = document.getElementById('loginTabClass');
+    const tabGuestBtn = document.getElementById('loginTabGuest');
+    if (tabClassBtn) tabClassBtn.addEventListener('click', function () { setLoginMode('class'); });
+    if (tabGuestBtn) tabGuestBtn.addEventListener('click', function () { setLoginMode('guest'); });
+
     document.getElementById('loginForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
+      const isGuest = state.loginMode === 'guest';
       const rawClassEl = document.getElementById('playerClassInput');
-      const classCode = window.U3_SAVE.normalizeClassCode(rawClassEl ? rawClassEl.value : '607');
-      if (rawClassEl) rawClassEl.value = classCode;
-      const seat = window.U3_SAVE.normalizeSeatNo(document.getElementById('playerSeatInput').value);
+      const rawGuestEl = document.getElementById('playerGuestInput');
+      const classCode = isGuest
+        ? (window.U3_SAVE.GUEST_CLASS || 'GUEST')
+        : window.U3_SAVE.normalizeClassCode(rawClassEl ? rawClassEl.value : '607');
+      if (!isGuest && rawClassEl) rawClassEl.value = classCode;
+      const seat = isGuest
+        ? window.U3_SAVE.normalizeGuestId(rawGuestEl ? rawGuestEl.value : '')
+        : window.U3_SAVE.normalizeSeatNo(document.getElementById('playerSeatInput').value);
+      if (isGuest && rawGuestEl && seat) rawGuestEl.value = seat;
       const pin = String(document.getElementById('playerPinInput').value || '').trim();
       const errEl = document.getElementById('loginErrorMsg');
       errEl.classList.add('hidden');
 
-      if (!/^[A-Z0-9_-]{3,8}$/.test(classCode)) { errEl.textContent = '班級代碼須為 3～8 碼英文或數字（如 607、601）'; errEl.classList.remove('hidden'); return; }
-      if (!seat) { errEl.textContent = '請輸入有效座號（01～40，測試可用 99）'; errEl.classList.remove('hidden'); return; }
+      if (!isGuest && !/^[A-Z0-9_-]{3,8}$/.test(classCode)) { errEl.textContent = '班級代碼須為 3～8 碼英文或數字（如 607、601）'; errEl.classList.remove('hidden'); return; }
+      if (!seat) {
+        errEl.textContent = isGuest
+          ? '請輸入 2～12 字的訪客暱稱或代號（可中英文，不可含空白或 . # $ [ ] /）'
+          : '請輸入有效座號（01～40，測試可用 99）';
+        errEl.classList.remove('hidden');
+        return;
+      }
       if (!/^\d{4}$/.test(pin)) { errEl.textContent = 'PIN 碼須為 4 位數字（例：1234）'; errEl.classList.remove('hidden'); return; }
 
       const btn = document.getElementById('loginSubmitBtn');
@@ -7705,7 +7768,7 @@
         btn.innerHTML = '<span class="dq-cursor" aria-hidden="true">▶</span>讀取進度 ／ 進入創角';
 
         if (res.record && res.record.pinHash && res.record.pinHash !== pinHash) {
-          errEl.textContent = classCode + ' 班座號 ' + seat + ' 的 4 位數 PIN 碼不正確，請重新輸入！';
+          errEl.textContent = formatAccountLabel(classCode, seat) + ' 的 4 位數 PIN 碼不正確，請重新輸入！';
           errEl.classList.remove('hidden');
           return;
         }
@@ -7716,7 +7779,7 @@
         acc.classCode = classCode;
         state.accountRecord = acc;
         state.classCode = classCode;
-        state.teacherClassCode = classCode;
+        if (!isGuest) state.teacherClassCode = classCode;
         state.seatNo = seat;
         state.pinHash = acc.pinHash;
         state.pinCode = acc.pinCode || pin || '';
@@ -7724,11 +7787,12 @@
         window.U3_SAVE.saveNowLocal(acc);
 
         const badge = document.getElementById('coverClassBadge');
-        if (badge) badge.textContent = classCode + ' 班專屬';
+        if (badge) badge.textContent = isGuest ? '☁️ 訪客雲端' : (classCode + ' 班專屬');
 
         showTitlePane('slotSelectStepPane');
         renderSlotSelectUI();
-        showToast(res.record ? ('☁️ 歡迎回來，' + classCode + ' 班座號 ' + seat + '！') : ('🎓 已為 ' + classCode + ' 班座號 ' + seat + ' 建立冒險紀錄室！'));
+        const acctLabel = formatAccountLabel(classCode, seat);
+        showToast(res.record ? ('☁️ 歡迎回來，' + acctLabel + '！') : ('🎓 已為 ' + acctLabel + ' 建立冒險紀錄室！'));
       });
     });
 
@@ -7796,7 +7860,7 @@
         window.U3_SAVE.resetAllSlots(state.seatNo, state.accountRecord, state.classCode).then(function (acc) {
           if (acc) state.accountRecord = acc;
           renderSlotSelectUI();
-          showToast('🗑️ 已清空 ' + state.classCode + ' 班座號 ' + state.seatNo + ' 全部 3 個紀錄檔！');
+          showToast('🗑️ 已清空 ' + formatAccountLabel(state.classCode, state.seatNo) + ' 全部 3 個紀錄檔！');
         });
       } else if (act.type === 'slot') {
         window.U3_SAVE.resetSlot(state.seatNo, act.slotId, state.accountRecord, state.classCode).then(function (acc) {
@@ -7818,7 +7882,7 @@
         state.draftPrevStats = null;
         AudioEngine.playCursor();
         showTitlePane('charCreateStepPane');
-        document.getElementById('charCreateWelcomeLabel').textContent = '🎭 ' + state.classCode + ' 班 · 座號 ' + state.seatNo + '・紀錄檔 ' + sid + ' 新勇者！請選角與骰出均衡能力';
+        document.getElementById('charCreateWelcomeLabel').textContent = '🎭 ' + formatAccountLabel(state.classCode, state.seatNo) + '・紀錄檔 ' + sid + ' 新勇者！請選角與骰出均衡能力';
         renderCharCreateUI(false);
         return;
       }
@@ -8391,7 +8455,14 @@
       const seatInput = document.getElementById('playerSeatInput');
       if (seatInput) seatInput.value = lastSeat;
     }
+    const lastGuest = (window.U3_SAVE && typeof window.U3_SAVE.getLastGuestId === 'function') ? window.U3_SAVE.getLastGuestId() : '';
+    if (lastGuest) {
+      const guestInput = document.getElementById('playerGuestInput');
+      if (guestInput) guestInput.value = lastGuest;
+    }
 
+    if (params.get('mode') === 'guest') setLoginMode('guest');
+    else setLoginMode('class');
     if (params.get('mode') === 'teacher') openModal('teacher');
     startOpeningVideo(true);
 

@@ -18,12 +18,16 @@
   };
 
   const DEFAULT_CLASS = '607';
+  const GUEST_CLASS = 'GUEST';
   const RTDB_STUDENTS_PATH = 'lingyi_607/social_u3_arpg/students';
   const RTDB_CLASSES_PREFIX = 'lingyi_607/social_u3_arpg/classes';
+  const RTDB_GUESTS_PATH = 'lingyi_607/social_u3_arpg/guests';
   const LOCAL_PREFIX = 'social6a_u3_arpg_save_v1_';
   const LOCAL_CLASS_PREFIX = 'social6a_u3_arpg_save_v2_';
+  const LOCAL_GUEST_PREFIX = 'social6a_u3_arpg_guest_v1_';
   const LOCAL_LAST_SEAT_KEY = 'social6a_u3_arpg_last_seat_v1';
   const LOCAL_LAST_CLASS_KEY = 'social6a_u3_arpg_last_class_v1';
+  const LOCAL_LAST_GUEST_KEY = 'social6a_u3_arpg_last_guest_v1';
   const SCHEMA_VERSION = 2;
   const SLOT_IDS = ['1', '2', '3'];
   const THROTTLE_MS = 45000;
@@ -75,12 +79,29 @@
     return normalizeClassCode(raw) || DEFAULT_CLASS;
   }
 
+  function isGuestClass(cc) {
+    return resolveClassCode(cc) === GUEST_CLASS;
+  }
+
   function normalizeSeatNo(raw) {
     const digits = String(raw || '').replace(/\D+/g, '');
     if (!digits) return '';
     const num = parseInt(digits, 10);
     if (isNaN(num) || num < 1 || num > 99) return '';
     return num < 10 ? '0' + num : String(num);
+  }
+
+  function normalizeGuestId(raw) {
+    const cleaned = String(raw || '')
+      .trim()
+      .replace(/[.#$\[\]\/\s\x00-\x1f\x7f]+/g, '')
+      .replace(/[A-Z]/g, function (ch) { return ch.toLowerCase(); })
+      .slice(0, 12);
+    return cleaned.length >= 2 ? cleaned : '';
+  }
+
+  function normalizeAccountId(raw, classCode) {
+    return isGuestClass(classCode) ? normalizeGuestId(raw) : normalizeSeatNo(raw);
   }
 
   function normalizeSlotId(raw) {
@@ -90,14 +111,16 @@
 
   function getRtdbStudentsPath(classCode) {
     const cc = resolveClassCode(classCode);
+    if (cc === GUEST_CLASS) return RTDB_GUESTS_PATH;
     return cc === DEFAULT_CLASS ? RTDB_STUDENTS_PATH : (RTDB_CLASSES_PREFIX + '/' + cc + '/students');
   }
 
   function getLocalSaveKey(seatNo, classCode) {
     const cc = resolveClassCode(classCode);
-    const s = normalizeSeatNo(seatNo);
+    const s = normalizeAccountId(seatNo, cc);
     if (!s) return '';
     const testPrefix = window.U3_TEST_MODE ? 'test_' : '';
+    if (cc === GUEST_CLASS) return testPrefix + LOCAL_GUEST_PREFIX + s;
     return cc === DEFAULT_CLASS ? (testPrefix + LOCAL_PREFIX + s) : (testPrefix + LOCAL_CLASS_PREFIX + cc + '_' + s);
   }
 
@@ -117,16 +140,16 @@
 
   function hashPin(seatNo, pin4, classCode) {
     const cc = resolveClassCode(classCode);
-    const base = normalizeSeatNo(seatNo) + '::u3pin::' + String(pin4 || '').trim();
+    const base = normalizeAccountId(seatNo, cc) + '::u3pin::' + String(pin4 || '').trim();
     const s = cc === DEFAULT_CLASS ? base : (cc + '::' + base);
     return fnv1a(s) + fnv1a('r2:' + s);
   }
 
   function recoverPinFromHash(seatNo, pinHash, classCode) {
     const target = String(pinHash || '').trim();
-    const seat = normalizeSeatNo(seatNo || '');
-    if (!target || !seat) return '';
     const cc = resolveClassCode(classCode);
+    const seat = normalizeAccountId(seatNo || '', cc);
+    if (!target || !seat) return '';
     for (let i = 0; i < 10000; i += 1) {
       const p4 = i < 10 ? '000' + i : (i < 100 ? '00' + i : (i < 1000 ? '0' + i : String(i)));
       if (hashPin(seat, p4, cc) === target) return p4;
@@ -245,10 +268,11 @@
   }
 
   function createEmptyAccount(seatNo, pinHash, classCode, pinCode) {
+    const cc = resolveClassCode(classCode);
     return {
       schemaVersion: SCHEMA_VERSION,
-      classCode: resolveClassCode(classCode),
-      seatNo: normalizeSeatNo(seatNo || ''),
+      classCode: cc,
+      seatNo: normalizeAccountId(seatNo || '', cc),
       pinHash: String(pinHash || ''),
       pinCode: normalizePinCode(pinCode),
       updatedAt: Date.now(),
@@ -261,9 +285,9 @@
    */
   function normalizeSaveRecord(raw, fallbackClassCode) {
     if (!raw || typeof raw !== 'object') return null;
-    const seatNo = normalizeSeatNo(raw.seatNo || '');
-    if (!seatNo) return null;
     const classCode = resolveClassCode(raw.classCode || fallbackClassCode);
+    const seatNo = normalizeAccountId(raw.seatNo || '', classCode);
+    if (!seatNo) return null;
     const pinHash = String(raw.pinHash || '');
     const pinCode = normalizePinCode(raw.pinCode);
     const updatedAt = Number(raw.updatedAt || 0);
@@ -324,8 +348,12 @@
     try {
       localStorage.setItem(key, JSON.stringify(record));
       if (!window.U3_TEST_MODE) {
-        localStorage.setItem(LOCAL_LAST_SEAT_KEY, record.seatNo);
-        localStorage.setItem(LOCAL_LAST_CLASS_KEY, cc);
+        if (isGuestClass(cc)) {
+          localStorage.setItem(LOCAL_LAST_GUEST_KEY, record.seatNo);
+        } else {
+          localStorage.setItem(LOCAL_LAST_SEAT_KEY, record.seatNo);
+          localStorage.setItem(LOCAL_LAST_CLASS_KEY, cc);
+        }
       }
       return true;
     } catch (_err) {
@@ -349,14 +377,22 @@
     }
   }
 
+  function getLastGuestId() {
+    try {
+      return normalizeGuestId(localStorage.getItem(LOCAL_LAST_GUEST_KEY) || '');
+    } catch (_err) {
+      return '';
+    }
+  }
+
   /**
    * 啟動讀取單筆學生帳號存檔（含 4 秒超時保護與 localStorage 較新比對）
-   * 607 班嚴格保留既有 Firebase RTDB 路徑；其他班級完全隔離至 classes/{classCode}/students/{seatNo}
+   * 607 班嚴格保留既有 Firebase RTDB 路徑；其他班級完全隔離至 classes/{classCode}/students/{seatNo}；訪客隔離至 guests/{guestId}
    */
   function loadStudentStateOnce(seatNo, classCode) {
     loadCompleted = false;
     const cc = resolveClassCode(classCode);
-    const s = normalizeSeatNo(seatNo);
+    const s = normalizeAccountId(seatNo, cc);
     const localRec = readLocalSave(s, cc);
     const db = ensureRtdb();
 
@@ -464,7 +500,7 @@
 
   function resetSlot(seatNo, slotId, existingAccount, classCode) {
     const cc = resolveClassCode((existingAccount && existingAccount.classCode) || classCode);
-    const s = normalizeSeatNo(seatNo);
+    const s = normalizeAccountId(seatNo, cc);
     const sid = normalizeSlotId(slotId);
     const acc = existingAccount ? normalizeSaveRecord(existingAccount, cc) : readLocalSave(s, cc);
     if (!acc) return Promise.resolve(null);
@@ -476,7 +512,7 @@
 
   function resetAllSlots(seatNo, existingAccount, classCode) {
     const cc = resolveClassCode((existingAccount && existingAccount.classCode) || classCode);
-    const s = normalizeSeatNo(seatNo);
+    const s = normalizeAccountId(seatNo, cc);
     const acc = existingAccount ? normalizeSaveRecord(existingAccount, cc) : readLocalSave(s, cc);
     if (!acc) return Promise.resolve(null);
     acc.slots = { '1': null, '2': null, '3': null };
@@ -526,7 +562,7 @@
     }
     const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
     const cc = resolveClassCode(targetClassCode || (parsed && parsed.classCode) || DEFAULT_CLASS);
-    const seat = normalizeSeatNo(targetSeatNo || (parsed && parsed.seatNo) || '');
+    const seat = normalizeAccountId(targetSeatNo || (parsed && parsed.seatNo) || '', cc);
     const slotId = normalizeSlotId(targetSlotId || (parsed && parsed.slotId) || '1');
     const slotRec = normalizeSlotRecord(parsed, slotId);
     if (!seat || !slotRec || !slotRec.heroBuild || !slotRec.heroBuild.buildLocked) {
@@ -1063,11 +1099,15 @@
 
   window.U3_SAVE = {
     DEFAULT_CLASS: DEFAULT_CLASS,
+    GUEST_CLASS: GUEST_CLASS,
     SCHEMA_VERSION: SCHEMA_VERSION,
     SLOT_IDS: SLOT_IDS,
     normalizeClassCode: normalizeClassCode,
     resolveClassCode: resolveClassCode,
+    isGuestClass: isGuestClass,
     normalizeSeatNo: normalizeSeatNo,
+    normalizeGuestId: normalizeGuestId,
+    normalizeAccountId: normalizeAccountId,
     normalizeSlotId: normalizeSlotId,
     normalizeList: normalizeList,
     hashPin: hashPin,
@@ -1087,6 +1127,7 @@
     stopAutoSaveLoop: stopAutoSaveLoop,
     getLastSeat: getLastSeat,
     getLastClass: getLastClass,
+    getLastGuestId: getLastGuestId,
     readLocalSave: readLocalSave,
     exportSaveCode: exportSaveCode,
     importSaveCode: importSaveCode,

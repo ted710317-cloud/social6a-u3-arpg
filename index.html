@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261220q">
+  <link rel="stylesheet" href="css/styles.css?v=20261221a">
 
   <!-- Firebase JS SDK v10 compat（跨裝置學生存檔＋教師進度面板） -->
   <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -24,8 +24,8 @@
   <script defer src="data/world_content.js?v=20261220v"></script>
   <script defer src="js/art_manifest.js?v=20261220t"></script>
   <script defer src="js/maps.js?v=20261220s"></script>
-  <script defer src="js/save.js?v=20261220p"></script>
-  <script defer src="js/engine.js?v=20261220v"></script>
+  <script defer src="js/save.js?v=20261221a"></script>
+  <script defer src="js/engine.js?v=20261221a"></script>
 </head>
 <body>
   <div class="rpg-shell">
@@ -139,25 +139,37 @@
                   <span class="zone-pill">☁️ 跨裝置雲端存檔</span>
                 </div>
 
-                <!-- 步驟 1：班級＋座號＋PIN 登入面板 -->
+                <!-- 步驟 1：班級登入 / 訪客雲端 雙分頁登入面板 -->
                 <div class="cover-lobby-body" id="loginStepPane">
                   <h1 class="title-hero-heading sr-only">The Legend of Social Studies Heroes｜六上社會第三單元：迎向科技發展新挑戰 ARPG</h1>
-                  <p class="cover-subtitle">
+                  <div class="login-mode-tabs" role="tablist" aria-label="登入方式切換">
+                    <button type="button" class="login-mode-tab is-active" id="loginTabClass" role="tab" aria-selected="true" data-login-mode="class">🏫 班級登入</button>
+                    <button type="button" class="login-mode-tab" id="loginTabGuest" role="tab" aria-selected="false" data-login-mode="guest">☁️ 訪客雲端</button>
+                  </div>
+                  <p class="cover-subtitle" id="loginSubtitle">
                     輸入 <strong>班級（如 607、601）</strong>、<strong>座號（01～40）</strong> 與自訂 <strong>4 位數 PIN 碼</strong>；各班資料獨立儲存！
                   </p>
-                  <form class="lobby-form" id="loginForm">
-                    <div class="lobby-row three-cols">
-                      <div>
-                        <label for="playerClassInput" class="lobby-label">班級代碼（預設 607）</label>
-                        <input id="playerClassInput" class="dq-input" type="text" maxlength="8" value="607" placeholder="例：607" required>
+                  <form class="lobby-form" id="loginForm" novalidate>
+                    <div class="lobby-row three-cols" id="loginFieldsRow">
+                      <div class="login-fields-group" id="classLoginFields">
+                        <div>
+                          <label for="playerClassInput" class="lobby-label">班級代碼（預設 607）</label>
+                          <input id="playerClassInput" class="dq-input" type="text" maxlength="8" value="607" placeholder="例：607">
+                        </div>
+                        <div>
+                          <label for="playerSeatInput" class="lobby-label">座號（01～40，測試可用 99）</label>
+                          <input id="playerSeatInput" class="dq-input" type="text" inputmode="numeric" maxlength="4" placeholder="例：05">
+                        </div>
                       </div>
-                      <div>
-                        <label for="playerSeatInput" class="lobby-label">座號（01～40，測試可用 99）</label>
-                        <input id="playerSeatInput" class="dq-input" type="text" inputmode="numeric" maxlength="4" placeholder="例：05" required>
+                      <div class="login-fields-group hidden" id="guestLoginFields">
+                        <div>
+                          <label for="playerGuestInput" class="lobby-label">訪客暱稱／代號（2～12 字，可中英文）</label>
+                          <input id="playerGuestInput" class="dq-input" type="text" maxlength="12" placeholder="例：小明 或 teacherA">
+                        </div>
                       </div>
                       <div>
                         <label for="playerPinInput" class="lobby-label">4 位數專屬 PIN 碼（自訂密碼）</label>
-                        <input id="playerPinInput" class="dq-input" type="password" inputmode="numeric" maxlength="4" placeholder="4 位數字，例：1234" required>
+                        <input id="playerPinInput" class="dq-input" type="password" inputmode="numeric" maxlength="4" placeholder="4 位數字，例：1234">
                       </div>
                     </div>
                     <div id="loginErrorMsg" class="login-error-msg hidden" role="alert"></div>
