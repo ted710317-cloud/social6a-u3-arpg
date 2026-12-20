@@ -224,6 +224,9 @@
     guestAdminQuery: '',
     guestAdminList: [],
     guestAdminLoading: false,
+    leaderboardTab: 'all',
+    leaderboardList: [],
+    leaderboardLoading: false,
     accountRecord: null,
     activeSlotId: '1',
     pendingResetAction: null,
@@ -2922,9 +2925,15 @@
       state.guestAdminQuery = '';
       state.guestAdminLoading = false;
     }
+    if (type === 'leaderboard') {
+      state.leaderboardTab = 'all';
+    }
     const bd = document.getElementById('modalBackdrop');
     if (bd) bd.classList.remove('hidden');
     renderModal();
+    if (type === 'leaderboard') {
+      refreshLeaderboardList();
+    }
   }
 
   function closeModal() {
@@ -3332,6 +3341,8 @@
           : (filtered.length === 0
             ? '<div style="padding:18px;text-align:center;opacity:0.8;">尚無符合條件的雲端訪客紀錄。</div>'
             : '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>訪客暱稱</th><th>角色與等級</th><th>關卡進度</th><th>答題正確率</th><th>最後上線</th><th>操作</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'));
+    } else if (state.modalType === 'leaderboard') {
+      renderLeaderboardModal(content);
     }
   }
 
@@ -3357,6 +3368,108 @@
     state.guestAdminUnlocked = true;
     state.guestAdminError = '';
     refreshGuestAdminList();
+  }
+
+  function refreshLeaderboardList() {
+    if (!window.U3_SAVE || typeof window.U3_SAVE.loadLeaderboardOnce !== 'function') return;
+    state.leaderboardLoading = true;
+    if (state.modalType === 'leaderboard') renderModal();
+    const totalEquip = listFromCollection(getContent().EQUIPMENT).length || 34;
+    window.U3_SAVE.loadLeaderboardOnce(totalEquip).then(function (list) {
+      state.leaderboardList = Array.isArray(list) ? list : [];
+      state.leaderboardLoading = false;
+      if (state.modalType === 'leaderboard') renderModal();
+    });
+  }
+
+  function renderLeaderboardModal(content) {
+    const allList = Array.isArray(state.leaderboardList) ? state.leaderboardList : [];
+    const myCc = (window.U3_SAVE && !window.U3_SAVE.isGuestClass(state.classCode) && state.classCode)
+      ? state.classCode
+      : (state.teacherClassCode || '607');
+    const tab = state.leaderboardTab || 'all';
+    const filtered = allList.filter(function (row) {
+      if (tab === 'class') return !row.isGuest && row.classCode === myCc;
+      if (tab === 'guest') return !!row.isGuest;
+      return true;
+    });
+
+    let myBannerHtml = '';
+    if (state.seatNo) {
+      const myIdx = filtered.findIndex(function (r) {
+        return r.classCode === (state.classCode || '607') && r.seatNo === state.seatNo;
+      });
+      if (myIdx === 0) {
+        myBannerHtml = '<div class="lb-my-rank-banner">👑 太強了！你目前稱霸本榜第 1 名！</div>';
+      } else if (myIdx > 0) {
+        const me = filtered[myIdx];
+        const prev = filtered[myIdx - 1];
+        let gapTxt = '繼續加油就能超車';
+        if ((prev.hellTier || 0) > (me.hellTier || 0)) {
+          gapTxt = '進入🔥地獄級 ' + prev.hellTier + ' 就能追上第 ' + myIdx + ' 名';
+        } else if ((prev.defeatedCount || 0) > (me.defeatedCount || 0)) {
+          gapTxt = '再多打通 ' + (prev.defeatedCount - me.defeatedCount) + ' 區就能追上第 ' + myIdx + ' 名';
+        } else if ((prev.equipPct || 0) > (me.equipPct || 0)) {
+          gapTxt = '再多蒐集 ' + (prev.equipPct - me.equipPct) + '% 裝備就能追上第 ' + myIdx + ' 名';
+        } else if ((prev.level || 0) > (me.level || 0)) {
+          gapTxt = '再升 ' + (prev.level - me.level) + ' 級就能追上第 ' + myIdx + ' 名';
+        }
+        myBannerHtml = '<div class="lb-my-rank-banner">✨ 你的目前名次：第 ' + (myIdx + 1) + ' 名（' + escapeHtml(gapTxt) + '！）</div>';
+      } else {
+        myBannerHtml = '<div class="lb-my-rank-banner">🚀 建立勇者並開始冒險後，你的戰績就會登上英雄榜！</div>';
+      }
+    } else {
+      myBannerHtml = '<div class="lb-my-rank-banner">💡 登入班級座號或訪客雲端，就能看到自己的即時名次與追分目標！</div>';
+    }
+
+    const rowsHtml = filtered.map(function (r, idx) {
+      const rank = idx + 1;
+      const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : ('#' + rank)));
+      const isMe = !!(state.seatNo && r.classCode === (state.classCode || '607') && r.seatNo === state.seatNo);
+      const classLabel = r.isGuest ? '☁️ 訪客' : (escapeHtml(r.classCode) + ' 班');
+      const seatLabel = r.isGuest ? escapeHtml(r.seatNo) : (escapeHtml(r.seatNo) + ' 號');
+      const heroName = getHeroShortName(r.heroId);
+      const badges = [];
+      if (r.hellTier > 0) badges.push('🔥 地獄征服者');
+      if (r.equipPct >= 80) badges.push('🎒 裝備收藏家');
+      if (r.readLandmarksCount >= 40) badges.push('📖 百科達人');
+      if (r.totalAnswered >= 30 && r.accuracyPct >= 90) badges.push('🎯 神準智者');
+      const badgesHtml = badges.length
+        ? '<div class="lb-badges-row">' + badges.map(function (b) { return '<span class="lb-badge">' + escapeHtml(b) + '</span>'; }).join('') + '</div>'
+        : '';
+      const hellBadge = r.hellTier > 0 ? (' <span class="lb-badge" style="border-color:#F87171;color:#FCA5A5;">🔥 地獄' + r.hellTier + '</span>') : '';
+      return '<tr class="' + (isMe ? 'lb-row-me' : '') + '">' +
+        '<td><span class="lb-rank-medal">' + medal + '</span></td>' +
+        '<td>' + classLabel + '</td>' +
+        '<td><strong>' + seatLabel + '</strong>' + (isMe ? ' <span style="color:#FDE047;font-size:0.74rem;">(你)</span>' : '') + '</td>' +
+        '<td><strong>' + escapeHtml(heroName) + '</strong>' + badgesHtml + '</td>' +
+        '<td>Lv.' + (r.level || 1) + '</td>' +
+        '<td>' + (r.defeatedCount || 0) + ' / 12 區' + hellBadge + '</td>' +
+        '<td><div><strong>' + (r.equipPct || 0) + '%</strong> <span style="font-size:0.74rem;opacity:0.78;">(' + (r.ownedEquipCount || 0) + '/' + (r.totalEquipCount || 34) + ')</span></div>' +
+          '<div class="lb-equip-bar"><div class="lb-equip-fill" style="width:' + (r.equipPct || 0) + '%;"></div></div></td>' +
+      '</tr>';
+    }).join('');
+
+    content.innerHTML =
+      '<div class="modal-header">' +
+        '<h2 class="dq-window-title">🏆 社會勇者英雄排行榜</h2>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" class="dq-btn dq-btn-primary" id="lbRefreshBtn">🔄 重新整理</button>' +
+          '<button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lb-tabs" role="tablist" aria-label="排行榜分頁">' +
+        '<button type="button" class="lb-tab ' + (tab === 'all' ? 'is-active' : '') + '" data-lb-tab="all">🌍 跨班＋訪客總榜</button>' +
+        '<button type="button" class="lb-tab ' + (tab === 'class' ? 'is-active' : '') + '" data-lb-tab="class">🏫 本班排行（' + escapeHtml(myCc) + ' 班）</button>' +
+        '<button type="button" class="lb-tab ' + (tab === 'guest' ? 'is-active' : '') + '" data-lb-tab="guest">☁️ 訪客榜</button>' +
+      '</div>' +
+      myBannerHtml +
+      (state.leaderboardLoading && allList.length === 0
+        ? '<div style="padding:18px;text-align:center;">⏳ 正在從 Firebase 載入英雄排行榜…</div>'
+        : (filtered.length === 0
+          ? '<div style="padding:18px;text-align:center;opacity:0.8;">此分類目前尚無上榜勇者，快來搶下第 1 名！</div>'
+          : '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>名次</th><th>班級</th><th>座號／暱稱</th><th>角色與勳章</th><th>等級</th><th>破關進度</th><th>裝備蒐集</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>')) +
+      '<div style="margin-top:8px;font-size:0.76rem;color:rgba(248,250,252,0.72);">📌 排行依「地獄級 → 破關區數 → 裝備蒐集 % → 等級」排序；每位玩家取最高進度紀錄檔上榜。</div>';
   }
 
   /* ---------- 即時更新（亞格位移動＋角落滑步＋巡邏怪＋磁吸掉落） ---------- */
@@ -8075,6 +8188,12 @@
       else if (id === 'zoneWarpBtn' && state.started) openModal('warp');
       else if ((id === 'returnHomeTopBtn' || id === 'returnHomeCodexBtn') && state.started) returnToSlotHome();
       else if (id === 'openTeacherBtn' || id === 'openTeacherFromTitleBtn') openModal('teacher');
+      else if (id === 'openLeaderboardBtn' || id === 'openLeaderboardFromTitleBtn') openModal('leaderboard');
+      else if (id === 'lbRefreshBtn') refreshLeaderboardList();
+      else if (target.hasAttribute('data-lb-tab')) {
+        state.leaderboardTab = target.getAttribute('data-lb-tab') || 'all';
+        renderModal();
+      }
       else if (id === 'openGuestAdminBtn') openModal('guestAdmin');
       else if (id === 'guestAdminUnlockBtn') handleGuestAdminUnlockAttempt();
       else if (id === 'guestAdminRefreshBtn') refreshGuestAdminList();

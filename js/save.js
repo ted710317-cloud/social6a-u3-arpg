@@ -1220,6 +1220,164 @@
     return db.ref(RTDB_GUESTS_PATH + '/' + gid).remove().then(function () { return true; }).catch(function () { return false; });
   }
 
+  function compareLeaderboardEntries(a, b) {
+    if ((b.hellTier || 0) !== (a.hellTier || 0)) return (b.hellTier || 0) - (a.hellTier || 0);
+    if ((b.defeatedCount || 0) !== (a.defeatedCount || 0)) return (b.defeatedCount || 0) - (a.defeatedCount || 0);
+    if ((b.equipPct || 0) !== (a.equipPct || 0)) return (b.equipPct || 0) - (a.equipPct || 0);
+    if ((b.level || 0) !== (a.level || 0)) return (b.level || 0) - (a.level || 0);
+    return (b.updatedAt || 0) - (a.updatedAt || 0);
+  }
+
+  function pickBestSlotForLeaderboard(acc, totalEquipCount) {
+    if (!acc || !acc.seatNo || !acc.slots) return null;
+    const totEq = Math.max(1, Number(totalEquipCount || 34));
+    const cc = resolveClassCode(acc.classCode || DEFAULT_CLASS);
+    const isGuest = isGuestClass(cc);
+    let best = null;
+    SLOT_IDS.forEach(function (sid) {
+      const sl = acc.slots[sid];
+      if (!sl || !sl.heroBuild || !sl.heroBuild.buildLocked) return;
+      const p = sl.progress || {};
+      const eqSet = {};
+      normalizeList(p.inventory).forEach(function (id) { if (id) eqSet[id] = true; });
+      const eq = p.equipped || {};
+      Object.keys(eq).forEach(function (k) { if (eq[k]) eqSet[eq[k]] = true; });
+      const heroEq = p.heroEquipped || {};
+      Object.keys(heroEq).forEach(function (hk) {
+        const m = heroEq[hk] || {};
+        Object.keys(m).forEach(function (k) { if (m[k]) eqSet[m[k]] = true; });
+      });
+      const ownedEquipCount = Object.keys(eqSet).length;
+      const equipPct = Math.min(100, Math.round((ownedEquipCount / totEq) * 100));
+      const ans = Number(p.totalAnswered || 0);
+      const cor = Number(p.totalCorrect || 0);
+      const cand = {
+        classCode: cc,
+        isGuest: isGuest,
+        seatNo: acc.seatNo,
+        slotId: sid,
+        heroId: sl.heroBuild.heroId || 'zhen',
+        level: Number(p.level || 1),
+        hellTier: Number(p.hellTier || 0),
+        defeatedCount: normalizeList(p.defeatedBosses).length,
+        ownedEquipCount: ownedEquipCount,
+        totalEquipCount: totEq,
+        equipPct: equipPct,
+        readLandmarksCount: Object.keys(p.readLandmarks || {}).length,
+        totalAnswered: ans,
+        totalCorrect: cor,
+        accuracyPct: ans > 0 ? Math.round((cor / ans) * 100) : 0,
+        updatedAt: Number(sl.updatedAt || acc.updatedAt || 0)
+      };
+      if (!best || compareLeaderboardEntries(cand, best) < 0) best = cand;
+    });
+    return best;
+  }
+
+  function loadLeaderboardOnce(totalEquipCount) {
+    const map = {};
+    const testPrefix = window.U3_TEST_MODE ? 'test_' : '';
+    function mergeAccount(raw, fallbackCc) {
+      if (!raw || typeof raw !== 'object') return;
+      const acc = normalizeSaveRecord(raw, fallbackCc);
+      if (!acc || !acc.seatNo) return;
+      const key = acc.classCode + '::' + acc.seatNo;
+      if (!map[key] || (acc.updatedAt || 0) >= (map[key].updatedAt || 0)) {
+        map[key] = acc;
+      }
+    }
+
+    try {
+      const defPref = testPrefix + LOCAL_PREFIX;
+      const clsPref = testPrefix + LOCAL_CLASS_PREFIX;
+      const gstPref = testPrefix + LOCAL_GUEST_PREFIX;
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf(defPref) === 0) {
+          mergeAccount(JSON.parse(localStorage.getItem(k) || 'null'), DEFAULT_CLASS);
+        } else if (k.indexOf(clsPref) === 0) {
+          const rest = k.slice(clsPref.length);
+          const ccPart = rest.split('_')[0] || DEFAULT_CLASS;
+          mergeAccount(JSON.parse(localStorage.getItem(k) || 'null'), ccPart);
+        } else if (k.indexOf(gstPref) === 0) {
+          mergeAccount(JSON.parse(localStorage.getItem(k) || 'null'), GUEST_CLASS);
+        }
+      }
+    } catch (_err) {}
+
+    function buildSorted() {
+      return Object.keys(map)
+        .map(function (k) { return pickBestSlotForLeaderboard(map[k], totalEquipCount); })
+        .filter(Boolean)
+        .sort(compareLeaderboardEntries);
+    }
+
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(buildSorted());
+
+    return new Promise(function (resolve) {
+      let settled = false;
+      const timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        resolve(buildSorted());
+      }, 4500);
+
+      Promise.all([
+        db.ref(RTDB_STUDENTS_PATH).once('value').catch(function () { return null; }),
+        db.ref(RTDB_CLASSES_PREFIX).once('value').catch(function () { return null; }),
+        db.ref(RTDB_GUESTS_PATH).once('value').catch(function () { return null; })
+      ]).then(function (snaps) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+
+        const s607 = snaps[0] ? (snaps[0].val() || {}) : {};
+        Object.keys(s607).forEach(function (seat) {
+          const raw = s607[seat];
+          if (raw && typeof raw === 'object') {
+            if (!raw.seatNo) raw.seatNo = seat;
+            raw.classCode = DEFAULT_CLASS;
+            mergeAccount(raw, DEFAULT_CLASS);
+          }
+        });
+
+        const clsRoot = snaps[1] ? (snaps[1].val() || {}) : {};
+        Object.keys(clsRoot).forEach(function (rawCc) {
+          const cc = resolveClassCode(rawCc);
+          const node = clsRoot[rawCc] || {};
+          const stuMap = node.students || {};
+          Object.keys(stuMap).forEach(function (seat) {
+            const raw = stuMap[seat];
+            if (raw && typeof raw === 'object') {
+              if (!raw.seatNo) raw.seatNo = seat;
+              raw.classCode = cc;
+              mergeAccount(raw, cc);
+            }
+          });
+        });
+
+        const gstRoot = snaps[2] ? (snaps[2].val() || {}) : {};
+        Object.keys(gstRoot).forEach(function (gid) {
+          const raw = gstRoot[gid];
+          if (raw && typeof raw === 'object') {
+            if (!raw.seatNo) raw.seatNo = gid;
+            raw.classCode = GUEST_CLASS;
+            mergeAccount(raw, GUEST_CLASS);
+          }
+        });
+
+        resolve(buildSorted());
+      }).catch(function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(buildSorted());
+      });
+    });
+  }
+
   window.U3_SAVE = {
     DEFAULT_CLASS: DEFAULT_CLASS,
     GUEST_CLASS: GUEST_CLASS,
@@ -1258,6 +1416,7 @@
     loadActiveClassesOnce: loadActiveClassesOnce,
     loadAllGuestsOnce: loadAllGuestsOnce,
     deleteGuestSave: deleteGuestSave,
+    loadLeaderboardOnce: loadLeaderboardOnce,
     exportClassCsv: exportClassCsv,
     exportClassDiagnosticHtml: exportClassDiagnosticHtml,
     resetStudentSave: resetStudentSave

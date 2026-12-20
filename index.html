@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=20261221a">
+  <link rel="stylesheet" href="css/styles.css?v=20261221c">
 
   <!-- Firebase JS SDK v10 compat（跨裝置學生存檔＋教師進度面板） -->
   <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -24,8 +24,8 @@
   <script defer src="data/world_content.js?v=20261220v"></script>
   <script defer src="js/art_manifest.js?v=20261220t"></script>
   <script defer src="js/maps.js?v=20261220s"></script>
-  <script defer src="js/save.js?v=20261221b"></script>
-  <script defer src="js/engine.js?v=20261221b"></script>
+  <script defer src="js/save.js?v=20261221c"></script>
+  <script defer src="js/engine.js?v=20261221c"></script>
 </head>
 <body>
   <div class="rpg-shell">
@@ -81,6 +81,7 @@
           <button type="button" class="mobile-menu-item" data-proxy-target="zoneWarpBtn">🧭 傳送門</button>
           <button type="button" class="mobile-menu-item" data-proxy-target="openEquipBtn">🎒 裝備換裝</button>
           <button type="button" class="mobile-menu-item" data-proxy-target="openCodexBtn">📖 圖鑑</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="openLeaderboardBtn">🏆 英雄排行榜</button>
           <button type="button" class="mobile-menu-item" data-proxy-target="quickHealBtn">🔋 補給 (25🪙)</button>
           <button type="button" class="mobile-menu-item" data-proxy-target="audioToggleBtn">🔊 音效</button>
           <button type="button" class="mobile-menu-item" data-proxy-target="bgmToggleBtn">🎵 配樂</button>
@@ -177,6 +178,9 @@
                       <span class="dq-cursor" aria-hidden="true">▶</span>讀取進度 ／ 進入創角
                     </button>
                     <div class="lobby-secondary-actions lobby-secondary-three">
+                      <button type="button" class="dq-btn dq-btn-gold" id="openLeaderboardFromTitleBtn">
+                        🏆 英雄排行榜
+                      </button>
                       <button type="button" class="dq-btn dq-btn-gold" id="openTeacherFromTitleBtn">
                         👩‍🏫 教師進度榜
                       </button>
@@ -335,6 +339,7 @@
         <div class="joycon-rail-badge">R・FUTURE</div>
 
         <div class="joycon-util-stack">
+          <button type="button" class="joycon-btn" id="openLeaderboardBtn">🏆 英雄榜</button>
           <button type="button" class="joycon-btn" id="openTeacherBtn">👩‍🏫 教師榜</button>
           <button type="button" class="joycon-btn" id="bgmToggleBtn" aria-label="切換背景配樂">🎵 配樂開</button>
         </div>
