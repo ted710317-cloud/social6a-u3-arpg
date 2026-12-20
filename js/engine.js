@@ -620,6 +620,26 @@
     state.equipped = state.heroEquipped[hid];
   }
 
+  function reclaimInactiveHeroEquipment() {
+    const activeId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
+    if (!state.heroEquipped || typeof state.heroEquipped !== 'object') return 0;
+    let reclaimed = 0;
+    Object.keys(state.heroEquipped).forEach(function (hid) {
+      if (hid === activeId) return;
+      const map = state.heroEquipped[hid];
+      if (!map || typeof map !== 'object') return;
+      EQUIP_SLOTS.forEach(function (slot) {
+        const eqId = map[slot];
+        if (eqId) {
+          if (state.inventory.indexOf(eqId) === -1) state.inventory.push(eqId);
+          map[slot] = null;
+          reclaimed += 1;
+        }
+      });
+    });
+    return reclaimed;
+  }
+
   function getEquipHolder(eqId) {
     if (!eqId || !state.heroEquipped) return null;
     const ids = HERO_IDS.concat(Object.keys(state.heroEquipped).filter(function (k) { return HERO_IDS.indexOf(k) === -1; }));
@@ -1178,6 +1198,10 @@
     state.px = Number((p.pos && p.pos.x) != null ? p.pos.x : 2);
     state.py = Number((p.pos && p.pos.y) != null ? p.pos.y : 4);
     state.inventory = Array.isArray(p.inventory) ? p.inventory.slice() : [];
+    const reclaimedCount = reclaimInactiveHeroEquipment();
+    if (reclaimedCount > 0) {
+      setTimeout(function () { showToast('🎒 已自動將其他角色身上的 ' + reclaimedCount + ' 件裝備收回背包！'); }, 600);
+    }
     state.defeatedBosses = Array.isArray(p.defeatedBosses) ? p.defeatedBosses.slice() : [];
     state.finalPhantomsDefeated = Array.isArray(p.finalPhantomsDefeated) ? p.finalPhantomsDefeated.slice() : [];
     state.finalCheckpointSeg = Math.max(0, Math.min(4, Number(p.finalCheckpointSeg || 0)));
@@ -2837,23 +2861,9 @@
         '</div>';
       }).join('');
 
-      const art = getArt();
-      const heroSwitchHtml = '<div class="hero-switch-section">' +
-        '<div class="hero-switch-heading"><span>⚔️ 切換出戰勇者（3 位角色裝備各自獨立，同一裝備僅限 1 位穿戴，換人須先卸下）</span></div>' +
-        '<div class="hero-switch-grid">' +
-          getHeroList().map(function (h) {
-            const isCur = h.id === activeHeroId;
-            const pSrc = (art.PORTRAITS && art.PORTRAITS[h.id]) || '';
-            return '<div class="hero-switch-card ' + (isCur ? 'is-active' : '') + '">' +
-              '<div class="hero-switch-avatar">' + (pSrc ? '<img src="' + escapeHtml(pSrc) + '" alt="' + escapeHtml(h.fullName || h.name) + '">' : '🧑') + '</div>' +
-              '<div class="hero-switch-name">' + escapeHtml(h.fullName || h.name) + '</div>' +
-              '<div class="hero-switch-role">' + escapeHtml(h.archetype || h.title || '') + '</div>' +
-              (isCur
-                ? '<span class="hero-switch-status">✅ 目前出戰</span>'
-                : '<button type="button" class="dq-btn dq-btn-primary hero-switch-btn" data-switch-hero-id="' + escapeHtml(h.id) + '">🔄 切換出戰</button>') +
-            '</div>';
-          }).join('') +
-        '</div>' +
+      const activeHeroDef = getHeroDef(activeHeroId);
+      const heroSwitchHtml = '<div class="hero-switch-section" style="padding:8px 12px;margin-bottom:10px;">' +
+        '<div class="hero-switch-heading"><span>🔒 本紀錄檔專屬角色：<strong>' + escapeHtml(activeHeroDef.fullName || activeHeroDef.name) + '</strong>（想體驗其他角色，請回主畫面開啟紀錄檔 2 或 3 重新冒險）</span></div>' +
       '</div>';
 
       content.innerHTML =
