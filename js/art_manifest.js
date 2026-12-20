@@ -225,6 +225,13 @@
         up: 'assets/sprites/equip/eq_aura_civic_triad-up.png',
         right: 'assets/sprites/equip/eq_aura_civic_triad-right.png',
       },
+      eq_wpn_five_power_gun: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_five_power_gun-down.png',
+        up: 'assets/sprites/equip/eq_wpn_five_power_gun-up.png',
+        right: 'assets/sprites/equip/eq_wpn_five_power_gun-right.png',
+      },
       eq_head_police_cap: {
         slot: 'head',
         layer: 2,
@@ -328,6 +335,7 @@
       eq_wpn_order_scale_staff: 'assets/sprites/icons/eq_wpn_order_scale_staff.png',
       eq_off_equality_shield: 'assets/sprites/icons/eq_off_equality_shield.png',
       eq_aura_civic_triad: 'assets/sprites/icons/eq_aura_civic_triad.png',
+      eq_wpn_five_power_gun: 'assets/sprites/icons/eq_wpn_five_power_gun.png',
       badge_education: 'assets/sprites/icons/badge_education.png',
       badge_military: 'assets/sprites/icons/badge_military.png',
       badge_tax: 'assets/sprites/icons/badge_tax.png',
@@ -391,6 +399,10 @@
       lm_military_guard: 'assets/sprites/landmarks/lm_military_guard.png',
       lm_invoice_station: 'assets/sprites/landmarks/lm_invoice_station.png',
       lm_public_works: 'assets/sprites/landmarks/lm_public_works.png',
+      lm_five_branches: 'assets/sprites/landmarks/lm_five_branches.png',
+      lm_pedestrian_street: 'assets/sprites/landmarks/lm_pedestrian_street.png',
+      lm_drunk_driving_plaza: 'assets/sprites/landmarks/lm_drunk_driving_plaza.png',
+      lm_civic_proposal_plaza: 'assets/sprites/landmarks/lm_civic_proposal_plaza.png',
     },
 
     AURA_BADGES: {
@@ -432,6 +444,10 @@
       mon_invoice_evader: 'assets/sprites/monsters/mon_invoice_evader.png',
       mon_draft_slime: 'assets/sprites/monsters/mon_draft_slime.png',
       boss_tax_blackhole: 'assets/sprites/monsters/boss_tax_blackhole.png',
+      mon_buckpass_bureaucrat: 'assets/sprites/monsters/mon_buckpass_bureaucrat.png',
+      mon_yieldless_car: 'assets/sprites/monsters/mon_yieldless_car.png',
+      mon_wine_mist: 'assets/sprites/monsters/mon_wine_mist.png',
+      boss_drunk_speedking: 'assets/sprites/monsters/boss_drunk_speedking.png',
     },
 
     MONSTER_PORTRAITS: {
@@ -465,6 +481,10 @@
       mon_invoice_evader: 'assets/portraits/mon_invoice_evader-portrait.png',
       mon_draft_slime: 'assets/portraits/mon_draft_slime-portrait.png',
       boss_tax_blackhole: 'assets/portraits/boss_tax_blackhole-portrait.png',
+      mon_buckpass_bureaucrat: 'assets/portraits/mon_buckpass_bureaucrat-portrait.png',
+      mon_yieldless_car: 'assets/portraits/mon_yieldless_car-portrait.png',
+      mon_wine_mist: 'assets/portraits/mon_wine_mist-portrait.png',
+      boss_drunk_speedking: 'assets/portraits/boss_drunk_speedking-portrait.png',
     },
 
     TILESETS: {
@@ -477,6 +497,7 @@
       zone_4_2_law: buildZoneTileset('zone_4_2_law'),
       zone_4_3_constitution: buildZoneTileset('zone_4_3_constitution'),
       zone_4_4_tax: buildZoneTileset('zone_4_4_tax'),
+      zone_4_5_democracy: buildZoneTileset('zone_4_5_democracy'),
     },
 
     PROP_SPRITES: {
@@ -507,6 +528,7 @@
       eq_wpn_earth_god_staff: 'assets/sprites/weapons/wpn_earth_god_staff.png',
       eq_wpn_order_scale_staff: 'assets/sprites/weapons/wpn_order_scale_staff.png',
       eq_wpn_police_baton: 'assets/sprites/weapons/wpn_police_baton.png',
+      eq_wpn_five_power_gun: 'assets/sprites/weapons/wpn_five_power_gun.png',
     },
   };
 })();

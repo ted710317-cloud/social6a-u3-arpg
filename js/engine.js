@@ -28,7 +28,8 @@
     eq_wpn_earth_god_staff: 'boss_dark_tudigong',
     eq_wpn_order_scale_staff: 'boss_unbalanced_scale',
     eq_off_equality_shield: 'boss_bias_shadow',
-    eq_aura_civic_triad: 'boss_tax_blackhole'
+    eq_aura_civic_triad: 'boss_tax_blackhole',
+    eq_wpn_five_power_gun: 'boss_drunk_speedking'
   };
   function getBossForExclusiveEquip(eqId) { return BOSS_EXCLUSIVE_MAP[eqId] || null; }
   function bossNeedsDropRecovery(bossId) {
@@ -43,7 +44,7 @@
 
   // 巨型 Boss 尺寸類別（v1.1）：僅影響體型相關參數（繪製尺寸/判定半徑/接觸距離/舞台呈現），
   // 不觸發巨龍專屬的狂暴、龍焰、答錯傷害 40 與最終擊殺邏輯。
-  const GIANT_BOSS_IDS = { boss_tech_dragon: true, boss_bias_shadow: true, boss_tax_blackhole: true };
+  const GIANT_BOSS_IDS = { boss_tech_dragon: true, boss_bias_shadow: true, boss_tax_blackhole: true, boss_drunk_speedking: true };
   function isGiantBossMonster(m) {
     return !!(m && m.def && GIANT_BOSS_IDS[m.def.id]);
   }
@@ -466,6 +467,20 @@
 
   function grantCivicAuraReward(forceRestore) {
     const eqId = 'eq_aura_civic_triad';
+    if (forceRestore && Array.isArray(state.lostBossDrops)) {
+      const idx = state.lostBossDrops.indexOf(eqId);
+      if (idx !== -1) state.lostBossDrops.splice(idx, 1);
+    }
+    if (!forceRestore && isEquipProtectedFromAutoGrant(eqId)) return false;
+    if (state.inventory.indexOf(eqId) === -1) {
+      state.inventory.push(eqId);
+      return true;
+    }
+    return false;
+  }
+
+  function grantFivePowerGunReward(forceRestore) {
+    const eqId = 'eq_wpn_five_power_gun';
     if (forceRestore && Array.isArray(state.lostBossDrops)) {
       const idx = state.lostBossDrops.indexOf(eqId);
       if (idx !== -1) state.lostBossDrops.splice(idx, 1);
@@ -1131,6 +1146,7 @@
     if (state.defeatedBosses.indexOf('boss_unbalanced_scale') !== -1) grantOrderScaleStaffReward(false);
     if (state.defeatedBosses.indexOf('boss_bias_shadow') !== -1) grantEqualityShieldReward(false);
     if (state.defeatedBosses.indexOf('boss_tax_blackhole') !== -1) grantCivicAuraReward(false);
+    if (state.defeatedBosses.indexOf('boss_drunk_speedking') !== -1) grantFivePowerGunReward(false);
   }
 
   function saveProgress(forceCloud) {
@@ -1231,7 +1247,7 @@
           patrolRadius: boss.id === 'boss_tech_dragon' ? 0.55 : 0.9,
           patrolAngle: idx * 1.3,
           pauseUntil: 0,
-          knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0,
+          knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0, stunUntil: 0, dashUntil: 0, dashVx: 0, dashVy: 0, drunkAtkCycle: 0, drunkAtk: 0,
           shootCooldownUntil: performance.now() + 2400,
           aimWarnUntil: 0,
           aimAngle: 0,
@@ -1262,7 +1278,7 @@
         patrolRadius: 2.2,
         patrolAngle: idx * 1.7,
         pauseUntil: 0,
-        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0,
+        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0, stunUntil: 0, dashUntil: 0, dashVx: 0, dashVy: 0, drunkAtkCycle: 0, drunkAtk: 0,
         civicStreak: 0,
         civicCoinBonus: false
       };
@@ -1288,7 +1304,7 @@
         patrolRadius: 1.8,
         patrolAngle: idx * 2.1,
         pauseUntil: 0,
-        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0,
+        knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0, stunUntil: 0, dashUntil: 0, dashVx: 0, dashVy: 0, drunkAtkCycle: 0, drunkAtk: 0,
         shootCooldownUntil: nowMs + 1400 + idx * 550,
         aimWarnUntil: 0,
         aimAngle: 0
@@ -2017,6 +2033,8 @@
           showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定 T4 盾牌【憲法平權聖盾】！每戰抵擋 1 次答錯反擊、每圖首死不掉裝備！');
         } else if (monObj.def.id === 'boss_tax_blackhole') {
           showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定光環【公民三印守護環】！同場戰鬥連對 2 題回復 1 顆愛心、本戰金幣 +15%！');
+        } else if (monObj.def.id === 'boss_drunk_speedking') {
+          showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定 T4.5 神兵【五院星輝秩序槍】！揮動可朝前方 4 格發射貫穿星光束！');
         } else {
           showToast('👑 擊敗「' + monObj.def.name + '」！通往下一區傳送門已開啟！');
         }
@@ -2027,6 +2045,7 @@
       if (monObj.isBoss && monObj.def.id === 'boss_unbalanced_scale') grantOrderScaleStaffReward(true);
       if (monObj.isBoss && monObj.def.id === 'boss_bias_shadow') grantEqualityShieldReward(true);
       if (monObj.isBoss && monObj.def.id === 'boss_tax_blackhole') grantCivicAuraReward(true);
+      if (monObj.isBoss && monObj.def.id === 'boss_drunk_speedking') grantFivePowerGunReward(true);
       resetCivicBattleState(monObj, true);
 
       // 在地圖噴出金幣與愛心掉落物（硬派版：一般怪/免答題怪僅 15% 掉半心，Boss 掉滿心）
@@ -2929,6 +2948,18 @@
         const nx = m.x + m.knockVx * dt;
         const ny = m.y + m.knockVy * dt;
         if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(nx), Math.round(ny)) && !isLandmarkTile(Math.round(nx), Math.round(ny))) { m.x = nx; m.y = ny; }
+      } else if (m.dashUntil && nowMs < m.dashUntil) {
+        // 狂飆酒駕失控王・紅燈衝刺：沿鎖定方向直線衝刺（撞牆/地標格即停）
+        const nx = m.x + m.dashVx * dt;
+        const ny = m.y + m.dashVy * dt;
+        if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(nx), Math.round(ny)) && !isLandmarkTile(Math.round(nx), Math.round(ny))) {
+          m.x = nx; m.y = ny;
+          if (Math.random() < 0.7) state.particles.push({ x: m.x, y: m.y + 0.3, vx: -m.dashVx * 0.12, vy: 0.4, color: '#F97316', until: nowMs + 300 });
+        } else {
+          m.dashUntil = 0;
+        }
+      } else if (m.stunUntil && nowMs < m.stunUntil) {
+        // 定身中（五院星輝秩序槍）：不移動
       } else {
         m.patrolAngle += dt * (m.isBoss ? (isFinalDragon && m.enraged ? 1.25 : 0.9) : 1.3);
         const tx = m.spawnX + Math.cos(m.patrolAngle) * (m.patrolRadius * 0.55);
@@ -2939,7 +2970,7 @@
         if (d > 0.05) {
           const slowMul = (m.slowUntil && nowMs < m.slowUntil) ? 0.5 : 1.0;
           const rageMul = (isFinalDragon && m.enraged) ? 1.35 : 1.0;
-          const bossBaseSpd = (m.def && m.def.id === 'boss_tax_blackhole') ? 0.65 : 0.9; // 逃稅黑洞巨怪體型沉重，移動較慢
+          const bossBaseSpd = (m.def && m.def.id === 'boss_tax_blackhole') ? 0.65 : ((m.def && m.def.id === 'boss_drunk_speedking') ? 1.05 : 0.9); // 逃稅黑洞巨怪較慢；狂飆酒駕失控王巡邏較快
           const spd = (m.isBoss ? bossBaseSpd : 1.45) * rageMul * slowMul * dt;
           const candX = m.x + (dx / d) * spd;
           const candY = m.y + (dy / d) * spd;
@@ -2951,7 +2982,7 @@
       }
 
       // 弓箭哥布林遠距射箭 AI（0.5s 預警 + 3.0s 冷卻 + 遮蔽偵測）
-      if (m.noQuiz && m.isRanged && nowMs >= m.knockUntil) {
+      if (m.noQuiz && m.isRanged && nowMs >= m.knockUntil && !(m.stunUntil && nowMs < m.stunUntil)) {
         if (m.aimWarnUntil > 0) {
           if (nowMs >= m.aimWarnUntil) {
             m.aimWarnUntil = 0;
@@ -2982,7 +3013,7 @@
       // 前四關守關魔王「酷霸式」全圖專屬主動干擾攻擊（魔王存活且玩家離開左側安全區 state.px > 4）
       if (m.isBoss && !isFinalDragon && nowMs >= m.knockUntil) {
         const bossId = m.def && m.def.id;
-        if (state.px <= 4 || ((bossId === 'boss_bias_shadow' || bossId === 'boss_tax_blackhole') && getBossShieldStatus().shielded)) {
+        if (state.px <= 4 || ((bossId === 'boss_bias_shadow' || bossId === 'boss_tax_blackhole' || bossId === 'boss_drunk_speedking') && getBossShieldStatus().shielded)) {
           m.aimWarnUntil = 0;
           m.aimType = null;
         } else if (m.aimWarnUntil > 0) {
@@ -3150,12 +3181,67 @@
                   bornMs: nowMs
                 });
               }
+            } else if (bossId === 'boss_drunk_speedking') {
+              // 狂飆酒駕失控王：三攻擊輪替（酒霧火球 → 踢皮球衝擊波 → 紅燈衝刺），冷卻 4200ms
+              if (m.drunkAtk === 0) {
+                // 酒霧火球：朝玩家前方三向扇形（-16°/0°/+16°，每發 25 傷害、速度 7.6、射程 26）
+                const baseAng = Math.atan2(state.py - m.y, state.px - m.x);
+                [-16, 0, 16].forEach(function (deg) {
+                  const ang = baseAng + (deg * Math.PI) / 180;
+                  state.enemyProjectiles.push({
+                    kind: 'wine_fireball',
+                    ownerName: m.def.name,
+                    isBoss: true,
+                    dmg: 25,
+                    passesWall: true,
+                    hitbox: 0.44,
+                    x: m.x + Math.cos(ang) * 0.65,
+                    y: m.y + Math.sin(ang) * 0.65,
+                    vx: Math.cos(ang) * 7.6,
+                    vy: Math.sin(ang) * 7.6,
+                    angle: ang,
+                    distLeft: 26,
+                    bornMs: nowMs
+                  });
+                });
+              } else if (m.drunkAtk === 1) {
+                // 踢皮球衝擊波：朝四周 8 方向環形震出（每發 25 傷害、速度 5.5、射程 7 格）
+                for (let k = 0; k < 8; k += 1) {
+                  const ang = m.aimAngle + (k * Math.PI) / 4;
+                  state.enemyProjectiles.push({
+                    kind: 'buckpass_wave',
+                    ownerName: m.def.name,
+                    isBoss: true,
+                    dmg: 25,
+                    passesWall: true,
+                    hitbox: 0.44,
+                    x: m.x + Math.cos(ang) * 0.65,
+                    y: m.y + Math.sin(ang) * 0.65,
+                    vx: Math.cos(ang) * 5.5,
+                    vy: Math.sin(ang) * 5.5,
+                    angle: ang,
+                    distLeft: 7,
+                    bornMs: nowMs
+                  });
+                }
+              } else {
+                // 紅燈衝刺：朝預警鎖定方向直線衝刺 520ms（速度 9.5 格/秒，接觸傷害依一般接觸判定）
+                m.dashVx = Math.cos(m.aimAngle) * 9.5;
+                m.dashVy = Math.sin(m.aimAngle) * 9.5;
+                m.dashUntil = nowMs + 520;
+                spawnFloatText(m.x, m.y - 1.1, '🚗💨 紅燈衝刺！', '#DC2626');
+              }
             }
             m.aimType = null;
           }
         } else if (nowMs >= (m.shootCooldownUntil || 0)) {
           const isLaserBoss = bossId === 'boss_ai_core';
-          m.aimWarnUntil = nowMs + (isLaserBoss ? 800 : 750);
+          if (bossId === 'boss_drunk_speedking') {
+            m.drunkAtk = (m.drunkAtkCycle || 0) % 3;
+            m.drunkAtkCycle = (m.drunkAtkCycle || 0) + 1;
+          }
+          const warnMs = isLaserBoss ? 800 : ((bossId === 'boss_drunk_speedking' && m.drunkAtk === 2) ? 650 : 750);
+          m.aimWarnUntil = nowMs + warnMs;
           m.aimAngle = Math.atan2(state.py - m.y, state.px - m.x);
           m.lockX = state.px;
           m.lockY = state.py;
@@ -3397,7 +3483,7 @@
         : (epr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(epr.x), Math.round(epr.y)));
       const blockedProp = !epr.passesWall && state.zoneProps.some(function (p) { return !p.cut && Math.hypot(p.x - epr.x, p.y - epr.y) <= 0.58; });
       if (blockedWall || blockedProp) {
-        const pColor = epr.kind === 'dragon_flame' ? '#EF4444' : (epr.kind === 'plasma' ? '#38BDF8' : (epr.kind === 'rumor' ? '#F97316' : (epr.kind === 'tax_shockwave' ? '#B45309' : '#D97706')));
+        const pColor = epr.kind === 'dragon_flame' ? '#EF4444' : (epr.kind === 'plasma' ? '#38BDF8' : (epr.kind === 'rumor' ? '#F97316' : (epr.kind === 'tax_shockwave' ? '#B45309' : (epr.kind === 'wine_fireball' ? '#C026D3' : (epr.kind === 'buckpass_wave' ? '#F97316' : '#D97706')))));
         for (let k = 0; k < 3; k += 1) {
           state.particles.push({ x: epr.x, y: epr.y, vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5, color: pColor, until: nowMs + 220 });
         }
@@ -3481,6 +3567,9 @@
     }
     if (hasEquippedSkill('line_order_beam') || wId === 'eq_wpn_order_scale_staff') {
       return { shape: 'ray', range: 2.35, color: '#F59E0B', accent: '#38BDF8' };
+    }
+    if (hasEquippedSkill('five_power_beam') || wId === 'eq_wpn_five_power_gun') {
+      return { shape: 'ray', range: 4.35, color: '#FACC15', accent: '#38BDF8' };
     }
     if (hasEquippedSkill('baton_stun') || wId === 'eq_wpn_police_baton') {
       return { shape: 'cone', range: 1.35, halfArc: 0.85, color: '#38BDF8', accent: '#EF4444' };
@@ -3572,9 +3661,10 @@
     const isWindStaff = hasEquippedSkill('range_wind_tornado') || wId === 'eq_wpn_wind_tornado_staff';
     const isEarthStaff = hasEquippedSkill('aoe_earth_pulse') || wId === 'eq_wpn_earth_god_staff';
     const isOrderStaff = hasEquippedSkill('line_order_beam') || wId === 'eq_wpn_order_scale_staff';
+    const isFiveGun = hasEquippedSkill('five_power_beam') || wId === 'eq_wpn_five_power_gun';
     const isPoliceBaton = hasEquippedSkill('baton_stun') || wId === 'eq_wpn_police_baton';
     const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
-    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff' || wId === 'eq_wpn_order_scale_staff' || wId === 'eq_wpn_police_baton') ? wId : 'starter');
+    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff' || wId === 'eq_wpn_order_scale_staff' || wId === 'eq_wpn_police_baton' || wId === 'eq_wpn_five_power_gun') ? wId : 'starter');
     const colorMap = {
       eq_wpn_ai_saber: '#38BDF8',
       eq_wpn_wave_blade: '#10B981',
@@ -3590,11 +3680,12 @@
       eq_wpn_earth_god_staff: '#EAB308',
       eq_wpn_order_scale_staff: '#F59E0B',
       eq_wpn_police_baton: '#38BDF8',
+      eq_wpn_five_power_gun: '#FACC15',
       starter: '#FACC15'
     };
     const color = colorMap[weaponKey] || '#FACC15';
-    const secondaryColor = isDragonSword ? '#FCA5A5' : (isBambooBrush ? '#64748B' : (isOrderStaff ? '#38BDF8' : (isPoliceBaton ? '#EF4444' : ((isWindStaff || isEarthStaff) ? '#34D399' : '#FFFFFF'))));
-    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, secondaryColor: secondaryColor, weaponKey: weaponKey, isDragonFlame: isDragonSword, aimOnly: isBow, isEarthPulse: isEarthStaff, isOrderBeam: isOrderStaff, isBatonWave: isPoliceBaton, bornMs: now, until: now + (isEarthStaff ? 420 : (isOrderStaff ? 380 : (isPoliceBaton ? 320 : 250))) };
+    const secondaryColor = isDragonSword ? '#FCA5A5' : (isBambooBrush ? '#64748B' : (isFiveGun ? '#38BDF8' : (isOrderStaff ? '#38BDF8' : (isPoliceBaton ? '#EF4444' : ((isWindStaff || isEarthStaff) ? '#34D399' : '#FFFFFF')))));
+    state.slashAnim = { angle: dirVec.angle, dx: dirVec.dx, dy: dirVec.dy, color: color, secondaryColor: secondaryColor, weaponKey: weaponKey, isDragonFlame: isDragonSword, aimOnly: isBow, isEarthPulse: isEarthStaff, isOrderBeam: isOrderStaff, isFiveBeam: isFiveGun, isBatonWave: isPoliceBaton, bornMs: now, until: now + (isEarthStaff ? 420 : (isFiveGun ? 420 : (isOrderStaff ? 380 : (isPoliceBaton ? 320 : 250)))) };
 
     // 1. 砍草叢／科技木箱（不跳題，掉金幣/愛心/考前速記小紙條）
     const slashX = state.px + dirVec.dx * 0.95;
@@ -3669,6 +3760,43 @@
       }
     }
 
+    // 1.8 五院星輝秩序槍：前方 4 格金藍貫穿星光束，貫穿小怪與障礙；免答題小怪定身 0.8 秒，答題怪觸發戰鬥
+    if (isFiveGun) {
+      const beamRange5 = 4.35;
+      const beamHalfWidth5 = 0.65;
+      function inFiveBeam(tx, ty) {
+        const rx = tx - state.px;
+        const ry = ty - state.py;
+        const along = rx * dirVec.dx + ry * dirVec.dy;
+        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+        return along > 0.2 && along <= beamRange5 && perp <= beamHalfWidth5;
+      }
+      state.zoneProps.forEach(function (p) {
+        if (!p.cut && inFiveBeam(p.x, p.y)) {
+          cutPropBySlash(p, now);
+        }
+      });
+      let fiveHitQuiz = null;
+      let bestFiveDist = Infinity;
+      state.zoneMonsters.forEach(function (m) {
+        if (m.defeated) return;
+        if (inFiveBeam(m.x, m.y)) {
+          const d = Math.hypot(m.x - state.px, m.y - state.py);
+          if (m.noQuiz) {
+            hitMonsterByAttack(m, 0);
+            if (!m.defeated) m.stunUntil = performance.now() + 800;
+          } else if (d < bestFiveDist) {
+            bestFiveDist = d;
+            fiveHitQuiz = m;
+          }
+        }
+      });
+      if (fiveHitQuiz && !state.battle) {
+        hitMonsterByAttack(fiveHitQuiz, 0);
+        if (state.battle) return;
+      }
+    }
+
     // 1.7 秩序警棍：前方 1 格近戰藍紅秩序光波（非遠距），橫掃面前 1 格小怪與草叢木箱並附加緩速
     if (isPoliceBaton) {
       const waveRange = 1.35;
@@ -3709,7 +3837,7 @@
     }
 
     // 2. 近戰砍中巡邏怪物／Boss（免答題怪直接揮砍扣血＋擊退；答題怪觸發 QUIZ_FREEZE）
-    if (!isEarthStaff && !isOrderStaff && !isPoliceBaton) {
+    if (!isEarthStaff && !isOrderStaff && !isFiveGun && !isPoliceBaton) {
       const hitMon = state.zoneMonsters.find(function (m) {
         if (m.defeated) return false;
         return Math.hypot(m.x - slashX, m.y - slashY) <= getMonsterMeleeRadius(m);
@@ -4310,6 +4438,7 @@
       const isFinalDragon = isFinalDragonMonster(m);
       const isGiantBoss = isGiantBossMonster(m);
       const isSlowed = m.slowUntil && nowMs < m.slowUntil;
+      const isStunned = m.stunUntil && nowMs < m.stunUntil;
       const img = getLoadedImg(art.MONSTER_SPRITES && art.MONSTER_SPRITES[m.def.spriteKey || m.def.id]);
       const size = getMonsterDrawSize(m);
       const ox = mx + (DRAW_TILE - size) / 2;
@@ -4317,8 +4446,9 @@
       if (isGiantBoss) {
         ctx.save();
         const isTaxBoss = m.def && m.def.id === 'boss_tax_blackhole';
-        ctx.fillStyle = isFinalDragon ? 'rgba(239, 68, 68, 0.2)' : (isTaxBoss ? 'rgba(146, 64, 14, 0.24)' : 'rgba(139, 92, 246, 0.22)');
-        ctx.strokeStyle = isFinalDragon ? 'rgba(245, 198, 59, 0.65)' : (isTaxBoss ? 'rgba(217, 119, 6, 0.72)' : 'rgba(167, 139, 250, 0.7)');
+        const isDrunkBoss = m.def && m.def.id === 'boss_drunk_speedking';
+        ctx.fillStyle = isFinalDragon ? 'rgba(239, 68, 68, 0.2)' : (isDrunkBoss ? 'rgba(220, 38, 38, 0.22)' : (isTaxBoss ? 'rgba(146, 64, 14, 0.24)' : 'rgba(139, 92, 246, 0.22)'));
+        ctx.strokeStyle = isFinalDragon ? 'rgba(245, 198, 59, 0.65)' : (isDrunkBoss ? 'rgba(220, 38, 38, 0.72)' : (isTaxBoss ? 'rgba(217, 119, 6, 0.72)' : 'rgba(167, 139, 250, 0.7)'));
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(mx + DRAW_TILE / 2, my + DRAW_TILE - 4, DRAW_TILE * 0.95, DRAW_TILE * 0.28, 0, 0, Math.PI * 2);
@@ -4393,6 +4523,56 @@
             ctx.lineTo(sx + Math.cos(a) * DRAW_TILE * 1.9, sy + Math.sin(a) * DRAW_TILE * 1.9);
             ctx.stroke();
           }
+        } else if (m.aimType === 'boss_drunk_speedking') {
+          if (m.drunkAtk === 1) {
+            // 踢皮球衝擊波預警：橘色環形圈 + 8 方向刻度
+            ctx.strokeStyle = 'rgba(249, 115, 22, ' + pulseA + ')';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(sx, sy, DRAW_TILE * 1.5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.lineWidth = 3;
+            for (let k = 0; k < 8; k += 1) {
+              const a = m.aimAngle + (k * Math.PI) / 4;
+              ctx.beginPath();
+              ctx.moveTo(sx + Math.cos(a) * DRAW_TILE * 1.1, sy + Math.sin(a) * DRAW_TILE * 1.1);
+              ctx.lineTo(sx + Math.cos(a) * DRAW_TILE * 1.9, sy + Math.sin(a) * DRAW_TILE * 1.9);
+              ctx.stroke();
+            }
+          } else if (m.drunkAtk === 2) {
+            // 紅燈衝刺預警：紅色虛線衝刺軌道
+            const exD = sx + Math.cos(m.aimAngle) * DRAW_TILE * 5.2;
+            const eyD = sy + Math.sin(m.aimAngle) * DRAW_TILE * 5.2;
+            ctx.strokeStyle = 'rgba(220, 38, 38, ' + (0.55 + pulseA * 0.4) + ')';
+            ctx.lineWidth = DRAW_TILE * 0.7;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(exD, eyD);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + pulseA + ')';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(exD, eyD);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            // 酒霧火球預警：紫紅扇形三向線
+            ctx.strokeStyle = 'rgba(192, 38, 211, ' + pulseA + ')';
+            ctx.lineWidth = 3.5;
+            [-16, 0, 16].forEach(function (deg) {
+              const a = m.aimAngle + (deg * Math.PI) / 180;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx + Math.cos(a) * DRAW_TILE * 2.4, sy + Math.sin(a) * DRAW_TILE * 2.4);
+              ctx.stroke();
+            });
+            ctx.beginPath();
+            ctx.arc(sx, sy, DRAW_TILE * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         } else {
           ctx.strokeStyle = m.aimType === 'boss_energy_golem'
             ? ('rgba(56, 189, 248, ' + pulseA + ')')
@@ -4407,7 +4587,9 @@
       ctx.save();
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
-      if (isSlowed) {
+      if (isStunned) {
+        ctx.fillText('💫', mx + DRAW_TILE / 2, oy - 14);
+      } else if (isSlowed) {
         ctx.fillText('❄️', mx + DRAW_TILE / 2, oy - 14);
       } else if (isAiming) {
         const warnMap = {
@@ -4419,7 +4601,8 @@
           boss_dark_tudigong: { icon: '🧿!', color: '#A855F7' },
           boss_unbalanced_scale: { icon: '⚖️!', color: '#F59E0B' },
           boss_bias_shadow: { icon: '📣!', color: '#A78BFA' },
-          boss_tax_blackhole: { icon: '🕳️!', color: '#D97706' }
+          boss_tax_blackhole: { icon: '🕳️!', color: '#D97706' },
+          boss_drunk_speedking: { icon: '🚗!', color: '#DC2626' }
         };
         const wMeta = (m.isBoss && warnMap[m.aimType || (m.def && m.def.id)]) || { icon: '🏹!', color: '#FB923C' };
         ctx.fillStyle = wMeta.color;
@@ -4730,6 +4913,49 @@
       ctx.moveTo(cx3, cy3);
       ctx.lineTo(ex3, ey3);
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // 9.65 五院星輝秩序槍前方 4 格金藍貫穿星光束（五色星點沿光束閃爍）
+    if (state.slashAnim && state.slashAnim.isFiveBeam && nowMs < state.slashAnim.until) {
+      const sa5 = state.slashAnim;
+      const prog5 = Math.min(1, Math.max(0, (nowMs - sa5.bornMs) / (sa5.until - sa5.bornMs)));
+      const cx5 = Math.round((state.px - camX) * DRAW_TILE + DRAW_TILE / 2);
+      const cy5 = Math.round((state.py - camY) * DRAW_TILE + DRAW_TILE / 2);
+      const beamLen5 = DRAW_TILE * 4.35 * Math.min(1, prog5 * 2.2);
+      const ex5 = cx5 + sa5.dx * beamLen5;
+      const ey5 = cy5 + sa5.dy * beamLen5;
+      ctx.save();
+      ctx.globalAlpha = (1 - prog5) * 0.35;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx5, cy5);
+      ctx.lineTo(ex5, ey5);
+      ctx.stroke();
+      ctx.globalAlpha = 1 - prog5;
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(cx5, cy5);
+      ctx.lineTo(ex5, ey5);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx5, cy5);
+      ctx.lineTo(ex5, ey5);
+      ctx.stroke();
+      const gemColors = ['#EF4444', '#38BDF8', '#34D399', '#FACC15', '#A78BFA'];
+      for (let gi = 0; gi < 5; gi += 1) {
+        const gt = (gi + 1) / 6;
+        ctx.globalAlpha = 1 - prog5;
+        ctx.fillStyle = gemColors[gi];
+        ctx.beginPath();
+        ctx.arc(cx5 + sa5.dx * beamLen5 * gt, cy5 + sa5.dy * beamLen5 * gt, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -5316,6 +5542,39 @@
         ctx.beginPath(); ctx.arc(0, 0, 20 * pulse, -0.9, 0.9); ctx.stroke();
         ctx.fillStyle = '#FDE68A';
         ctx.beginPath(); ctx.arc(3, 0, 4.5 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (epr.kind === 'wine_fireball') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.04) * 0.18;
+        ctx.rotate(epr.angle);
+        ctx.fillStyle = 'rgba(147, 51, 234, 0.5)';
+        ctx.beginPath();
+        ctx.ellipse(-4, 0, 26 * pulse, 18 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#C026D3';
+        ctx.beginPath();
+        ctx.arc(0, 0, 15 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.arc(3, 0, 9 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath();
+        ctx.arc(5, 0, 4.5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (epr.kind === 'buckpass_wave') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.04) * 0.16;
+        ctx.rotate(epr.angle);
+        ctx.fillStyle = 'rgba(154, 52, 18, 0.5)';
+        ctx.beginPath(); ctx.ellipse(-3, 0, 22 * pulse, 15 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#EA580C';
+        ctx.beginPath(); ctx.arc(0, 0, 13 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 237, 213, 0.95)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 8 * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-8 * pulse, -6 * pulse); ctx.lineTo(8 * pulse, 6 * pulse);
+        ctx.moveTo(8 * pulse, -6 * pulse); ctx.lineTo(-8 * pulse, 6 * pulse);
+        ctx.stroke();
       } else if (epr.kind === 'rumor_wave') {
         const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.04) * 0.16;
         ctx.rotate(epr.angle);
@@ -6361,6 +6620,11 @@
           updateHud();
           saveProgress(false);
           showToast('🏅 已取得限定光環【公民三印守護環】！');
+        } else if (state.zoneId === 'zone_4_5_democracy') {
+          grantFivePowerGunReward();
+          updateHud();
+          saveProgress(false);
+          showToast('🌟 已取得限定 T4.5 神兵【五院星輝秩序槍】！');
         } else {
           showToast('✅ 本區魔王已擊敗！');
         }

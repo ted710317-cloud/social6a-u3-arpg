@@ -110,9 +110,21 @@
       softCapLv: 17,
       requiredLandmarks: 4,
       bossId: "boss_tax_blackhole",
-      nextZoneId: null,
+      nextZoneId: "zone_4_5_democracy",
       themeColor: "#92400E",
-      portalDesc: "恭喜通過憲法與民主第二試煉！下一張地圖「民主議事城」即將登場！"
+      portalDesc: "前往第四單元 4-5「民主議事城・五院分工與公民行動」，認識五院如何分工、行人路權與防制酒駕！"
+    },
+    {
+      id: "zone_4_5_democracy",
+      order: 10,
+      name: "4-5 民主議事城・五院分工與公民行動",
+      subtitle: "五院分工、行人路權、防制酒駕與公民參與",
+      softCapLv: 18,
+      requiredLandmarks: 4,
+      bossId: "boss_drunk_speedking",
+      nextZoneId: null,
+      themeColor: "#1D4ED8",
+      portalDesc: "恭喜通過憲法與民主第三試煉！前方是「三、四單元總複習最終關卡」的傳送門！"
     }
   ];
 
@@ -506,6 +518,21 @@
       desc: "擊敗「逃稅黑洞巨怪」限定掉落！受教、服兵役、納稅三枚徽章繞身守護：同一場戰鬥連對 2 題回復 1 顆愛心，本場金幣 +15%（每場一次）！",
       eduConcept: "公德循環：受國民教育、服兵役、納稅是國民三大義務；盡義務換來學校、公園、醫療等公共建設，權利與義務彼此循環。",
       skillKey: "civic_cycle"
+    },
+    // --- 第四單元 4-5 魔王限定掉落【五院星輝秩序槍】(商店買不到) ---
+    {
+      id: "eq_wpn_five_power_gun",
+      slot: "weapon",
+      name: "五院星輝秩序槍",
+      spriteKey: "eq_wpn_five_power_gun",
+      tier: "魔王限定",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 11,
+      hpBonus: 30,
+      desc: "擊敗「狂飆酒駕失控王」限定掉落！T4.5 準畢業神兵，揮動時朝前方 4 格發射金藍貫穿星光束，貫穿小怪與障礙，並讓免答題小怪定身 0.8 秒！",
+      eduConcept: "五權分工、互相制衡：行政、立法、司法、考試、監察五院分工合作，公民參與讓民主更完整。",
+      skillKey: "five_power_beam"
     },
     // --- 第四單元 4-2 秩序補給攤販售【守序警察套裝】 ---
     {
@@ -982,6 +1009,62 @@
       pros: "大家繳的稅變成每天用得到的生活設施，讓社會更方便、更安全。",
       cons: "如果有人逃漏稅，公共建設經費不足，修路、蓋校舍都可能延誤。",
       examTip: "課本 P.91 重點：稅金用途記住「學校、公園、醫療、大眾運輸、路燈」！"
+    },
+    {
+      id: "lm_five_branches",
+      zoneId: "zone_4_5_democracy",
+      title: "中央五院與地方議會廳",
+      category: "五院分工",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_five_branches",
+      summary: "我國中央政府有行政、立法、司法、考試、監察五院分工合作，總統是國家元首；地方有縣市政府與議會，負責地方事務。",
+      pros: "五院分工又互相監督制衡，避免權力集中在單一機關，治理更完整。",
+      cons: "機關之間若互相推諉、踢皮球，事情會被拖延，人民的問題得不到解決。",
+      examTip: "課本 P.92 重點：五院是「行政、立法、司法、考試、監察」！"
+    },
+    {
+      id: "lm_pedestrian_street",
+      zoneId: "zone_4_5_democracy",
+      title: "行人優先區示範街",
+      category: "行人路權",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_pedestrian_street",
+      summary: "維護行人路權需要中央與地方分工：中央訂定法律、編列預算，地方設置行人優先區與人行道，法院依法審判不禮讓行人的駕駛。",
+      pros: "人行道與行人優先區讓行人安心行走，車輛減速禮讓，交通事故減少。",
+      cons: "駕駛不禮讓行人、違規停車占用人行道，會讓行人被迫走上車道，相當危險。",
+      examTip: "課本 P.93 重點：行人路權靠「中央訂法、地方建設、法院審判」分工守護！"
+    },
+    {
+      id: "lm_drunk_driving_plaza",
+      zoneId: "zone_4_5_democracy",
+      title: "防制酒駕廣場",
+      category: "防制酒駕",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_drunk_driving_plaza",
+      summary: "酒駕修法加重罰則：汽車酒駕最高罰 15 萬元、拒絕酒測罰 18 萬元、同車乘客連坐罰 6,000～15,000 元，腳踏車等慢車酒駕也會受罰。",
+      pros: "加重罰則能嚇阻酒駕，保護自己與其他用路人的生命安全。",
+      cons: "酒後反應變慢、判斷力下降，開車上路容易肇事，傷害自己也傷害別人。",
+      examTip: "課本 P.94 重點：酒駕罰則記住「汽車最高 15 萬、拒測 18 萬、同車連坐 6 千到 1.5 萬」！"
+    },
+    {
+      id: "lm_civic_proposal_plaza",
+      zoneId: "zone_4_5_democracy",
+      title: "公民提案廣場",
+      category: "公民參與",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_civic_proposal_plaza",
+      summary: "公民可以透過集會遊行、向民意代表反映意見，以及公共政策網路參與平臺，參與公共事務、提出自己的想法。",
+      pros: "公民參與能讓政府聽見人民的聲音，政策更符合大家的需求。",
+      cons: "若只抱怨不行動，或用不理性的方式表達，問題不容易被真正解決。",
+      examTip: "課本 P.95 重點：公民參與有「集會遊行、民代反映、網路平臺」三管道！"
     }
   ];
 
@@ -1244,6 +1327,42 @@
       coins: 84,
       isBoss: false,
       desc: "軟趴趴只想偷懶逃避責任的史萊姆，國軍守護營區「保家衛國」的義務知識是它的剋星。"
+    },
+    {
+      id: "mon_buckpass_bureaucrat",
+      zoneId: "zone_4_5_democracy",
+      name: "踢皮球官僚怪",
+      spriteKey: "mon_buckpass_bureaucrat",
+      hp: 80,
+      atk: 41,
+      exp: 100,
+      coins: 88,
+      isBoss: false,
+      desc: "遇到事情就把責任踢給別人的官僚怪，五院分工與地方分工的知識能讓它無所遁形。"
+    },
+    {
+      id: "mon_yieldless_car",
+      zoneId: "zone_4_5_democracy",
+      name: "不禮讓暴走車",
+      spriteKey: "mon_yieldless_car",
+      hp: 82,
+      atk: 42,
+      exp: 104,
+      coins: 92,
+      isBoss: false,
+      desc: "在斑馬線前橫衝直撞不禮讓行人的暴走車，行人路權知識是它的剋星。"
+    },
+    {
+      id: "mon_wine_mist",
+      zoneId: "zone_4_5_democracy",
+      name: "酒氣迷霧精",
+      spriteKey: "mon_wine_mist",
+      hp: 84,
+      atk: 43,
+      exp: 108,
+      coins: 96,
+      isBoss: false,
+      desc: "醉醺醺搖搖晃晃的酒氣迷霧精，防制酒駕與公民參與知識能吹散它的迷霧。"
     }
   ];
 
@@ -1356,6 +1475,18 @@
       coins: 225,
       isBoss: true,
       desc: "張開黑洞大口吞噬稅金與發票的巨怪，稅金被吸走，學校與公園就蓋不起來；讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用國民三大義務知識封住黑洞！"
+    },
+    {
+      id: "boss_drunk_speedking",
+      zoneId: "zone_4_5_democracy",
+      name: "狂飆酒駕失控王",
+      spriteKey: "boss_drunk_speedking",
+      hp: 1150,
+      atk: 44,
+      exp: 315,
+      coins: 245,
+      isBoss: true,
+      desc: "魔化的裝甲飆車怪獸，車頭燈如充血怒眼、車頂冒著酒氣迷霧，撞歪行人優先區路標還想繼續狂飆；讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用五院分工、行人路權與防制酒駕知識讓它停下來！"
     }
   ];
 
@@ -1492,6 +1623,32 @@
       ]
     },
     {
+      id: "npc_guard_democracy",
+      name: "民主議事城守護員阿勇",
+      roleTitle: "民主議事城把關者",
+      zoneId: "zone_4_5_democracy",
+      spriteKey: "npc_guard",
+      portraitKey: "npc_guard",
+      tipTag: "五院分工與公民行動",
+      lines: [
+        "前方是狂飆酒駕失控王的試煉場！先讀完 4 座知識地標、清除小怪，防護罩才會解除。",
+        "它會輪流用酒霧火球、踢皮球衝擊波和紅燈衝刺攻擊，衝刺前會有預警，記得閃開喔！"
+      ]
+    },
+    {
+      id: "npc_supplier_democracy",
+      name: "補給商阿福",
+      roleTitle: "民主議事城補給攤",
+      zoneId: "zone_4_5_democracy",
+      spriteKey: "npc_supplier",
+      portraitKey: "npc_supplier",
+      tipTag: "裝備與補血",
+      lines: [
+        "歡迎來到民主議事城補給攤！過馬路走行人穿越道，喝酒絕對不開車，安全最重要。",
+        "挑戰狂飆酒駕失控王前，先確認愛心和裝備都準備好了嗎？"
+      ]
+    },
+    {
       id: "npc_farmer",
       name: "科技農夫林伯伯",
       roleTitle: "水利與基改農業達人",
@@ -1609,7 +1766,10 @@
     { id: "qn_21", zoneId: "zone_4_3_constitution", text: "💡 考前速記：參政權包括選舉、罷免、創制、複決、應考試、服公職；賄選違法。" },
     { id: "qn_22", zoneId: "zone_4_4_tax", text: "💡 考前速記：國民三大義務是受國民教育、服兵役、納稅；享受權利也要盡義務。" },
     { id: "qn_23", zoneId: "zone_4_4_tax", text: "💡 考前速記：受國民教育既是權利也是義務；十二年國教，6～15 歲應入學，無故缺課家長可能被罰款。" },
-    { id: "qn_24", zoneId: "zone_4_4_tax", text: "💡 考前速記：統一發票是消費與繳稅憑證要索取；稅金用於學校、公園、醫療、大眾運輸與路燈。" }
+    { id: "qn_24", zoneId: "zone_4_4_tax", text: "💡 考前速記：統一發票是消費與繳稅憑證要索取；稅金用於學校、公園、醫療、大眾運輸與路燈。" },
+    { id: "qn_25", zoneId: "zone_4_5_democracy", text: "💡 考前速記：五院是行政、立法、司法、考試、監察；分工合作又互相監督制衡。" },
+    { id: "qn_26", zoneId: "zone_4_5_democracy", text: "💡 考前速記：行人路權靠中央訂法編預算、地方設人行道、法院審判不禮讓者分工守護。" },
+    { id: "qn_27", zoneId: "zone_4_5_democracy", text: "💡 考前速記：酒駕罰則——汽車最高 15 萬、拒測 18 萬、同車連坐 6 千～1.5 萬，慢車酒駕也受罰。" }
   ];
 
   // 5 區繞路隱藏寶箱（每區 1 座）
@@ -1685,6 +1845,15 @@
       healHp: 40,
       title: "🏘️ 開啟稅金築夢寶箱！",
       message: "在公共建設站旁發現築夢補給箱！獲得 +85 知識金幣，並回復 2 顆心！"
+    },
+    {
+      id: "chest_zone_4_5",
+      zoneId: "zone_4_5_democracy",
+      name: "民主議事寶箱",
+      coins: 95,
+      healHp: 40,
+      title: "🏛️ 開啟民主議事寶箱！",
+      message: "在公民提案廣場旁發現議事補給箱！獲得 +95 知識金幣，並回復 2 顆心！"
     }
   ];
 

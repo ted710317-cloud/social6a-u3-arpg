@@ -3659,6 +3659,478 @@
     "answerHash": "a0854cead18888d4",
     "explanation": "權利與義務相對，只享受建設卻不盡義務是不對的。",
     "landmarkId": "lm_public_works"
+  },
+  {
+      "id": "u4_z10_01",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "我國中央政府的五院是哪五院？",
+      "options": [
+          "行政、立法、監察、國防、教育",
+          "行政、立法、司法、考試、監察",
+          "立法、司法、考試、財政、交通",
+          "行政、司法、監察、衛生、勞工"
+      ],
+      "answerHash": "1c53b011a1b8ce63",
+      "explanation": "五院是行政、立法、司法、考試、監察，分工合作治理國家。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_02",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "行政院的主要工作是什麼？",
+      "options": [
+          "審判人民之間的各種案件",
+          "制定國家的法律與法規",
+          "執行法律、推動政務",
+          "監察全國公務人員"
+      ],
+      "answerHash": "993e4078d1ad3c24",
+      "explanation": "行政院負責執行法律、推動各項政務。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_03",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "立法院的主要工作是什麼？",
+      "options": [
+          "制定法律、審查預算",
+          "指揮軍隊進行作戰訓練",
+          "舉辦國家考試與檢定",
+          "審理刑事與民事案件"
+      ],
+      "answerHash": "e261aa88ca71ba51",
+      "explanation": "立法院負責制定法律、審查政府預算。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_04",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "司法院的主要工作是什麼？",
+      "options": [
+          "編列政府的年度預算",
+          "辦理公務人員的考試",
+          "監督地方議會的運作",
+          "審判案件、解釋憲法"
+      ],
+      "answerHash": "77e5916a7e54a912",
+      "explanation": "司法院負責審判案件，並解釋憲法與法令。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_05",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "是非題：行人穿越馬路時，汽機車應該禮讓行人先通過。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "e00f2944a487252f",
+      "explanation": "汽機車行經行人穿越道應禮讓行人，維護行人路權。",
+      "landmarkId": "lm_pedestrian_street"
+  },
+  {
+      "id": "u4_z10_06",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "考試院負責哪一項工作？",
+      "options": [
+          "管理全國警察與治安維護",
+          "國家考試與公務人員銓敘",
+          "制定全國交通法規與規則",
+          "審查政府的年度總預算案"
+      ],
+      "answerHash": "f66f7699b5e174da",
+      "explanation": "考試院辦理國家考試，並負責公務人員的銓敘。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_07",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "監察院的主要工作是什麼？",
+      "options": [
+          "推動外交與國際事務交流",
+          "管理全國的國家公園事務",
+          "監察公務人員、彈劾糾正",
+          "舉辦全國選舉與投票活動"
+      ],
+      "answerHash": "b190b7e20a34ce39",
+      "explanation": "監察院監察公務人員，依法彈劾、糾正不法失職。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_08",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "設置行人優先區的主要用意是什麼？",
+      "options": [
+          "讓行人安心走、車輛減速禮讓",
+          "讓汽車在市區道路開得更快",
+          "增加路邊停車格與機車格數量",
+          "讓商家在路邊擺攤做生意賺錢"
+      ],
+      "answerHash": "649b4095b73ced3a",
+      "explanation": "行人優先區讓行人安心行走，車輛必須減速禮讓。",
+      "landmarkId": "lm_pedestrian_street"
+  },
+  {
+      "id": "u4_z10_09",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "人民選出總統與民意代表，展現了哪一種權利？",
+      "options": [
+          "財產權",
+          "自由權",
+          "平等權",
+          "參政權"
+      ],
+      "answerHash": "25ca6e3e332cb8ad",
+      "explanation": "選舉總統與民意代表，是人民行使參政權的表現。",
+      "landmarkId": "lm_civic_proposal_plaza"
+  },
+  {
+      "id": "u4_z10_10",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "駕駛不禮讓行人，可能會有什麼結果？",
+      "options": [
+          "得到政府的獎勵與公開表揚",
+          "依法受罰，法院也可審判",
+          "完全不會受到任何處罰影響",
+          "獲得免費停車證與加油優惠"
+      ],
+      "answerHash": "3e669b5710a00b46",
+      "explanation": "不禮讓行人依法受罰，肇事時法院會依法審判。",
+      "landmarkId": "lm_pedestrian_street"
+  },
+  {
+      "id": "u4_z10_11",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "下列哪一項是公民表達意見的方式？",
+      "options": [
+          "隨意破壞公共設施與公物",
+          "散布不實謠言攻擊他人",
+          "集會遊行、向民代反映",
+          "拒絕繳納稅金與規費"
+      ],
+      "answerHash": "a8f9c8797042ef44",
+      "explanation": "公民可透過集會遊行、向民意代表反映來表達意見。",
+      "landmarkId": "lm_civic_proposal_plaza"
+  },
+  {
+      "id": "u4_z10_12",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "是非題：騎腳踏車酒駕不算違法，因為腳踏車不是汽車。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "248159f0aa09cb20",
+      "explanation": "腳踏車屬於慢車，酒駕同樣違法受罰。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_13",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "汽車酒駕的最高罰鍰是多少？",
+      "options": [
+          "新臺幣 15 萬元",
+          "新臺幣 10 萬元",
+          "新臺幣 12 萬元",
+          "新臺幣 18 萬元"
+      ],
+      "answerHash": "acd14bd30d73d7a5",
+      "explanation": "汽車酒駕最高可罰新臺幣 15 萬元。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_14",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "拒絕接受酒測，罰鍰是多少？",
+      "options": [
+          "新臺幣 6 萬元",
+          "新臺幣 9 萬元",
+          "新臺幣 12 萬元",
+          "新臺幣 18 萬元"
+      ],
+      "answerHash": "d822fd05c6fc3108",
+      "explanation": "拒絕酒測直接罰新臺幣 18 萬元，並吊銷駕照。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_15",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 3,
+      "stem": "中央與地方在維護行人安全上的分工，下列何者正確？",
+      "options": [
+          "地方自己訂全國法律，中央只負責鋪人行道",
+          "中央訂法編預算，地方設人行道與優先區",
+          "中央與地方都不需要負責行人安全",
+          "法院負責鋪設人行道與行人優先區"
+      ],
+      "answerHash": "877481a2094ea867",
+      "explanation": "中央訂法律、編預算，地方設置人行道與行人優先區，法院依法審判。",
+      "landmarkId": "lm_pedestrian_street"
+  },
+  {
+      "id": "u4_z10_16",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "公共政策網路參與平臺的主要用途是什麼？",
+      "options": [
+          "購買演唱會門票、球賽票與周邊商品",
+          "查詢天氣預報與即時交通路況資訊",
+          "讓民眾上網提案、參與政策討論",
+          "繳納水電費用與申辦各種證件"
+      ],
+      "answerHash": "7e5e5f60befaacc6",
+      "explanation": "公共政策網路參與平臺讓民眾上網提出政策建議、參與討論。",
+      "landmarkId": "lm_civic_proposal_plaza"
+  },
+  {
+      "id": "u4_z10_17",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "地方議會的主要工作是什麼？",
+      "options": [
+          "審查地方預算、監督政府",
+          "審判刑事與民事的各種案件",
+          "舉辦國家考試與檢定",
+          "指揮國軍進行作戰訓練"
+      ],
+      "answerHash": "a12416bdb8931ecc",
+      "explanation": "地方議會審查地方預算，並監督地方政府施政。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_18",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 3,
+      "stem": "駕駛酒測超標時，同車乘客連坐罰的規定是什麼？",
+      "options": [
+          "同車乘客只要沒開車就完全不用負任何法律責任",
+          "同車乘客無論年齡大小一律罰款新臺幣十八萬元整",
+          "同車乘客必須代替駕駛去服社會勞動並吊銷駕照",
+          "滿 18 歲乘客罰 6,000～15,000 元"
+      ],
+      "answerHash": "1ed42f1df593af94",
+      "explanation": "駕駛酒測超標時，年滿 18 歲的同車乘客可處 6,000～15,000 元罰鍰。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_19",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "是非題：集會遊行是公民表達意見的方式之一，但應依法申請並和平進行。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "0a079f2d0addbf8a",
+      "explanation": "集會遊行是公民表達意見的方式，應依法申請、和平進行。",
+      "landmarkId": "lm_civic_proposal_plaza"
+  },
+  {
+      "id": "u4_z10_20",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "汽機車行經斑馬線前，駕駛應該怎麼做？",
+      "options": [
+          "加速通過斑馬線的路口",
+          "減速停車禮讓行人通過",
+          "按喇叭催促行人快走",
+          "繞道行駛人行道通過"
+      ],
+      "answerHash": "ef7ea86a0631b68a",
+      "explanation": "行經斑馬線應減速停車，禮讓行人先通過。",
+      "landmarkId": "lm_pedestrian_street"
+  },
+  {
+      "id": "u4_z10_21",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "政府加重酒駕罰則的主要目的是什麼？",
+      "options": [
+          "增加政府的稅收與收入",
+          "讓警察的工作更忙碌",
+          "嚇阻酒駕、保護用路人",
+          "鼓勵大家購買新汽車"
+      ],
+      "answerHash": "0d5ae10fe30e575f",
+      "explanation": "加重罰則是為了嚇阻酒駕，保護用路人安全。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_22",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "民意代表在民主政治中的角色是什麼？",
+      "options": [
+          "代表人民反映民意、監督",
+          "代替法院審判各種大小案件",
+          "管理全國各級學校事務",
+          "負責指揮軍隊進行作戰"
+      ],
+      "answerHash": "785408afc0ae3d8c",
+      "explanation": "民意代表代表人民反映民意，並監督政府施政。",
+      "landmarkId": "lm_civic_proposal_plaza"
+  },
+  {
+      "id": "u4_z10_23",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 3,
+      "stem": "五院分工合作又互相制衡，主要的好處是什麼？",
+      "options": [
+          "讓政府的做事速度變慢",
+          "增加公務員的人數與經費",
+          "讓總統的權力變得更大",
+          "避免權力集中、互相監督"
+      ],
+      "answerHash": "5123fddf70ebae34",
+      "explanation": "五院分工又互相監督制衡，避免權力集中。",
+      "landmarkId": "lm_five_branches"
+  },
+  {
+      "id": "u4_z10_24",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "發現朋友喝酒後想開車，應該怎麼做？",
+      "options": [
+          "陪他一起開車回家休息睡覺",
+          "勸阻他，改叫計程車或代駕",
+          "假裝沒看見，趕快離開現場",
+          "幫他把車開快一點趕回家"
+      ],
+      "answerHash": "ad516fe94baad612",
+      "explanation": "酒後不開車，應勸阻朋友並協助叫計程車或代駕。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_25",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "酒後駕車為什麼危險？",
+      "options": [
+          "汽油的消耗速度會比較快",
+          "車子比較容易發生故障問題",
+          "反應變慢、容易肇事傷人",
+          "會被朋友取笑酒量不好"
+      ],
+      "answerHash": "4fc16c4a290b9f93",
+      "explanation": "酒精會讓反應變慢、判斷力下降，容易肇事傷害他人。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_26",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "是非題：地方政府可以自己訂定全國性的交通法律，不需要中央立法。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "e310e91705cd61f4",
+      "explanation": "全國性法律由中央制定，地方政府負責執行與地方建設。",
+      "landmarkId": "lm_pedestrian_street"
+  },
+  {
+      "id": "u4_z10_27",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 3,
+      "stem": "公民參與公共事務時，應該抱持什麼態度？",
+      "options": [
+          "理性表達並尊重不同意見",
+          "只聽自己的想法，不理別人意見",
+          "用暴力或辱罵的方式表達訴求",
+          "完全不要關心任何公共事務"
+      ],
+      "answerHash": "1148c57785009619",
+      "explanation": "公民參與應關心議題、理性表達，並尊重不同意見。",
+      "landmarkId": "lm_civic_proposal_plaza"
+  },
+  {
+      "id": "u4_z10_28",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "關於慢車酒駕的規定，下列何者正確？",
+      "options": [
+          "慢車酒駕完全不會受罰",
+          "只有汽車酒駕才會受罰",
+          "慢車酒駕只罰新臺幣 100 元",
+          "腳踏車等慢車酒駕也會被罰"
+      ],
+      "answerHash": "64dbaeace5fdc9ef",
+      "explanation": "腳踏車等慢車酒駕同樣違法，也會被處罰。",
+      "landmarkId": "lm_drunk_driving_plaza"
+  },
+  {
+      "id": "u4_z10_29",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 1,
+      "stem": "人行道的主要功能是什麼？",
+      "options": [
+          "停放機車與腳踏車的專用地方",
+          "讓行人與車輛分開、更安全",
+          "讓商家擺放招牌與廣告看板",
+          "讓汽車迴轉與臨時停車使用"
+      ],
+      "answerHash": "16ebee7c80a3a7b1",
+      "explanation": "人行道讓行人與車輛分開，行走更安全。",
+      "landmarkId": "lm_pedestrian_street"
+  },
+  {
+      "id": "u4_z10_30",
+      "zoneId": "zone_4_5_democracy",
+      "source": "翰林六上課本 P.92-95",
+      "difficulty": 2,
+      "stem": "發現社區交通有問題時，公民可以怎麼做？",
+      "options": [
+          "自己動手更改道路標誌與號誌",
+          "忍耐不說，等別人先去處理",
+          "向民代或政府反映、參與討論",
+          "把問題全部怪給鄰居與商家"
+      ],
+      "answerHash": "5dc567f402bdf5e9",
+      "explanation": "公民可向民意代表或政府反映問題，並參與討論。",
+      "landmarkId": "lm_civic_proposal_plaza"
   }
 ];
 

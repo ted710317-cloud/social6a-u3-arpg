@@ -18,7 +18,8 @@
     'zone_4_1_customs',
     'zone_4_2_law',
     'zone_4_3_constitution',
-    'zone_4_4_tax'
+    'zone_4_4_tax',
+    'zone_4_5_democracy'
   ];
 
   // 圖磚代號：
@@ -696,9 +697,7 @@
         prevTrigger: { x: 1, y: 3 },
         nextZone: 'zone_4_5_democracy',
         nextTrigger: { x: 22, y: 3 },
-        requiresBoss: true,
-        comingSoonTitle: '4-5 民主議事城',
-        comingSoonMsg: '🏛️ 下一張地圖「4-5 民主議事城」正在籌備製作中，敬請期待！'
+        requiresBoss: true
       },
       landmarkPlacements: [
         { spriteKey: 'lm_military_guard', idHint: 'lm_military_guard', tileX: 17, tileY: 2, wTiles: 2, hTiles: 2 },
@@ -719,6 +718,86 @@
       ],
       chests: [
         { id: 'chest_zone_4_4', x: 21, y: 13, coins: 85 }
+      ],
+      monsterSpawns: [
+        { x: 4, y: 6, isBoss: false, slotIndex: 0 },
+        { x: 11, y: 6, isBoss: false, slotIndex: 1 },
+        { x: 19, y: 8, isBoss: false, slotIndex: 2 },
+        { x: 9, y: 13, isBoss: false, slotIndex: 0 },
+        { x: 21, y: 6, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 7, y: 4 },
+        { mobId: 'mon_basic_slime', x: 8, y: 8 },
+        { mobId: 'mon_basic_slime', x: 12, y: 7 },
+        { mobId: 'mon_goblin_archer', x: 17, y: 10 },
+        { mobId: 'mon_goblin_archer', x: 15, y: 13 }
+      ]
+    },
+    zone_4_5_democracy: {
+      id: 'zone_4_5_democracy',
+      title: '4-5 民主議事城・五院分工與公民行動',
+      palette: {
+        ground: '#5B6B8C',
+        groundAlt: '#64739A',
+        path: '#D8C9A3',
+        tall: '#7A5C3E',
+        water: '#2A7F8F',
+        bridge: '#92562E',
+        wall: '#2E3A5C',
+        tree: '#2F6B33',
+        portal: '#F59E0B',
+        shop: '#F5C63B'
+      },
+      grid: [
+        '########################',
+        '#TT....pppppppp....TT..#',
+        '#T.....p......p.....T..#',
+        '#P.S...p......p....pppP#',
+        '#ppppppp......ppppp....#',
+        '#p.....p......p.....p..#',
+        '#p..,,.ppppppppppp..p..#',
+        '#p..,,.p..ppppp..p..p..#',
+        '#p.....p..p...p..p..p..#',
+        '#p..TT.p..p...p..pTTp..#',
+        '#p.....ppppppppppp..p..#',
+        '#ppppppp......~~....p..#',
+        '#T.....p......p..~~.T..#',
+        '#T.....pppppppppppp...T#',
+        '#TT...............T...T#',
+        '########################'
+      ],
+      spawn: { x: 2, y: 3 },
+      returnSpawn: { x: 2, y: 3 },
+      shopSpot: { x: 3, y: 3, label: '民主議事城補給攤' },
+      portals: {
+        prevZone: 'zone_4_4_tax',
+        prevTrigger: { x: 1, y: 3 },
+        nextZone: 'zone_final_review',
+        nextTrigger: { x: 22, y: 3 },
+        requiresBoss: true,
+        comingSoonTitle: '🏆 終極總複習傳送門',
+        comingSoonMsg: '🏆 三、四單元總複習最終關卡籌備中，敬請期待！'
+      },
+      landmarkPlacements: [
+        { spriteKey: 'lm_five_branches', idHint: 'lm_five_branches', tileX: 17, tileY: 2, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_pedestrian_street', idHint: 'lm_pedestrian_street', tileX: 3, tileY: 11, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_drunk_driving_plaza', idHint: 'lm_drunk_driving_plaza', tileX: 12, tileY: 5, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_civic_proposal_plaza', idHint: 'lm_civic_proposal_plaza', tileX: 14, tileY: 11, wTiles: 2, hTiles: 2 }
+      ],
+      npcs: [
+        { id: 'npc_supplier_democracy', spriteKey: 'npc_supplier', x: 4, y: 3 },
+        { id: 'npc_guard_democracy', spriteKey: 'npc_guard', x: 15, y: 3 }
+      ],
+      props: [
+        { id: 'z4_5_b1', type: 'bush', x: 3, y: 6 },
+        { id: 'z4_5_b2', type: 'bush', x: 8, y: 2 },
+        { id: 'z4_5_b3', type: 'bush', x: 13, y: 9 },
+        { id: 'z4_5_b4', type: 'bush', x: 20, y: 8 },
+        { id: 'z4_5_b5', type: 'bush', x: 4, y: 13 }
+      ],
+      chests: [
+        { id: 'chest_zone_4_5', x: 21, y: 13, coins: 95 }
       ],
       monsterSpawns: [
         { x: 4, y: 6, isBoss: false, slotIndex: 0 },
