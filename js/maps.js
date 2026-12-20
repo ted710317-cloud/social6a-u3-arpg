@@ -19,7 +19,9 @@
     'zone_4_2_law',
     'zone_4_3_constitution',
     'zone_4_4_tax',
-    'zone_4_5_democracy'
+    'zone_4_5_democracy',
+    'zone_final_corridor',
+    'zone_final_boss'
   ];
 
   // 圖磚代號：
@@ -773,11 +775,9 @@
       portals: {
         prevZone: 'zone_4_4_tax',
         prevTrigger: { x: 1, y: 3 },
-        nextZone: 'zone_final_review',
+        nextZone: 'zone_final_corridor',
         nextTrigger: { x: 22, y: 3 },
-        requiresBoss: true,
-        comingSoonTitle: '🏆 終極總複習傳送門',
-        comingSoonMsg: '🏆 三、四單元總複習最終關卡籌備中，敬請期待！'
+        requiresBoss: true
       },
       landmarkPlacements: [
         { spriteKey: 'lm_five_branches', idHint: 'lm_five_branches', tileX: 17, tileY: 2, wTiles: 2, hTiles: 2 },
@@ -813,6 +813,203 @@
         { mobId: 'mon_goblin_archer', x: 17, y: 10 },
         { mobId: 'mon_goblin_archer', x: 15, y: 13 }
       ]
+    },
+    zone_final_corridor: {
+      id: 'zone_final_corridor',
+      title: '最終試煉・暗黑知識的試煉長廊',
+      palette: {
+        ground: '#23202E',
+        groundAlt: '#2A2638',
+        path: '#C9A227',
+        tall: '#3A3350',
+        water: '#6D28D9',
+        bridge: '#8A5A2B',
+        wall: '#17141F',
+        tree: '#4C1D95',
+        portal: '#F5C63B',
+        shop: '#F59E0B'
+      },
+      grid: [
+        '########################################################################################################################',
+        '#.......................#.......................#.......................#.......................#......................#',
+        '#..............T........#..................T....#.........TT............#............~~~~.......#.....T................#',
+        '#..S....................#..S....................#..S....................#..S....................#..S...................#',
+        '#..p....T...............#..p....................#..p................T...#..p....................#..p...................#',
+        '#..p.,..................#..p.,..................#..p.,..................#..p.,...............T..#..p.,.................#',
+        '#..p....................#..p....................#..p....................#..p....................#..p...................#',
+        '#PppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppP#',
+        '#pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp#',
+        '#..p....................#..p....................#..p....................#..p....................#..p...................#',
+        '#..p..,.................#..p..,.................#..p..,.................#..p..,.................#..p..,................#',
+        '#..p....................#..p....................#..p.,..................#..p....................#..p...................#',
+        '#..p....................#..p....................#..p............T.......#..p....................#..p...................#',
+        '#.................T.....#........~~~=~~~........#.......................#......T................#.............T.~~~~...#',
+        '#.......................#........~~~=~~~........#.......................#.......................#......................#',
+        '########################################################################################################################'
+      ],
+      spawn: { x: 2, y: 7 },
+      returnSpawn: { x: 116, y: 7 },
+      shopSpot: { x: 3, y: 3, label: '試煉長廊補給攤（第1段）' },
+      shopSpots: [
+        { x: 3, y: 3, label: '試煉長廊補給攤（第1段）' },
+        { x: 27, y: 3, label: '試煉長廊補給攤（第2段）' },
+        { x: 51, y: 3, label: '試煉長廊補給攤（第3段）' },
+        { x: 75, y: 3, label: '試煉長廊補給攤（第4段）' },
+        { x: 99, y: 3, label: '試煉長廊補給攤（第5段）' }
+      ],
+      restSpots: [
+        { x: 3, y: 12, segment: 0, label: '第1段休息點・回血泉' },
+        { x: 27, y: 12, segment: 1, label: '第2段休息點・回血泉' },
+        { x: 51, y: 12, segment: 2, label: '第3段休息點・回血泉' },
+        { x: 75, y: 12, segment: 3, label: '第4段休息點・回血泉' },
+        { x: 99, y: 12, segment: 4, label: '第5段休息點・回血泉' }
+      ],
+      gates: [
+        { x: 24, y: 7, segment: 0 },
+        { x: 24, y: 8, segment: 0 },
+        { x: 48, y: 7, segment: 1 },
+        { x: 48, y: 8, segment: 1 },
+        { x: 72, y: 7, segment: 2 },
+        { x: 72, y: 8, segment: 2 },
+        { x: 96, y: 7, segment: 3 },
+        { x: 96, y: 8, segment: 3 }
+      ],
+      portals: {
+        prevZone: 'zone_4_5_democracy',
+        prevTrigger: { x: 1, y: 7 },
+        nextZone: 'zone_final_boss',
+        nextTrigger: { x: 118, y: 7 },
+        requiresBoss: true
+      },
+      landmarkPlacements: [
+        { spriteKey: 'lm_final_s1', idHint: 'lm_final_s1', tileX: 6, tileY: 3, wTiles: 2, hTiles: 2, segment: 0 },
+        { spriteKey: 'lm_final_s2', idHint: 'lm_final_s2', tileX: 30, tileY: 3, wTiles: 2, hTiles: 2, segment: 1 },
+        { spriteKey: 'lm_final_s3', idHint: 'lm_final_s3', tileX: 54, tileY: 3, wTiles: 2, hTiles: 2, segment: 2 },
+        { spriteKey: 'lm_final_s4', idHint: 'lm_final_s4', tileX: 78, tileY: 3, wTiles: 2, hTiles: 2, segment: 3 },
+        { spriteKey: 'lm_final_s5', idHint: 'lm_final_s5', tileX: 102, tileY: 3, wTiles: 2, hTiles: 2, segment: 4 },
+        { spriteKey: 'lm_return_gate', idHint: 'lm_return_gate', tileX: 112, tileY: 3, wTiles: 2, hTiles: 2 }
+      ],
+      npcs: [
+        { id: 'npc_final_guard', spriteKey: 'npc_guard', x: 4, y: 6 },
+        { id: 'npc_final_supplier', spriteKey: 'npc_supplier', x: 52, y: 11 },
+        { id: 'npc_final_teacher', spriteKey: 'npc_farmer', x: 100, y: 6 }
+      ],
+      props: [
+        { id: 'zfinal_s1_b1', type: 'bush', x: 5, y: 10 },
+        { id: 'zfinal_s1_b2', type: 'bush', x: 16, y: 6 },
+        { id: 'zfinal_s1_b3', type: 'bush', x: 21, y: 13 },
+        { id: 'zfinal_s2_b1', type: 'bush', x: 29, y: 10 },
+        { id: 'zfinal_s2_b2', type: 'bush', x: 40, y: 6 },
+        { id: 'zfinal_s2_b3', type: 'bush', x: 45, y: 13 },
+        { id: 'zfinal_s3_b1', type: 'bush', x: 53, y: 10 },
+        { id: 'zfinal_s3_b2', type: 'bush', x: 64, y: 6 },
+        { id: 'zfinal_s3_b3', type: 'bush', x: 69, y: 13 },
+        { id: 'zfinal_s4_b1', type: 'bush', x: 77, y: 10 },
+        { id: 'zfinal_s4_b2', type: 'bush', x: 88, y: 6 },
+        { id: 'zfinal_s4_b3', type: 'bush', x: 93, y: 13 },
+        { id: 'zfinal_s5_b1', type: 'bush', x: 101, y: 10 },
+        { id: 'zfinal_s5_b2', type: 'bush', x: 112, y: 6 },
+        { id: 'zfinal_s5_b3', type: 'bush', x: 117, y: 13 }
+      ],
+      chests: [
+        { id: 'chest_final_s2', x: 44, y: 13, coins: 100 },
+        { id: 'chest_final_s4', x: 78, y: 13, coins: 120 }
+      ],
+      monsterSpawns: [
+        { x: 10, y: 5, isBoss: false, slotIndex: 0, monsterId: 'mon_final_carbon_wraith', segment: 0 },
+        { x: 14, y: 11, isBoss: false, slotIndex: 1, monsterId: 'mon_final_gene_vine', segment: 0 },
+        { x: 19, y: 4, isBoss: true, slotIndex: 0, bossId: 'boss_phantom_energy_golem', segment: 0 },
+        { x: 20, y: 11, isBoss: true, slotIndex: 1, bossId: 'boss_phantom_biotech_golem', segment: 0 },
+        { x: 34, y: 5, isBoss: false, slotIndex: 0, monsterId: 'mon_final_clickbait_crow', segment: 1 },
+        { x: 38, y: 11, isBoss: false, slotIndex: 1, monsterId: 'mon_final_deepfake_chameleon', segment: 1 },
+        { x: 43, y: 4, isBoss: true, slotIndex: 0, bossId: 'boss_phantom_clickfarm_hydra', segment: 1 },
+        { x: 44, y: 11, isBoss: true, slotIndex: 1, bossId: 'boss_phantom_ai_core', segment: 1 },
+        { x: 58, y: 5, isBoss: false, slotIndex: 0, monsterId: 'mon_final_ewaste_golem', segment: 2 },
+        { x: 62, y: 11, isBoss: false, slotIndex: 1, monsterId: 'mon_final_litter_imp', segment: 2 },
+        { x: 67, y: 4, isBoss: true, slotIndex: 0, bossId: 'boss_phantom_tech_dragon', segment: 2 },
+        { x: 68, y: 11, isBoss: true, slotIndex: 1, bossId: 'boss_phantom_dark_tudigong', segment: 2 },
+        { x: 82, y: 5, isBoss: false, slotIndex: 0, monsterId: 'mon_final_rights_confuser', segment: 3 },
+        { x: 86, y: 11, isBoss: false, slotIndex: 1, monsterId: 'mon_final_rumor_imp', segment: 3 },
+        { x: 91, y: 4, isBoss: true, slotIndex: 0, bossId: 'boss_phantom_unbalanced_scale', segment: 3 },
+        { x: 92, y: 11, isBoss: true, slotIndex: 1, bossId: 'boss_phantom_bias_shadow', segment: 3 },
+        { x: 106, y: 5, isBoss: false, slotIndex: 0, monsterId: 'mon_final_invoice_evader', segment: 4 },
+        { x: 110, y: 11, isBoss: false, slotIndex: 1, monsterId: 'mon_final_yieldless_car', segment: 4 },
+        { x: 115, y: 4, isBoss: true, slotIndex: 0, bossId: 'boss_phantom_tax_blackhole', segment: 4 },
+        { x: 116, y: 11, isBoss: true, slotIndex: 1, bossId: 'boss_phantom_drunk_speedking', segment: 4 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 8, y: 12, segment: 0 },
+        { mobId: 'mon_basic_slime', x: 17, y: 4, segment: 0 },
+        { mobId: 'mon_goblin_archer', x: 13, y: 6, segment: 0 },
+        { mobId: 'mon_basic_slime', x: 32, y: 12, segment: 1 },
+        { mobId: 'mon_basic_slime', x: 41, y: 4, segment: 1 },
+        { mobId: 'mon_goblin_archer', x: 37, y: 6, segment: 1 },
+        { mobId: 'mon_basic_slime', x: 56, y: 12, segment: 2 },
+        { mobId: 'mon_basic_slime', x: 65, y: 4, segment: 2 },
+        { mobId: 'mon_goblin_archer', x: 61, y: 6, segment: 2 },
+        { mobId: 'mon_basic_slime', x: 80, y: 12, segment: 3 },
+        { mobId: 'mon_basic_slime', x: 89, y: 4, segment: 3 },
+        { mobId: 'mon_goblin_archer', x: 85, y: 6, segment: 3 },
+        { mobId: 'mon_basic_slime', x: 104, y: 12, segment: 4 },
+        { mobId: 'mon_basic_slime', x: 113, y: 4, segment: 4 },
+        { mobId: 'mon_goblin_archer', x: 109, y: 6, segment: 4 }
+      ]
+    },
+    zone_final_boss: {
+      id: 'zone_final_boss',
+      title: '最終決戰・回歸之門魔王房間',
+      palette: {
+        ground: '#E8DCC0',
+        groundAlt: '#DFD0AC',
+        path: '#B91C1C',
+        tall: '#7A5C3E',
+        water: '#1E3A8A',
+        bridge: '#92562E',
+        wall: '#4A3621',
+        tree: '#5B4632',
+        portal: '#F5C63B',
+        shop: '#F5C63B'
+      },
+      grid: [
+        '########################',
+        '########################',
+        '####................####',
+        '###........pp......~~###',
+        '##....T....pp.........##',
+        '##.........pp.........##',
+        '##.........pp.........##',
+        '#Ppppppppppppppppppppp##',
+        '##pppppppppppppppppppp##',
+        '##.........pp.........##',
+        '##.........pp.........##',
+        '##.S.......pp....T....##',
+        '###.~~.....pp........###',
+        '####................####',
+        '########################',
+        '########################'
+      ],
+      spawn: { x: 2, y: 7 },
+      returnSpawn: { x: 2, y: 7 },
+      shopSpot: { x: 3, y: 11, label: '決戰前補給攤' },
+      portals: {
+        prevZone: 'zone_final_corridor',
+        prevTrigger: { x: 1, y: 7 },
+        nextZone: null,
+        nextTrigger: null,
+        requiresBoss: false
+      },
+      landmarkPlacements: [],
+      npcs: [],
+      props: [
+        { id: 'zfinal_boss_c1', type: 'crate', x: 18, y: 4 },
+        { id: 'zfinal_boss_c2', type: 'crate', x: 5, y: 11 },
+        { id: 'zfinal_boss_c3', type: 'crate', x: 18, y: 11 }
+      ],
+      chests: [],
+      monsterSpawns: [
+        { x: 16, y: 7, isBoss: true, slotIndex: 0, bossId: 'boss_dark_knowledge' }
+      ],
+      basicMobSpawns: []
     }
   };
 
@@ -820,9 +1017,17 @@
     return ZONES[zoneId] || ZONES.zone_1_energy;
   }
 
+  function getZoneDims(zoneId) {
+    const z = getZoneMap(zoneId);
+    const h = (z.grid || []).length || MAP_H;
+    const w = (z.grid && z.grid[0]) ? z.grid[0].length : MAP_W;
+    return { w: w, h: h };
+  }
+
   function isTileWalkable(zoneId, tx, ty) {
     const z = getZoneMap(zoneId);
-    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return false;
+    const d = getZoneDims(zoneId);
+    if (tx < 0 || ty < 0 || tx >= d.w || ty >= d.h) return false;
     const row = z.grid[ty];
     if (!row) return false;
     return !!WALKABLE_CHARS[row.charAt(tx)];
@@ -830,7 +1035,8 @@
 
   function getTileChar(zoneId, tx, ty) {
     const z = getZoneMap(zoneId);
-    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return '#';
+    const d = getZoneDims(zoneId);
+    if (tx < 0 || ty < 0 || tx >= d.w || ty >= d.h) return '#';
     return z.grid[ty].charAt(tx);
   }
 
@@ -859,6 +1065,7 @@
     ZONE_ORDER: ZONE_ORDER,
     ZONES: ZONES,
     getZoneMap: getZoneMap,
+    getZoneDims: getZoneDims,
     isTileWalkable: isTileWalkable,
     getTileChar: getTileChar,
     getPortalAt: getPortalAt

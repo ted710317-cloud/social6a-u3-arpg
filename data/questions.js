@@ -4132,6 +4132,1690 @@
       "explanation": "公民可向民意代表或政府反映問題，並參與討論。",
       "landmarkId": "lm_civic_proposal_plaza"
   }
+  ,
+  {
+      "id": "final_s1_01",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "小安家的屋頂裝了太陽能板，白天發電量很不錯，但到了晚上幾乎沒有電。這最能說明太陽能發電的哪一種特性？",
+      "options": [
+          "發電時會排放大量廢氣",
+          "設備必須燃燒煤炭才能運轉，所以夜晚也能穩定供電給全家使用",
+          "發電量受日照影響，有間歇性",
+          "發電量完全不受天氣影響"
+      ],
+      "answerHash": "a1c88dc1c9c874f4",
+      "explanation": "太陽能靠陽光發電，夜晚與陰雨天發電量會減少，屬於間歇性再生能源。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_02",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "社區大樓想用太陽能供電，又希望晚上也有電可用，下列哪一種配套做法最合理？",
+      "options": [
+          "把太陽能板全部改成燃煤發電",
+          "晚上把太陽能板拆下來休息",
+          "搭配儲能電池儲存白天的電",
+          "只在晴天才讓住戶用電"
+      ],
+      "answerHash": "d4668e22bc40d496",
+      "explanation": "綠能具間歇性，搭配儲能系統能在夜晚或陰雨時供電，維持穩定。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_03",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "新聞討論「核電廠是否延役」時，居民最常提出的主要疑慮是什麼？",
+      "options": [
+          "核廢料存放與輻射外洩風險",
+          "發電時排放大量黑煙與二氧化碳",
+          "發電效率太低、燃料消耗太多",
+          "供電完全依賴天氣、很不穩定"
+      ],
+      "answerHash": "1f6cf7ecefe453fa",
+      "explanation": "核能發電幾乎不排碳，爭議主因是核廢料處置與核安（輻射外洩）風險。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_04",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "臺灣在民國 69 年前後用電量大幅成長，與下列哪一項發展最有關？",
+      "options": [
+          "科學園區設立，高科技產業用電大增",
+          "政府禁止家家戶戶使用冷氣，讓全臺用電量在一夕之間暴增",
+          "農業全面改成溫室水耕栽培",
+          "大眾運輸全面改用電力行駛"
+      ],
+      "answerHash": "830313ee0635a067",
+      "explanation": "新竹科學園區成立後高科技產業快速發展，需要大量穩定電力。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_05",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "工業區突然跳電，自動化生產線停擺、產品報廢。這件事最能說明什麼？",
+      "options": [
+          "跳電能維護生態環境的平衡",
+          "穩定供電對產業經濟發展很重要",
+          "供電穩定只影響休閒娛樂品質，跳電反而能幫助工廠節省成本",
+          "工廠停工有助於文化藝術保存"
+      ],
+      "answerHash": "7ed33b00cc58fab1",
+      "explanation": "穩定供電是產業生產與經濟發展的基礎，跳電會造成重大損失。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_06",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "某生技公司推出「複製寵物」服務，下列關於生物複製技術的敘述，哪一項錯誤？",
+      "options": [
+          "曾協助瀕臨絕種的野生動物增加族群",
+          "可能滿足飼主需求，但伴隨生命倫理爭議",
+          "技術已百分之百完美，不會出現健康缺陷",
+          "社會應思考生命是否會變成可挑選的商品"
+      ],
+      "answerHash": "fe74c602c4a05dd8",
+      "explanation": "複製技術仍可能出現動物健康缺陷或失敗，並非百分之百完美。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_07",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "超市的豆腐包裝上印著「基因改造」字樣，政府規定必須標示的主要目的是什麼？",
+      "options": [
+          "警告這種食品吃了必定會中毒",
+          "表示這種食品完全不含任何營養",
+          "讓消費者能辨識並自主選擇",
+          "方便商家把價格訂得比較高"
+      ],
+      "answerHash": "76b465faa35fc022",
+      "explanation": "基改食品強制標示是為了保障消費者的知情權與自主選擇權。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_08",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "關於基因改造作物，下列哪一項敘述正確？",
+      "options": [
+          "標示基改就代表食品一定有毒",
+          "培育抗蟲玉米有助於減少農藥使用",
+          "基改作物完全不需要任何管理規範",
+          "市售食品使用基改原料不必標示"
+      ],
+      "answerHash": "e3a6981d931e87ae",
+      "explanation": "基改技術可培育抗病蟲害的玉米與黃豆，減少農藥殘留；使用基改原料須清楚標示。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_09",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "面對生物複製等新技術帶來的社會衝擊，政府最應該採取什麼態度？",
+      "options": [
+          "即時更新法令規範並審慎管理",
+          "完全放任，不需要任何規範",
+          "立刻禁止所有科學研究活動",
+          "只看商業利益，不考慮倫理問題"
+      ],
+      "answerHash": "863d6ea9397ef7f7",
+      "explanation": "新科技造福人類也帶來衝擊，政府須即時更新法令加以規範。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_10",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "小琪想在生活中實踐節能減碳，下列哪一種做法正確？",
+      "options": [
+          "夏天出門也全天開著冷氣保持涼爽",
+          "白天拉上窗簾只是為了睡午覺",
+          "汰換冰箱時優先選購節能標章產品",
+          "離開教室不用關燈，反正電很便宜"
+      ],
+      "answerHash": "a665777d09d4781a",
+      "explanation": "選購節能標章產品、隨手關燈、減少冷氣耗電都是節能減碳的實踐。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_11",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "是非題：風力與太陽能發電雖然低碳環保，但發電量容易受到天氣與日夜變化的影響。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "2fe5ed5d32a0eb71",
+      "explanation": "綠能具間歇性，需要搭配儲能與智慧電網調度。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s1_12",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "是非題：政府在沿海興建大型風力發電機，因為綠能不產生廢氣，所以施工前不需要評估對生態與居民生活的影響。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "b2d417d8ad2e34d9",
+      "explanation": "綠能建設仍須評估生態與居民生活影響，兼顧環境與在地需求。",
+      "landmarkId": "lm_final_s1",
+      "segment": 1,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_01",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "阿哲在家族群組看到一支「喝鹽水治百病」的影片，片中人物的嘴型和聲音對不起來。他應該怎麼做最符合查證精神？",
+      "options": [
+          "立刻下載影片，轉傳到班級群組",
+          "先暫停轉傳，向公信力單位查證真偽",
+          "只要影片有趣，不必檢查畫面破綻",
+          "自己也用 AI 做一支假影片上傳"
+      ],
+      "answerHash": "52441046e8a56bed",
+      "explanation": "面對可疑訊息要「停、看、查」：暫停轉傳並向公信力單位查證。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_02",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "小宇經營影音頻道剪輯影片，下列哪一種使用網路素材的做法符合著作權觀念？",
+      "options": [
+          "網路搜尋到的圖片都可隨意下載販售",
+          "法律追不上科技，所以創作者不受保護，甚至公開販售也不需要獲得授權",
+          "只要註明來源就能把別人的作品拿去賣",
+          "有些影音可下載欣賞，但未經允許不可公開圖利"
+      ],
+      "answerHash": "dcf2983fc9555c68",
+      "explanation": "著作權保護創作者；個人下載欣賞與未經允許公開使用、圖利是不同的。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_03",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "下列哪一種行為已經違反網路相關法規？",
+      "options": [
+          "把自己拍的校園風景照上傳社群分享，再把同學的照片上傳社群分享",
+          "購買正版電子書後自己閱讀欣賞",
+          "用破解程式偷偷登入同學的雲端硬碟看資料",
+          "在討論區理性留言表達不同意見"
+      ],
+      "answerHash": "e8bde5efe94039eb",
+      "explanation": "未經同意入侵他人帳號或雲端空間違反資安相關法規。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_04",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "小琪因為遊戲輸了，在公開討論區發文辱罵隊友。這種行為可能面臨什麼後果？",
+      "options": [
+          "屬於言論自由，完全不用負責",
+          "只要用假帳號就查不到、沒關係",
+          "刪掉貼文就保證不會有任何責任",
+          "可能觸犯法律，須負起法律責任"
+      ],
+      "answerHash": "63a25533f75a6e0b",
+      "explanation": "在網路上辱罵他人可能觸犯法律，使用假帳號也不能免除責任。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_05",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "智慧型手機拉近了親友距離，但若人們過度沉迷網路，最可能衍生哪一種社會問題？",
+      "options": [
+          "傳統圖書館的紙本書自動消失",
+          "實體商店全部被迫停止營業",
+          "人們再也無法上網購買生活用品，導致商店的生意全部被網路取代",
+          "減少真實人際互動，產生孤獨與溝通困難"
+      ],
+      "answerHash": "78b19038bc30486d",
+      "explanation": "過度沉迷網路會減少面對面互動，造成孤獨感與溝通困難。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_06",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "奶奶接到「孫子」打來的電話，聲音一模一樣，急著要她匯錢。奶奶最應該先做什麼？",
+      "options": [
+          "立刻照指示把錢匯過去",
+          "掛斷電話，改撥孫子原本的號碼確認",
+          "把通話內容錄下來傳給朋友聽，讓朋友幫忙判斷是不是詐騙電話",
+          "先匯一半，另一半等確認再說"
+      ],
+      "answerHash": "3e10d0ea55b21fe6",
+      "explanation": "AI 語音合成可模仿親友聲音詐騙，應透過其他方式向本人查證。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_07",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "有學生用 AI 變造同學的不實影像並上傳網路公開取笑，下列敘述哪一項正確？",
+      "options": [
+          "屬於網路開玩笑，政府無權干涉",
+          "法律具強制力，違規者將依法受到處罰",
+          "只要事後刪影片就能完全免責",
+          "最多被老師口頭勸導，沒有法律責任，家長與學校都不可以提出抗議"
+      ],
+      "answerHash": "62bd69fa5adbbfa7",
+      "explanation": "變造他人影像散布可能觸犯法律，刪除影片也不能完全免除責任。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_08",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "政府修法加重 AI 深偽詐騙與散布不實影像的刑責，這最能說明法律的哪一項特性？",
+      "options": [
+          "法律從古至今永遠保持一成不變",
+          "法律只能靠良心自我約束來維持",
+          "法律是由風俗習慣自然演變而成的，不會因為新科技出現而有所調整",
+          "法律會隨科技發展與新問題增修調整"
+      ],
+      "answerHash": "05a3f67052bb366f",
+      "explanation": "法律會因應科技發展與社會新問題而增修調整。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_09",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "面對網路上標題聳動、來源不明的圖文，下列哪一種態度最恰當？",
+      "options": [
+          "標題越聳動越可信，趕快分享，朋友傳的訊息通常都經過查證",
+          "先查證真偽，避免受騙或轉傳假訊息",
+          "只要朋友傳的就一定是真的",
+          "先轉傳再說，錯了再刪掉就好"
+      ],
+      "answerHash": "005e838ff2a02102",
+      "explanation": "面對網路資訊應先查證真偽，避免受騙或轉傳假訊息。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_10",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "下列關於「尊重他人肖像與隱私」的敘述，哪一項正確？",
+      "options": [
+          "把同學聲音拿去變造搞笑完全沒關係，反正只是同學之間的玩笑而已",
+          "不應隨意把同學照片丟進 AI 軟體惡搞",
+          "只要不寫出名字就可以公開取笑",
+          "用假帳號上傳惡搞影片就不算違法"
+      ],
+      "answerHash": "50a73c539c40e6fa",
+      "explanation": "尊重他人肖像權與隱私，不隨意用 AI 惡搞他人影像或聲音。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_11",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "是非題：使用假帳號在網路上散布謠言辱罵玩家，屬於憲法言論自由的保障範圍，不需要負法律責任。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "747b50a207c45b3d",
+      "explanation": "言論自由有界線，散布謠言與辱罵他人可能觸犯法律，假帳號也不能免責。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s2_12",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "是非題：接到親友來電急著借錢時，應該先透過其他方式向本人查證，確認真偽再決定。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "a84531e31a84b55d",
+      "explanation": "AI 變聲詐騙盛行，接到借錢電話應先向本人查證。",
+      "landmarkId": "lm_final_s2",
+      "segment": 2,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_01",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "社區管委會討論在頂樓裝太陽能板，住戶擔心颱風吹落設備、報廢後變成垃圾。管委會哪一種回應最符合綠能發展觀念？",
+      "options": [
+          "保證太陽能板絕對不會損壞，不用擔心",
+          "為了避免風險，全臺灣都應立刻拆除太陽能設備",
+          "請專業廠商依法加固防風，並說明報廢回收方式",
+          "把報廢的板子偷偷埋在社區花圃底下"
+      ],
+      "answerHash": "1a7e7d2bce4d2dc0",
+      "explanation": "推動綠能須兼顧設備安全與廢棄物妥善處理，依法加固並說明回收方式。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_02",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "下表是臺灣再生能源發電量：2021 年太陽光電 79.7、風力 22.6（億度）；2025 年太陽光電 168.5、風力 105.4。下列推論哪一項最合理？",
+      "options": [
+          "太陽光電與風力的發電量都呈現成長趨勢",
+          "風力發電量在每一年都高於太陽光電",
+          "臺灣在 2025 年已經停止使用火力發電",
+          "再生能源發電量逐年減少，即將被淘汰"
+      ],
+      "answerHash": "372f4a24e2c864ee",
+      "explanation": "兩種再生能源發電量都逐年增加，顯示綠能持續成長。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_03",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "許多家庭清明節改採線上祭祖取代返鄉祭祖，面對這種轉變，下列哪一種態度最恰當？",
+      "options": [
+          "科技進步後，所有傳統習俗都應廢除",
+          "尊重傳統心意，同時兼顧現代生活便利",
+          "必須死守傳統，絕對不能使用科技",
+          "線上祭祖已是法律強制，人人必須遵守"
+      ],
+      "answerHash": "0a69cb35e1cc1958",
+      "explanation": "風俗變遷應在尊重傳統文化心意的前提下，兼顧現代生活便利。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_04",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "某宗教集會場所每晚深夜大聲敲打法器、焚燒大量紙錢，信徒主張宗教信仰自由而拒絕環保局開罰。下列敘述哪一項正確？",
+      "options": [
+          "只要是宗教活動，任何法規都不能管，信徒有權拒絕一切政府的行政處分",
+          "環保局無權處理宗教場所的汙染問題",
+          "信仰自由仍須遵守法規，噪音與空汙仍可依法處理",
+          "信徒人數越多，越可以不受法律約束"
+      ],
+      "answerHash": "66fab9bfa31e0bab",
+      "explanation": "宗教信仰自由受憲法保障，但行使權利不得妨礙他人與公共利益，仍須守法。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_05",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "下列哪一個生活行為，主要是受到「法律規範」的約束？",
+      "options": [
+          "過年全家人圍爐吃年夜飯領紅包",
+          "騎乘微型電動二輪車時戴安全帽並掛牌",
+          "看到同學提重物，主動上前幫忙",
+          "許多信徒在初一、十五吃素祈求平安，因為大家都習慣在節慶時吃素"
+      ],
+      "answerHash": "da1f882cd66f53a2",
+      "explanation": "戴安全帽與掛牌是法律規定；圍爐是風俗、幫忙是道德、吃素祈福是宗教信仰。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_06",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "學校發下公費疫苗接種通知單，下列哪一種做法最恰當？",
+      "options": [
+          "不管資訊內容，全班都必須施打",
+          "只要別人打了，自己就一定要跟著打，才能確保全班同學都受到保護",
+          "參考適用對象與副作用資訊自行決定，並尊重他人選擇",
+          "把通知單丟掉，完全不用理會"
+      ],
+      "answerHash": "80d0924f169064b2",
+      "explanation": "疫苗接種可參考資訊自行決定，同時尊重他人的不同選擇。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_07",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "小宇搭公車看到行動不便的長者上車，法律沒有規定一般座位必須讓座，但他主動讓位。這是實踐哪一種規範的表現？",
+      "options": [
+          "法律規範",
+          "道德規範",
+          "宗教信仰",
+          "風俗習慣"
+      ],
+      "answerHash": "9f203d73bbc5d757",
+      "explanation": "主動讓座出於良心與公德心，屬於道德規範的實踐。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_08",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "為了推動太陽能與風力發電，中央政府的正確分工方式是什麼？",
+      "options": [
+          "行政院召集各部會提出能源政策，立法院審議相關法規",
+          "立法院召集各部會提出政策，行政院負責審議法規，並負責監督全國的能源建設進度",
+          "司法院負責提出能源政策與編列預算",
+          "縣市政府負責制定全國性的能源法律"
+      ],
+      "answerHash": "0f0c2652544dbbeb",
+      "explanation": "行政院負責政策規劃與執行，立法院負責審議法規，兩者分工合作。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_09",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "夏天為了讓房間隨時保持涼爽，即使無人在家也全天開著冷氣。這種做法有什麼問題？",
+      "options": [
+          "能讓太陽能板發電量變得更高",
+          "浪費電力，不符合節能減碳",
+          "是政府規定的節能標準做法",
+          "可以減少家裡的電費支出"
+      ],
+      "answerHash": "ae2c473da14c901c",
+      "explanation": "無人在家全天開冷氣浪費能源，不符合節能減碳。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_10",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "廟埕牆上寫著「舉頭三尺有神明」，這句話主要是透過什麼方式約束人們的行為？",
+      "options": [
+          "宗教信仰讓人自律，減少亂丟垃圾等行為",
+          "法律明文規定，違者立刻罰款",
+          "政府派員全天監視廟埕活動",
+          "風俗規定每個人都必須到廟裡拜拜，每個人到廟裡都必須遵守這項規定"
+      ],
+      "answerHash": "518b4bce962c282b",
+      "explanation": "宗教信仰透過內心自律約束行為，屬於生活規範的一種。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_11",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "是非題：《道路交通管理處罰條例》不只規範汽機車，連慢車（如腳踏車）與行人也都在法律規範的範圍內。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "f4a400ef706b4abf",
+      "explanation": "交通法規規範所有用路人，包括慢車與行人。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s3_12",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "是非題：只要是為了推動綠能，太陽能板報廢後可以隨意掩埋在空地，不需要妥善處理。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "34b53916e0be22f0",
+      "explanation": "太陽能板報廢後須妥善回收處理，隨意掩埋會造成環境汙染。",
+      "landmarkId": "lm_final_s3",
+      "segment": 3,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_01",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "班會討論「班規、道德與法律」的差異，下列哪一位同學的觀念錯誤？",
+      "options": [
+          "小凱：法律能解決所有問題，現代社會不需要道德",
+          "小美：道德主要透過良心與社會輿論指引行為",
+          "阿哲：法律是唯一具有國家公權力強制性的規範，只要有法律就不需要任何道德教育",
+          "小玲：許多法律條文也包含了基本的道德觀念"
+      ],
+      "answerHash": "194a5cad61c06797",
+      "explanation": "法律無法解決所有問題，道德仍是維持社會秩序的重要規範。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_02",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "某經紀公司要求 14 歲國中生每天深夜排練到凌晨兩點，還要求休學全心工作。下列分析哪一項最正確？",
+      "options": [
+          "只要父母簽字同意，任何工作都完全合法，政府與學校都無權加以干涉",
+          "只要薪水夠高，就不算違反法律規定",
+          "嚴重影響兒少身心健康與受教權，可能觸法",
+          "這是追求夢想的自由，政府無權干涉"
+      ],
+      "answerHash": "0d7a8c7a4e8d1bbe",
+      "explanation": "兒少權益受法律保護，過度工作影響身心健康與受教權可能觸法。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_03",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "圖書館閱覽室裡，阿凱大聲朗讀英文課文，被勸阻後說「我有言論自由，憑什麼管我」。這種想法為什麼不適當？",
+      "options": [
+          "行使自由仍須遵守公共場所規範，不能妨礙他人安寧",
+          "只有成年人才享有憲法保障的言論自由",
+          "圖書館規定學生必須考試才能進入",
+          "朗讀英文課文已經觸犯重罪會被關進監獄，朗讀課文在圖書館裡是被嚴格禁止的行為"
+      ],
+      "answerHash": "74c635b6e2e03f0b",
+      "explanation": "憲法保障自由權，但行使時不得妨礙他人權益與公共利益。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_04",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "圖書館設置無障礙坡道讓輪椅使用者順利進出，這主要體現憲法保障的哪一項基本權利？",
+      "options": [
+          "平等權",
+          "秘密通訊自由",
+          "居住遷徙自由",
+          "應考試服公職權"
+      ],
+      "answerHash": "60ac3496bea37b7b",
+      "explanation": "無障礙設施讓身心障礙者能平等參與公共生活，體現平等權。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_05",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "縣市政府舉辦藝文展覽時，為視障朋友提供點字導覽手冊、為聽障觀眾安排手語翻譯員。這主要體現哪一項權利？",
+      "options": [
+          "居住遷徙自由",
+          "秘密通訊自由",
+          "應考試服公職權",
+          "平等權"
+      ],
+      "answerHash": "9e966087f8eff2c3",
+      "explanation": "提供點字與手語服務讓不同需求的人都能參與，體現平等權精神。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_06",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "關於人民行使參政權，下列哪一項敘述錯誤？",
+      "options": [
+          "透過選舉投票，可選出理想的政治人物並影響政策",
+          "透過罷免制度，可結束不適任地方首長與民代的職務，政府制定政策時不需要聽取人民意見",
+          "人民參與政治事務，有助政府制定更貼近民意的政策",
+          "只要具備我國國籍，不需經過國家考試就能直接擔任公務人員"
+      ],
+      "answerHash": "5b1cc083ac9c0448",
+      "explanation": "擔任公務人員須經國家考試；參政權包括選舉、罷免、創制、複決、應考試、服公職。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_07",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "輪椅使用者想進入圖書館視聽室，卻發現無障礙坡道被嬰兒車與腳踏車擋住。下列哪一種做法最恰當？",
+      "options": [
+          "假裝沒看到，反正不關自己的事，改天再來就能順利進入視聽室了",
+          "叫輪椅使用者改天再來就好",
+          "主動移開障礙物或通知館方協助處理",
+          "把坡道封起來，禁止所有人使用"
+      ],
+      "answerHash": "06cf1e8df8bf6fe8",
+      "explanation": "尊重身心障礙者的通行需求、禮讓無障礙設施，是落實平等精神與公德心。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_08",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "下列關於「基本權利與生活規範」的認識，哪一項正確？",
+      "options": [
+          "為了維護秩序，館方可以直接沒收手機並罰款十萬元，政府與學校都不能訂定任何使用規範",
+          "沒有法律明文處罰，在圖書館大聲喧嘩也沒關係",
+          "自由權利是絕對的，任何情況下都不能受到限制",
+          "憲法保障各項自由權利，但須在不妨礙他人與公共利益下行使"
+      ],
+      "answerHash": "d8d04a6c99979bcd",
+      "explanation": "自由權利的行使有界線，須兼顧他人權益與公共利益；即使無罰則，保持安靜也是公德心。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_09",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "憲法被稱為「根本大法」，下列哪一項敘述最能說明它的地位？",
+      "options": [
+          "憲法只是參考用，法律可以任意牴觸，可以由地方政府自行決定修改內容",
+          "法律牴觸憲法者無效，憲法規範人民權利義務與政府組織",
+          "憲法只規範政府，不保障人民的權利",
+          "憲法可以由縣市政府隨意修改內容"
+      ],
+      "answerHash": "8647d9ae3b58b21f",
+      "explanation": "憲法是國家根本大法，法律牴觸憲法者無效。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_10",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "小華在網路遊戲中使用假帳號散布謠言、辱罵玩家，他認為這是言論自由。下列分析哪一項最正確？",
+      "options": [
+          "只要是網路發言，憲法都完全保障不用負責，所以在遊戲裡辱罵玩家不會有責任",
+          "使用假帳號就查不到身分，不會被處罰",
+          "言論自由有界線，散布謠言與辱罵可能觸犯法律",
+          "遊戲裡的發言不算公開言論，法律管不到"
+      ],
+      "answerHash": "b9ce9397a96bfa88",
+      "explanation": "言論自由不得侵害他人權利，網路散布謠言與辱罵可能負法律責任。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_11",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "是非題：法律是唯一具有國家公權力強制性的社會規範，違反法律會受到處罰。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "c800c83c74e66147",
+      "explanation": "法律由國家制定並具強制力，道德則靠良心與輿論約束。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s4_12",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "是非題：只要主張宗教信仰自由，就可以拒絕環保局對噪音與空氣汙染的開罰。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "8e9f59ed9f877970",
+      "explanation": "信仰自由仍須守法，不得妨礙他人與公共利益，噪音與空汙仍可依法處理。",
+      "landmarkId": "lm_final_s4",
+      "segment": 4,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_01",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "關於憲法規定的國民基本義務，下列哪一位同學的認識最正確？",
+      "options": [
+          "花輪：我國年滿 18 歲的男性國民，依法有服兵役的義務",
+          "小丸子：只有領薪水才要繳稅，擁有房屋不必繳稅",
+          "永澤：女性國民完全不能報名志願役當兵",
+          "野口：6 到 15 歲接受義務教育只是權利，不是義務，有房屋的人不需要繳任何房屋稅"
+      ],
+      "answerHash": "b829ac6704c5e3c9",
+      "explanation": "納稅包括房屋稅等；女性可報名志願役；受國民教育既是權利也是義務。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_02",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "為了改善行人路權，中央與地方政府分工合作。下列機關職權配對哪一項正確？",
+      "options": [
+          "立法院：針對撞傷行人的駕駛進行審判判刑",
+          "行政院：召集各部會研究並提出行人優先政策",
+          "司法院：通過加重未禮讓行人罰則的法律條文",
+          "縣市政府：處理全國性的外交與國防事務"
+      ],
+      "answerHash": "fcecd4bc6683e711",
+      "explanation": "行政院負責政策規劃執行、立法院立法、司法院審判；外交國防屬中央。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_03",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "市議員在市議會質詢時，要求市長針對通學步道照明不足提出改善計畫。這顯示市議會具有哪一項功能？",
+      "options": [
+          "監督地方行政機關施政並反映民眾需求",
+          "負責審判違反交通規則的駕駛人",
+          "負責舉辦全國性的公務人員考試",
+          "制定全國適用的道路交通管理處罰條例"
+      ],
+      "answerHash": "f3392667a0f6d129",
+      "explanation": "縣市議會由民意代表組成，負責監督縣市政府施政並反映民意。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_04",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "關於交通法規與人民參與公共事務，下列哪一項敘述錯誤？",
+      "options": [
+          "依據交通法規，酒後騎腳踏車（慢車）同樣違法",
+          "民眾認為交通標線設計有瑕疵，可透過民代或陳情反映，這是表達意見最直接有效的方式",
+          "為了抗議交通罰則太重，民眾可直接包圍警察局並砸毀警車",
+          "政府修法加重未禮讓行人罰則後，違規駕駛將面臨罰鍰"
+      ],
+      "answerHash": "8882c5084b096ed7",
+      "explanation": "公民參與須透過合法管道，暴力抗議違法；酒後騎慢車同樣違法。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_05",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "推動「校園周邊通學步道」改善計畫，下列關於中央與地方分工的敘述，哪一項正確？",
+      "options": [
+          "中央必須完全聽從地方命令，負責修補各縣市人行道，這樣才算真正落實中央與地方分工",
+          "地方政府負責制定全國性的交通法規",
+          "中央與地方分工互不相干，不需要合作",
+          "中央統籌規劃並編列補助預算，地方依學校需求設置安全設施"
+      ],
+      "answerHash": "7ed7b1a40d36b78c",
+      "explanation": "中央統籌政策方向與補助預算，地方依在地需求設置行人優先區等設施。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_06",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "下列關於我國中央與地方立法機關的說法，哪一項正確？",
+      "options": [
+          "中央的立法院負責制定與修改全國適用的法律",
+          "地方的縣市議會負責開庭審判酒駕撞傷行人的案件",
+          "立法院負責監督縣市政府的施政",
+          "縣市議會負責舉辦全國公務人員考試"
+      ],
+      "answerHash": "01622d9ad7fee8a8",
+      "explanation": "立法院制定全國法律；縣市議會監督地方施政；審判由法院負責。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_07",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "酒後騎腳踏車（慢車）上路，下列敘述哪一項正確？",
+      "options": [
+          "同樣違反交通法規，會受到處罰",
+          "腳踏車不是汽機車，酒後騎乘完全合法",
+          "只要騎得慢，就不算酒駕違法",
+          "只有酒後開汽車才會被處罰"
+      ],
+      "answerHash": "cc3d0bd66fc5dcb4",
+      "explanation": "道路交通管理處罰條例規範慢車，酒後騎腳踏車同樣違法受罰。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_08",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "社區居民發現住家附近的交通標線設計有瑕疵，下列哪一種做法最符合公民參與的精神？",
+      "options": [
+          "自己拿油漆把標線塗掉重畫，讓政府知道居民對標線的不滿",
+          "包圍交通局抗議並破壞公物",
+          "忍耐不說，等發生事故再說",
+          "透過民意代表或向政府陳情反映問題"
+      ],
+      "answerHash": "a673cecfe1baf043",
+      "explanation": "公民可透過民代反映、向政府陳情等合法管道參與公共事務。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_09",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "受國民教育為什麼既是權利也是義務？下列敘述哪一項最恰當？",
+      "options": [
+          "只有想讀書的人才需要接受教育",
+          "義務教育只是權利，不想讀就可以不讀，不想讀書的孩子可以完全不入學",
+          "國家保障每個孩子受教育的機會，家長也須讓孩子入學",
+          "受教育是政府的恩惠，隨時可以取消"
+      ],
+      "answerHash": "368417c43c00f67f",
+      "explanation": "6～15 歲應接受國民教育，既是受教育權利也是應盡義務。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_10",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "關於五院分工，下列配對哪一項正確？",
+      "options": [
+          "監察院：負責審判犯罪案件並判刑",
+          "行政院：負責修改憲法條文內容",
+          "考試院：舉辦國家考試，選拔公務人員",
+          "立法院：負責執行各項公共建設工程，並負責執行各項公共建設工程"
+      ],
+      "answerHash": "aad5854878f1a13b",
+      "explanation": "五院分工：行政執行、立法訂法、司法審判、考試選才、監察監督。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_11",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "是非題：酒後騎腳踏車屬於慢車酒駕，同樣違反交通法規，會受到處罰。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "a633c559b5403e10",
+      "explanation": "交通法規規範汽機車、慢車與行人，酒後騎腳踏車同樣違法。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_s5_12",
+      "zoneId": "zone_final_corridor",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "是非題：地方政府必須完全聽從中央政府的命令，不能依在地居民需求調整任何措施。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "0def699ca537c531",
+      "explanation": "中央統籌政策與預算，地方可依在地需求調整措施，讓政策更貼近民意。",
+      "landmarkId": "lm_final_s5",
+      "segment": 5,
+      "phase": 0
+  }
+  ,
+  {
+      "id": "final_boss_01",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "下列哪一種發電方式屬於低碳、可持續再生的綠色能源？",
+      "options": [
+          "燃煤與天然氣火力發電",
+          "柴油與重油引擎發電",
+          "燃燒石油的火力發電",
+          "離岸風電與太陽光電"
+      ],
+      "answerHash": "fba86ac2a4a6dce8",
+      "explanation": "風力與太陽能屬於再生能源，發電過程低碳排。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_02",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "食品包裝上標示「基因改造」，最主要的目的為何？",
+      "options": [
+          "證明這種食品一定有毒，讓消費者覺得這種食品比較高級",
+          "表示食品的營養比較高",
+          "讓商家可以賣得比較貴",
+          "讓消費者辨識並自主選擇"
+      ],
+      "answerHash": "4308615d96979e34",
+      "explanation": "基改標示保障消費者的知情權與自主選擇權。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_03",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "道德與法律最大的不同是什麼？",
+      "options": [
+          "法律具有國家強制力，道德靠良心與輿論",
+          "道德可以罰款，法律只能勸導，道德只管小孩的行為表現而已",
+          "法律只管大人，道德只管小孩",
+          "兩者完全相同，沒有任何差別"
+      ],
+      "answerHash": "ae65d4ecf2807a02",
+      "explanation": "法律由國家制定並具強制力；道德透過良心與社會輿論約束行為。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_04",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "下列哪一組全部屬於憲法保障的參政權？",
+      "options": [
+          "選舉、納稅、服兵役、受教育",
+          "罷免、創制、繳稅、當志工",
+          "應考試、服公職、納稅、服兵役，這四項就是憲法保障的參政權",
+          "選舉、罷免、創制、複決、應考試、服公職"
+      ],
+      "answerHash": "a4c2cac6eb1eda50",
+      "explanation": "參政權包括選舉、罷免、創制、複決、應考試、服公職。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_05",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "負責「審判」犯罪案件、依法判刑的機關是哪一個？",
+      "options": [
+          "立法院，並負責監督行政機關的施政",
+          "行政院",
+          "司法院所屬的法院",
+          "監察院"
+      ],
+      "answerHash": "6c69c3876c535c5a",
+      "explanation": "司法機關負責審判；立法院立法、行政院執行政策。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_06",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "酒後騎腳踏車上路，下列敘述哪一項正確？",
+      "options": [
+          "腳踏車速度慢，酒後騎乘不違法",
+          "只要沒撞到人就不算違法",
+          "屬於慢車酒駕，同樣違法受罰",
+          "只有酒後開車才會被處罰"
+      ],
+      "answerHash": "ea32a5cb7ecc0b61",
+      "explanation": "交通法規規範慢車，酒後騎腳踏車同樣違法。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_07",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "小宇把網路上找到的圖片下載後拿去販售獲利，這種行為主要違反什麼觀念？",
+      "options": [
+          "著作權，未經允許不可公開圖利",
+          "只要下載得到就能自由販售",
+          "圖片放在網路上就沒有著作權，因為網路上的圖片本來就是免費的",
+          "註明出處後販售就完全合法"
+      ],
+      "answerHash": "05759d0f733f33a1",
+      "explanation": "著作權保護創作者，未經允許不可公開使用或圖利。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_08",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "學校設置無障礙坡道與電梯，讓行動不便的同學也能到各樓層上課，這體現了哪一項權利？",
+      "options": [
+          "秘密通訊自由",
+          "居住遷徙自由",
+          "平等權",
+          "集會遊行自由"
+      ],
+      "answerHash": "4dd33e50ff05dfc5",
+      "explanation": "無障礙設施讓每個人能平等參與學校生活，體現平等權。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_09",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 1,
+      "stem": "是非題：受國民教育既是人民的權利，也是應盡的義務。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "1a931b4ffeeffdf0",
+      "explanation": "6～15 歲應接受國民教育，既是權利也是義務。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_10",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "是非題：核能發電在臺灣引發爭議，主要是因為它發電時排放大量黑煙與二氧化碳。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "11bbf89525e2ef11",
+      "explanation": "核能發電幾乎不排碳，爭議主因是核廢料處置與輻射外洩風險。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 1
+  }
+  ,
+  {
+      "id": "final_boss_11",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "社區想在屋頂裝太陽能板，有人贊成減碳賺售電回饋，有人擔心颱風與報廢問題。下列哪一種處理方式最恰當？",
+      "options": [
+          "直接表決通過，完全不用理會擔心的住戶，等裝好之後再向住戶說明即可",
+          "因為有爭議，全臺灣都應禁止太陽能發電",
+          "先偷偷裝好，等出問題再想辦法",
+          "依法加固設備並說明報廢回收，兼顧安全與環保"
+      ],
+      "answerHash": "0f6615b5ddfa4f6a",
+      "explanation": "推動綠能須兼顧設備安全、生態與廢棄物處理，並與居民溝通。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_12",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "阿嬤接到電話，對方用孫子的聲音急著借錢，還說不要告訴別人。阿嬤應該怎麼做？",
+      "options": [
+          "立刻去銀行把錢匯過去",
+          "先匯一半，確認沒事再匯另一半，讓鄰居幫忙判斷是不是詐騙電話",
+          "把電話錄音傳給鄰居一起猜真假",
+          "先掛斷，改撥孫子原本的號碼向本人查證"
+      ],
+      "answerHash": "87ab7907942a047c",
+      "explanation": "AI 變聲詐騙常以急迫情境施壓，應先向本人查證。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_13",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "圖書館閱覽室裡，小凱大聲朗讀課文，被提醒後說「這是我的言論自由」。下列哪一種回應最恰當？",
+      "options": [
+          "只要是學生，在圖書館大聲說話完全沒關係，所以在圖書館大聲朗讀完全沒關係",
+          "言論自由只保障成年人，小孩沒有",
+          "圖書館可以立刻沒收他的手機並罰款十萬元",
+          "自由的行使不能妨礙他人安寧，應遵守閱覽室規範"
+      ],
+      "answerHash": "bb655afc4969d4dd",
+      "explanation": "自由權利的行使不得妨礙他人與公共利益，須遵守公共場所規範。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_14",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "改善校園周邊通學步道，中央與地方如何分工最恰當？",
+      "options": [
+          "地方負責制定全國交通法規，中央負責修補人行道，地方政府只要負責配合執行即可",
+          "中央統籌政策與補助預算，地方依學校需求設置行人優先區",
+          "中央完全聽從地方命令，地方說什麼就做什麼",
+          "只要中央出錢，地方不需要做任何規劃"
+      ],
+      "answerHash": "f54eb64da709aa09",
+      "explanation": "中央統籌規劃與預算，地方依在地需求設置設施，分工合作。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_15",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "經紀公司要求 14 歲練習生每天練到凌晨兩點、休學工作。下列哪一種判斷最正確？",
+      "options": [
+          "影響身心健康與受教權，可能觸犯兒少保護法規",
+          "只要本人願意，再累都完全合法，法律不應該干涉個人的夢想追求",
+          "薪水給得夠高就不算違法",
+          "追求夢想是自由，法律不能管"
+      ],
+      "answerHash": "aef4231d5abba7d3",
+      "explanation": "兒少身心健康與受教權受法律保護，過度工作可能觸法。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_16",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "清明節時，住在國外的家人透過線上祭祖參與家族追思。下列哪一種看法最恰當？",
+      "options": [
+          "線上祭祖不算祭祖，應該全面禁止",
+          "傳統習俗必須原封不動，科技不能介入，科技介入祭祖會破壞傳統文化的意義",
+          "方式改變了，但感恩追思的心意不變，兼顧便利",
+          "線上祭祖是法律規定，人人都必須照做"
+      ],
+      "answerHash": "130a2f1e5eee1398",
+      "explanation": "風俗變遷應尊重傳統心意，同時兼顧現代便利。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_17",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "某廟會深夜燃放大量鞭炮，居民抗議噪音，廟方主張宗教自由。下列哪一種處理最符合法治精神？",
+      "options": [
+          "宗教活動完全不受任何法律約束",
+          "居民抗議就應該立刻拆除廟宇",
+          "只要信徒人數夠多，就可以整夜放鞭炮，整夜燃放鞭炮也屬於信仰自由的一部分",
+          "信仰自由受保障，但仍須遵守噪音等法規，兼顧居民安寧"
+      ],
+      "answerHash": "aaea3b25018b8579",
+      "explanation": "宗教自由受憲法保障，但行使權利不得妨礙他人與公共利益。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_18",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "小芬經營影音頻道，想用網路上找到的音樂當背景音樂並開啟營利。下列哪一種做法正確？",
+      "options": [
+          "網路上的音樂都能自由下載營利，只要不收費就不會侵害任何人的權利",
+          "只要影片不收費就不用管著作權",
+          "把音樂速度改快一點就不算侵權",
+          "先確認授權，未經允許不可公開圖利使用"
+      ],
+      "answerHash": "c849106c3a7c46c3",
+      "explanation": "未經授權公開使用他人作品圖利，可能侵害著作權。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_19",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "居民發現社區路口的交通標線設計不良，常發生擦撞。下列哪一種做法最符合公民參與？",
+      "options": [
+          "向民意代表反映或向政府陳情，請求改善",
+          "自己買油漆把標線重畫一次",
+          "在路口放障礙物抗議，禁止車輛通行，這樣政府才會立刻注意到路口的問題",
+          "忍耐不說，等政府自己發現"
+      ],
+      "answerHash": "cba790c5926aa517",
+      "explanation": "公民可透過民代與陳情等合法管道反映問題、參與公共事務。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_20",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "是非題：為了維護圖書館秩序，館方可以直接沒收讀者的手機並罰款十萬元。",
+      "options": [
+          "✕ 錯誤",
+          "○ 正確"
+      ],
+      "answerHash": "21fb03fab607066c",
+      "explanation": "維護秩序須依法有據，館方不能任意沒收財物或罰款；保持安靜是公德心與場所規範。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 2
+  }
+  ,
+  {
+      "id": "final_boss_21",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "AI 技術快速發展，政府修法加重深偽詐騙刑責、學校教學生查證訊息。這最能說明什麼？",
+      "options": [
+          "科技越進步，法律就越不需要存在",
+          "科技發展須兼顧倫理與法律，法律會隨新問題增修",
+          "只要科技方便，倫理問題可以先不管，所以不需要再教學生查證網路訊息",
+          "法律永遠不變，無法因應新科技"
+      ],
+      "answerHash": "ce44184249005886",
+      "explanation": "科技發展應兼顧倫理與法律規範，法律會隨社會新問題增修調整。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_22",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "下列哪一組配對全部正確？",
+      "options": [
+          "立法院審判、司法院立法、行政院考試",
+          "行政院提案、立法院立法、司法院審判",
+          "監察院立法、考試院審判、行政院監督",
+          "縣市議會立法全國法規、立法院監督地方施政"
+      ],
+      "answerHash": "a40505b3120258df",
+      "explanation": "五院分工：行政執行提案、立法訂法、司法審判、考試選才、監察監督。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_23",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "推動行人優先政策時，下列哪一組做法最能展現中央、地方與公民的分工合作？",
+      "options": [
+          "中央訂法編預算、地方設行人優先區、公民透過民代反映需求",
+          "中央包辦所有工程、地方與公民都不必參與，政府完全不需要訂定任何交通法規",
+          "公民自己畫標線、政府完全不用負責",
+          "地方制定全國法律、中央負責審判違規者"
+      ],
+      "answerHash": "0db23115630e4a9d",
+      "explanation": "行人路權靠中央訂法編預算、地方設置設施、法院審判與公民參與共同守護。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_24",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "臺灣推動能源轉型，下列哪一種說法最能兼顧經濟、生態與供電穩定？",
+      "options": [
+          "全面改用燃煤發電，完全不考慮排碳問題，完全不需要考慮廢棄物處理的問題",
+          "發展綠能並搭配儲能，建設前評估生態與居民影響",
+          "立刻拆除所有發電設備，只靠節電生活",
+          "綠能施工不必評估，蓋越多越好"
+      ],
+      "answerHash": "0b921b399b9c4f07",
+      "explanation": "能源轉型須兼顧供電穩定、經濟發展與生態環境，綠能建設前應評估影響。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_25",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "生物複製技術能保育瀕危物種，卻也引發倫理爭議。下列哪一種態度最恰當？",
+      "options": [
+          "只要能賺錢，倫理問題完全不用考慮，所有生物科技研究都應該立即停止",
+          "所有生物科技都應該全面禁止研究",
+          "技術完美無缺，不需要任何規範",
+          "在倫理審查與法規規範下審慎運用科技"
+      ],
+      "answerHash": "1fc51f9cdc081e9d",
+      "explanation": "新科技的運用須兼顧倫理與法規，政府應即時更新規範。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_26",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "下列哪一組行為全部違反網路相關法規或規範？",
+      "options": [
+          "分享自己拍的照片、理性留言討論、購買正版電子書閱讀",
+          "破解登入他人雲端、販售複製的正版電子書、用 AI 變造同學影像取笑",
+          "向公信力單位查證訊息、尊重他人肖像、註明素材出處",
+          "接到借錢電話先查證、不隨意轉傳不明訊息、保護個人密碼，並把惡搞影片傳給全班同學觀看"
+      ],
+      "answerHash": "4063f65c2b7d0afa",
+      "explanation": "入侵他人帳號、盜版販售、深偽取笑他人都違反法規或規範。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_27",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "「享受權利也要盡義務」這句話，最能用下列哪一組例子說明？",
+      "options": [
+          "只享受公共建設，完全不用繳任何稅",
+          "使用學校與公園等公共建設，同時依法納稅",
+          "繳稅是少數人的事，與公共建設無關",
+          "公共建設由政府免費提供，不需要稅金，公共建設的經費完全不需要稅金支持"
+      ],
+      "answerHash": "411812b569592a21",
+      "explanation": "稅金用於學校、公園、醫療等公共建設，權利與義務彼此循環。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_28",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "下列哪一條「民主監督鏈」最正確？",
+      "options": [
+          "人民選出民代、民代監督政府、政府依法施政並受法院與監察監督",
+          "政府監督人民、人民不能表達任何意見",
+          "民代負責審判、法院負責立法、政府負責選舉，人民不需要透過選舉表達意見",
+          "人民直接審判案件、政府負責制定所有法律"
+      ],
+      "answerHash": "225edce4141abe1b",
+      "explanation": "民主政治透過選舉、民代監督、依法行政與司法監察制衡運作。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_29",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 2,
+      "stem": "下列哪一組生活實踐最符合「永續發展」？",
+      "options": [
+          "選節能標章家電、隨手關燈、支持在地綠能與回收",
+          "全天開冷氣、隨意掩埋廢棄太陽能板、浪費食物，讓廢棄物自然分解就好",
+          "只買最便宜的產品，完全不考慮環境",
+          "把垃圾丟進河裡，讓水沖走就好"
+      ],
+      "answerHash": "fa789b6ba1ec7eb2",
+      "explanation": "節能減碳、妥善處理廢棄物與支持綠能，都是永續生活的實踐。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
+  ,
+  {
+      "id": "final_boss_30",
+      "zoneId": "zone_final_boss",
+      "source": "115學年度六上社會期末評量概念改寫（期末總複習）",
+      "difficulty": 3,
+      "stem": "打敗暗黑知識的關鍵，下列哪一種態度最正確？",
+      "options": [
+          "把所有答案背下來，不需要理解為什麼，考試時能寫出答案就已經足夠",
+          "只相信聳動標題，查證太浪費時間",
+          "知識只是考試用的，生活上完全用不到",
+          "把知識用來思考、查證與解決問題，而不只是背誦答案"
+      ],
+      "answerHash": "03895d7862224e0f",
+      "explanation": "知識的真諦在於理解、查證與運用；只背誦而不思考，正是暗黑知識的力量來源。",
+      "landmarkId": "lm_return_gate",
+      "segment": 0,
+      "phase": 3
+  }
 ];
 
   root.u3HashAnswer = u3HashAnswer;

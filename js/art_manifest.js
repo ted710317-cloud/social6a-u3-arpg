@@ -239,6 +239,13 @@
         up: 'assets/sprites/equip/eq_head_police_cap-up.png',
         right: 'assets/sprites/equip/eq_head_police_cap-right.png',
       },
+      eq_head_wisdom_crown: {
+        slot: 'head',
+        layer: 2,
+        down: 'assets/sprites/equip/eq_head_wisdom_crown-down.png',
+        up: 'assets/sprites/equip/eq_head_wisdom_crown-up.png',
+        right: 'assets/sprites/equip/eq_head_wisdom_crown-right.png',
+      },
       eq_cape_police_uniform: {
         slot: 'cape',
         layer: 0,
@@ -336,6 +343,7 @@
       eq_off_equality_shield: 'assets/sprites/icons/eq_off_equality_shield.png',
       eq_aura_civic_triad: 'assets/sprites/icons/eq_aura_civic_triad.png',
       eq_wpn_five_power_gun: 'assets/sprites/icons/eq_wpn_five_power_gun.png',
+      eq_head_wisdom_crown: 'assets/sprites/icons/eq_head_wisdom_crown.png',
       badge_education: 'assets/sprites/icons/badge_education.png',
       badge_military: 'assets/sprites/icons/badge_military.png',
       badge_tax: 'assets/sprites/icons/badge_tax.png',
@@ -403,6 +411,12 @@
       lm_pedestrian_street: 'assets/sprites/landmarks/lm_pedestrian_street.png',
       lm_drunk_driving_plaza: 'assets/sprites/landmarks/lm_drunk_driving_plaza.png',
       lm_civic_proposal_plaza: 'assets/sprites/landmarks/lm_civic_proposal_plaza.png',
+      lm_final_s1: 'assets/sprites/landmarks/lm_final_s1.png',
+      lm_final_s2: 'assets/sprites/landmarks/lm_final_s2.png',
+      lm_final_s3: 'assets/sprites/landmarks/lm_final_s3.png',
+      lm_final_s4: 'assets/sprites/landmarks/lm_final_s4.png',
+      lm_final_s5: 'assets/sprites/landmarks/lm_final_s5.png',
+      lm_return_gate: 'assets/sprites/landmarks/lm_return_gate.png',
     },
 
     AURA_BADGES: {
@@ -448,6 +462,7 @@
       mon_yieldless_car: 'assets/sprites/monsters/mon_yieldless_car.png',
       mon_wine_mist: 'assets/sprites/monsters/mon_wine_mist.png',
       boss_drunk_speedking: 'assets/sprites/monsters/boss_drunk_speedking.png',
+      boss_dark_knowledge: 'assets/sprites/monsters/boss_dark_knowledge.png',
     },
 
     MONSTER_PORTRAITS: {
@@ -485,6 +500,7 @@
       mon_yieldless_car: 'assets/portraits/mon_yieldless_car-portrait.png',
       mon_wine_mist: 'assets/portraits/mon_wine_mist-portrait.png',
       boss_drunk_speedking: 'assets/portraits/boss_drunk_speedking-portrait.png',
+      boss_dark_knowledge: 'assets/portraits/boss_dark_knowledge-portrait.png',
     },
 
     TILESETS: {
@@ -498,6 +514,8 @@
       zone_4_3_constitution: buildZoneTileset('zone_4_3_constitution'),
       zone_4_4_tax: buildZoneTileset('zone_4_4_tax'),
       zone_4_5_democracy: buildZoneTileset('zone_4_5_democracy'),
+      zone_final_corridor: buildZoneTileset('zone_final_corridor'),
+      zone_final_boss: buildZoneTileset('zone_final_boss'),
     },
 
     PROP_SPRITES: {
@@ -510,6 +528,8 @@
       coin_0: 'assets/sprites/props/coin_0.png',
       coin_1: 'assets/sprites/props/coin_1.png',
       enemy_arrow: 'assets/sprites/props/enemy_arrow.png',
+      final_gate: 'assets/sprites/props/final_gate.png',
+      final_fountain: 'assets/sprites/props/final_fountain.png',
     },
 
     WEAPON_SWING_SPRITES: {

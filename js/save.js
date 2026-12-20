@@ -217,6 +217,10 @@
         heroEquipped: heroEquipped,
         inventory: normalizeList(p.inventory),
         defeatedBosses: normalizeList(p.defeatedBosses),
+        finalPhantomsDefeated: normalizeList(p.finalPhantomsDefeated),
+        finalCheckpointSeg: Math.max(0, Math.min(4, Number(p.finalCheckpointSeg || 0))),
+        finalCorridorCleared: !!p.finalCorridorCleared,
+        finalBossIntroSeen: !!p.finalBossIntroSeen,
         openedChests: normalizeList(p.openedChests),
         droppedEquip: (p.droppedEquip && typeof p.droppedEquip === 'object' && p.droppedEquip.eqId) ? {
           eqId: String(p.droppedEquip.eqId),

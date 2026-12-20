@@ -122,9 +122,33 @@
       softCapLv: 18,
       requiredLandmarks: 4,
       bossId: "boss_drunk_speedking",
-      nextZoneId: null,
+      nextZoneId: "zone_final_corridor",
       themeColor: "#1D4ED8",
-      portalDesc: "恭喜通過憲法與民主第三試煉！前方是「三、四單元總複習最終關卡」的傳送門！"
+      portalDesc: "恭喜通過憲法與民主第三試煉！前方是「🏆 終極總複習傳送門」，通往暗黑知識的試煉長廊！"
+    },
+    {
+      id: "zone_final_corridor",
+      order: 11,
+      name: "最終試煉・暗黑知識的試煉長廊",
+      subtitle: "五段試煉・十隻魔王幻影・三四單元總複習",
+      softCapLv: 20,
+      requiredLandmarks: 5,
+      bossId: "boss_dark_knowledge",
+      nextZoneId: "zone_final_boss",
+      themeColor: "#4C1D95",
+      portalDesc: "穿越五段試煉長廊、擊敗十隻魔王幻影後，東側的「回歸之門」將通往魔王房間！"
+    },
+    {
+      id: "zone_final_boss",
+      order: 12,
+      name: "最終決戰・回歸之門魔王房間",
+      subtitle: "暗黑知識最終決戰・知識用來思考與解決問題",
+      softCapLv: 20,
+      requiredLandmarks: 0,
+      bossId: "boss_dark_knowledge",
+      nextZoneId: null,
+      themeColor: "#7C2D12",
+      portalDesc: "打敗暗黑知識，集滿智慧鑰匙，推開回歸之門回到現實教室！"
     }
   ];
 
@@ -530,9 +554,24 @@
       bossDropOnly: true,
       atkBonus: 11,
       hpBonus: 30,
-      desc: "擊敗「狂飆酒駕失控王」限定掉落！T4.5 準畢業神兵，揮動時朝前方 4 格發射金藍貫穿星光束，貫穿小怪與障礙，並讓免答題小怪定身 0.8 秒！",
+      desc: "擊敗「狂飆酒駕失控王」限定掉落！T4.5 準畢業神兵，揮動時朝前方 6.5 格發射金藍貫穿星光束，終點爆開成五道象徵五院的星輝雷射並定身小怪 0.8 秒！",
       eduConcept: "五權分工、互相制衡：行政、立法、司法、考試、監察五院分工合作，公民參與讓民主更完整。",
       skillKey: "five_power_beam"
+    },
+    // --- 最終魔王「暗黑知識」限定掉落【回歸之鑰・智慧冠冕】(商店買不到) ---
+    {
+      id: "eq_head_wisdom_crown",
+      slot: "head",
+      name: "回歸之鑰・智慧冠冕",
+      spriteKey: "eq_head_wisdom_crown",
+      tier: "魔王限定",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 5,
+      hpBonus: 40,
+      desc: "擊敗最終魔王「暗黑知識」限定掉落！鑲嵌打開課本與鑰匙寶石的智慧冠冕，答題斬擊傷害 +10%，是通關勇者的榮耀證明！",
+      eduConcept: "知識的真諦：知識不是背誦的碎片，而是用來思考、查證與解決問題的力量；理解了，就能推開回歸之門。",
+      skillKey: "wisdom_crown"
     },
     // --- 第四單元 4-2 秩序補給攤販售【守序警察套裝】 ---
     {
@@ -1065,6 +1104,91 @@
       pros: "公民參與能讓政府聽見人民的聲音，政策更符合大家的需求。",
       cons: "若只抱怨不行動，或用不理性的方式表達，問題不容易被真正解決。",
       examTip: "課本 P.95 重點：公民參與有「集會遊行、民代反映、網路平臺」三管道！"
+    },
+    // 最終試煉・試煉長廊回憶地標 (5) ＋ 回歸之門
+    {
+      id: "lm_final_s1",
+      zoneId: "zone_final_corridor",
+      title: "回憶地標・能源與生技",
+      category: "第三單元複習",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_final_s1",
+      summary: "第一段複習：能源與生物科技。再生能源（太陽能、風力）低碳但看天氣；火力穩定卻排碳；核能排碳低但有核廢料與安全爭議。生物複製與基改食品帶來便利，也必須面對倫理與標示規範。",
+      pros: "必記觀念：綠能需要儲能與智慧電網配合；基改食品強制標示是保障消費者知情與自主選擇；複製技術可保育瀕危物種，但生命倫理不可忽視。",
+      cons: "常見迷思：以為太陽能夜晚也能滿載發電；以為基改標示代表食品有毒；以為複製技術百分之百完美、不會失敗。",
+      examTip: "考題常把「發電特性」與「爭議主因」配對：核能爭議在核廢料與輻射風險，不在排碳或效率。"
+    },
+    {
+      id: "lm_final_s2",
+      zoneId: "zone_final_corridor",
+      title: "回憶地標・媒體與 AI 安全",
+      category: "第三單元複習",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_final_s2",
+      summary: "第二段複習：媒體識讀與 AI 安全。面對聳動標題、來源不明的圖文，先「停、看、查」；AI 變聲與深偽影像可能被用來詐騙；著作權與資安法規守護網路秩序。",
+      pros: "必記觀念：接到親友借錢電話先用其他方式向本人查證；尊重他人肖像與隱私，不把同學照片丟進 AI 惡搞；網路素材下載欣賞與公開圖利是兩回事。",
+      cons: "常見迷思：以為用假帳號散布謠言或辱罵就不用負責；以為網路上的圖片都能隨意下載販售；以為刪除假影片就完全免除責任。",
+      examTip: "看到「嘴型與聲音怪異」「急著借錢」就是 AI 詐騙警訊；正解永遠是先暫停轉傳、向公信力單位查證。"
+    },
+    {
+      id: "lm_final_s3",
+      zoneId: "zone_final_corridor",
+      title: "回憶地標・科技永續與風俗信仰",
+      category: "第三、四單元複習",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_final_s3",
+      summary: "第三段複習：科技永續與風俗信仰。推動綠能要兼顧設備安全、生態評估與廢棄物處理；線上祭祖、電子喜帖讓禮俗更便利，但感恩與祝福的心意不變。",
+      pros: "必記觀念：面對風俗變遷，在尊重傳統心意的前提下兼顧現代便利；節能減碳從日常做起——選節能標章、隨手關燈、冷氣不全天運轉。",
+      cons: "常見迷思：以為綠能施工前不需評估生態與居民影響；以為科技進步後傳統習俗都應廢除，或反過來死守傳統、完全不能用科技。",
+      examTip: "數據題看趨勢：太陽光電與風力發電量逐年成長；綠能爭議的正解是「專業加固＋妥善處理廢棄物」，不是全面拆除。"
+    },
+    {
+      id: "lm_final_s4",
+      zoneId: "zone_final_corridor",
+      title: "回憶地標・道德法律與憲法",
+      category: "第四單元複習",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_final_s4",
+      summary: "第四段複習：道德、法律與憲法。道德靠良心與輿論、法律具國家強制力；憲法保障平等權與自由權，但行使自由不得妨礙他人與公共利益；參政權包括選舉、罷免、創制、複決、應考試、服公職。",
+      pros: "必記觀念：法律是唯一具強制力的社會規範，許多法律也包含基本道德觀念；無障礙設施、點字手冊、手語翻譯體現平等權；公務人員須經國家考試。",
+      cons: "常見迷思：以為有言論自由就能在圖書館大聲朗讀或在網路辱罵他人；以為宗教信仰自由可以拒絕噪音與空汙開罰；以為有國籍就能直接當公務員。",
+      examTip: "分辨規範靠「強制力」：圍爐領紅包是風俗、主動讓座是道德、騎車戴安全帽掛牌是法律。"
+    },
+    {
+      id: "lm_final_s5",
+      zoneId: "zone_final_corridor",
+      title: "回憶地標・義務與民主公民",
+      category: "第四單元複習",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_final_s5",
+      summary: "第五段複習：國民義務與民主分工。受國民教育、服兵役、納稅是三大義務；行政院提案、立法院立法、司法院審判；中央統籌政策與預算、地方依在地需求設置行人優先區等設施。",
+      pros: "必記觀念：義務教育既是權利也是義務；年滿 18 歲男性依法服兵役、女性可報名志願役；縣市議會監督地方施政並反映民意；公民可透過民代與陳情反映意見。",
+      cons: "常見迷思：以為只有領薪水才要繳稅；以為立法院負責審判、司法院負責立法；以為抗議罰則太重就能包圍警局砸車；以為酒後騎腳踏車不違法。",
+      examTip: "機關配對記口訣：行政「做事」、立法「訂法」、司法「判案」；酒駕慢車同樣違法受罰。"
+    },
+    {
+      id: "lm_return_gate",
+      zoneId: "zone_final_corridor",
+      title: "回歸之門",
+      category: "最終試煉",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_return_gate",
+      summary: "課本最後一頁的回歸之門。暗黑知識由被誤解、被背誦卻未被理解、被遺忘的知識碎片凝聚而成，它最害怕有人把知識用來思考與解決問題。",
+      pros: "決戰提醒：魔王房間分三階段——碎片散射、召喚幻影答題怪、狂暴碎片雨（有安全區）。戰前可先回補給攤與回血泉整備。",
+      cons: "只背答案、不問為什麼，暗黑知識就會更強大；用理解與查證迎戰，才能真正削弱它。",
+      examTip: "最終決戰的關鍵不是背誦，而是把三、四單元的觀念融會貫通、靈活運用！"
     }
   ];
 
@@ -1363,7 +1487,21 @@
       coins: 96,
       isBoss: false,
       desc: "醉醺醺搖搖晃晃的酒氣迷霧精，防制酒駕與公民參與知識能吹散它的迷霧。"
-    }
+    },
+    // 最終試煉・試煉長廊答題怪 (10)
+    { id: "mon_final_carbon_wraith", zoneId: "zone_final_corridor", name: "碳霧跳電史萊姆", spriteKey: "mon_power_slime", hp: 84, atk: 43, exp: 60, coins: 40, isBoss: false, desc: "暗黑知識召喚的碳霧幻影，考驗你對能源種類與減碳觀念的複習！" },
+    { id: "mon_final_gene_vine", zoneId: "zone_final_corridor", name: "失控基因藤蔓幻影", spriteKey: "mon_gene_vine", hp: 86, atk: 43, exp: 62, coins: 42, isBoss: false, desc: "缺乏倫理審查而蔓延的基因藤蔓幻影，用生命倫理知識修剪它！" },
+    { id: "mon_final_clickbait_crow", zoneId: "zone_final_corridor", name: "農場文烏鴉幻影", spriteKey: "mon_clickbait_crow", hp: 85, atk: 44, exp: 64, coins: 44, isBoss: false, desc: "散布聳動標題的烏鴉幻影，先停、看、查再出手！" },
+    { id: "mon_final_deepfake_chameleon", zoneId: "zone_final_corridor", name: "深偽變色龍幻影", spriteKey: "mon_deepfake_chameleon", hp: 87, atk: 44, exp: 66, coins: 45, isBoss: false, desc: "變造聲音與影像的變色龍幻影，識破它的 AI 偽裝！" },
+    { id: "mon_final_ewaste_golem", zoneId: "zone_final_corridor", name: "電子廢棄物魔像幻影", spriteKey: "mon_ewaste_golem", hp: 86, atk: 44, exp: 68, coins: 46, isBoss: false, desc: "堆滿廢棄太陽能板與電子垃圾的魔像幻影，永續處理才是正解！" },
+    { id: "mon_final_litter_imp", zoneId: "zone_final_corridor", name: "亂丟垃圾精靈幻影", spriteKey: "mon_litter_imp", hp: 88, atk: 44, exp: 70, coins: 47, isBoss: false, desc: "不守生活規範的精靈幻影，舉頭三尺有神明，自律最重要！" },
+    { id: "mon_final_rights_confuser", zoneId: "zone_final_corridor", name: "權益混淆怪幻影", spriteKey: "mon_rights_confuser", hp: 87, atk: 45, exp: 72, coins: 48, isBoss: false, desc: "混淆權利與義務的幻影，用道德、法律與憲法知識分辨清楚！" },
+    { id: "mon_final_rumor_imp", zoneId: "zone_final_corridor", name: "造謠喇叭精幻影", spriteKey: "mon_rumor_imp", hp: 89, atk: 45, exp: 74, coins: 50, isBoss: false, desc: "拿著大聲公造謠的精靈幻影，言論自由也有界線！" },
+    { id: "mon_final_invoice_evader", zoneId: "zone_final_corridor", name: "漏開發票怪幻影", spriteKey: "mon_invoice_evader", hp: 88, atk: 46, exp: 76, coins: 52, isBoss: false, desc: "逃漏稅的發票怪幻影，納稅是國民義務，索取發票守護稅金！" },
+    { id: "mon_final_yieldless_car", zoneId: "zone_final_corridor", name: "不禮讓暴走車幻影", spriteKey: "mon_yieldless_car", hp: 90, atk: 46, exp: 78, coins: 54, isBoss: false, desc: "不禮讓行人的暴走車幻影，行人路權需要中央、地方與法院分工守護！" },
+    // 最終決戰・魔王召喚怪 (2)
+    { id: "mon_dark_fragment", zoneId: "zone_final_boss", name: "暗黑碎片精", spriteKey: "mon_screen_ghost", hp: 85, atk: 45, exp: 80, coins: 55, isBoss: false, desc: "暗黑知識散落的知識碎片凝聚成的精怪，擊敗它才能解除魔王的碎片護盾！" },
+    { id: "mon_forgotten_page", zoneId: "zone_final_boss", name: "遺忘書頁怪", spriteKey: "mon_fake_bat", hp: 88, atk: 45, exp: 82, coins: 56, isBoss: false, desc: "被遺忘的書頁化成的怪物，複習觀念就能讓它安息！" }
   ];
 
   // 5 隻分區守護 Boss（HP 校準為 150～180，約 3～4 題攻防收服）
@@ -1487,7 +1625,33 @@
       coins: 245,
       isBoss: true,
       desc: "魔化的裝甲飆車怪獸，車頭燈如充血怒眼、車頂冒著酒氣迷霧，撞歪行人優先區路標還想繼續狂飆；讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用五院分工、行人路權與防制酒駕知識讓它停下來！"
+    },
+    {
+      id: "boss_dark_knowledge",
+      zoneId: "zone_final_boss",
+      name: "暗黑知識",
+      spriteKey: "boss_dark_knowledge",
+      hp: 2200,
+      atk: 46,
+      exp: 600,
+      coins: 500,
+      isBoss: true,
+      desc: "由被誤解、被背誦卻未被理解、被遺忘的知識碎片凝聚成的最終魔王，黑霧身軀核心是一本扭曲的課本；它最害怕有人把知識用來思考與解決問題。用三、四單元的總複習知識擊敗它，推開回歸之門！"
     }
+  ];
+
+  // 最終試煉・試煉長廊魔王幻影（10）：HP 250–330（每隻約 2～3 題答對擊敗）、保留原招式（baseBossId 對應）、不掉裝備
+  const FINAL_PHANTOMS = [
+    { id: "boss_phantom_energy_golem", baseBossId: "boss_energy_golem", zoneId: "zone_final_corridor", name: "幻影・能源失衡雙子巨像", spriteKey: "boss_energy_golem", hp: 250, atk: 38, exp: 120, coins: 30, isBoss: true, phantom: true, segment: 0, desc: "暗黑知識召喚的雙子巨像幻影，檢驗能源平衡的複習！" },
+    { id: "boss_phantom_biotech_golem", baseBossId: "boss_biotech_golem", zoneId: "zone_final_corridor", name: "幻影・失控生技傀儡", spriteKey: "boss_biotech_golem", hp: 260, atk: 38, exp: 130, coins: 38, isBoss: true, phantom: true, segment: 0, desc: "生技傀儡的幻影，生命倫理與科學知識缺一不可！" },
+    { id: "boss_phantom_clickfarm_hydra", baseBossId: "boss_clickfarm_hydra", zoneId: "zone_final_corridor", name: "幻影・農場文九頭蛇", spriteKey: "boss_clickfarm_hydra", hp: 270, atk: 40, exp: 140, coins: 45, isBoss: true, phantom: true, segment: 1, desc: "九頭蛇幻影的假消息頭顱又長出來了，事實查核才能斬除！" },
+    { id: "boss_phantom_ai_core", baseBossId: "boss_ai_core", zoneId: "zone_final_corridor", name: "幻影・失控 AI 核心", spriteKey: "boss_ai_core", hp: 280, atk: 40, exp: 150, coins: 55, isBoss: true, phantom: true, segment: 1, desc: "AI 核心幻影忘記了著作權與資安規則，重新校準它！" },
+    { id: "boss_phantom_tech_dragon", baseBossId: "boss_tech_dragon", zoneId: "zone_final_corridor", name: "幻影・失衡科技巨龍", spriteKey: "boss_tech_dragon", hp: 290, atk: 42, exp: 170, coins: 75, isBoss: true, phantom: true, segment: 2, desc: "科技巨龍的幻影，永續科技公民的決心再次受到考驗！" },
+    { id: "boss_phantom_dark_tudigong", baseBossId: "boss_dark_tudigong", zoneId: "zone_final_corridor", name: "幻影・暗黑土地公", spriteKey: "boss_dark_tudigong", hp: 300, atk: 42, exp: 180, coins: 85, isBoss: true, phantom: true, segment: 2, desc: "土地公的幻影被濁氣影響，用風俗信仰知識喚醒祂！" },
+    { id: "boss_phantom_unbalanced_scale", baseBossId: "boss_unbalanced_scale", zoneId: "zone_final_corridor", name: "幻影・失衡天平魔", spriteKey: "boss_unbalanced_scale", hp: 310, atk: 44, exp: 190, coins: 93, isBoss: true, phantom: true, segment: 3, desc: "天平魔幻影再次失衡，用道德與法律知識恢復平衡！" },
+    { id: "boss_phantom_bias_shadow", baseBossId: "boss_bias_shadow", zoneId: "zone_final_corridor", name: "幻影・封口偏見影魔", spriteKey: "boss_bias_shadow", hp: 320, atk: 44, exp: 200, coins: 103, isBoss: true, phantom: true, segment: 3, desc: "影魔幻影戴著蒙眼封口面具，用憲法知識揭開它！" },
+    { id: "boss_phantom_tax_blackhole", baseBossId: "boss_tax_blackhole", zoneId: "zone_final_corridor", name: "幻影・逃稅黑洞巨怪", spriteKey: "boss_tax_blackhole", hp: 325, atk: 46, exp: 210, coins: 113, isBoss: true, phantom: true, segment: 4, desc: "黑洞巨怪幻影又張開大口吞噬稅金，用三大義務知識封住它！" },
+    { id: "boss_phantom_drunk_speedking", baseBossId: "boss_drunk_speedking", zoneId: "zone_final_corridor", name: "幻影・狂飆酒駕失控王", spriteKey: "boss_drunk_speedking", hp: 330, atk: 46, exp: 220, coins: 123, isBoss: true, phantom: true, segment: 4, desc: "酒駕失控王的幻影再度狂飆，用五院分工與防制酒駕知識讓它停下！" }
   ];
 
   // 9 組《田園詩勇者傳》高畫質 NPC 教學對話與任務引導
@@ -1738,6 +1902,47 @@
         "邁向 2050 淨零排放其實從家裡就能開始！選購冷氣或冰箱要挑「能源效率 1 級」最省電，夏天冷氣開 26～28 度配電風扇就超涼爽。",
         "另外，壞掉的手機和廢電池屬於「電子廢棄物」，裡面有鉛、汞等重金屬也有可回收貴金屬，千萬不能直接丟一般垃圾車喔！"
       ]
+    },
+    {
+      id: "npc_final_guard",
+      name: "試煉守門人阿勇",
+      roleTitle: "試煉長廊守門人",
+      zoneId: "zone_final_corridor",
+      spriteKey: "npc_guard",
+      portraitKey: "npc_guard",
+      tipTag: "試煉規則",
+      lines: [
+        "歡迎來到暗黑知識的試煉長廊！這裡共有五段試煉，每段有 1 座回憶地標、2 隻魔王幻影。",
+        "讀完本段回憶地標、清除本段小怪，才能解除幻影的防護罩；擊敗本段 2 隻幻影，試煉門就會開啟。",
+        "每段起點有回血泉與補給攤，死亡只會回到本段起點；憲法平權聖盾的首死保護每段刷新一次。加油！"
+      ]
+    },
+    {
+      id: "npc_final_supplier",
+      name: "補給商阿福",
+      roleTitle: "試煉長廊補給攤",
+      zoneId: "zone_final_corridor",
+      spriteKey: "npc_supplier",
+      portraitKey: "npc_supplier",
+      tipTag: "裝備與補血",
+      lines: [
+        "長廊每段都有補給攤與回血泉，打幻影前先補滿愛心最穩妥。",
+        "幻影不掉裝備，但會給金幣與經驗；把金幣留著買補血道具，挑戰暗黑知識時用得上！"
+      ]
+    },
+    {
+      id: "npc_final_teacher",
+      name: "朕老師的思念體",
+      roleTitle: "提問之杖的引導者",
+      zoneId: "zone_final_corridor",
+      spriteKey: "npc_farmer",
+      portraitKey: "npc_farmer",
+      tipTag: "決戰提醒",
+      lines: [
+        "同學們，前面就是回歸之門了。暗黑知識由被誤解、被背誦卻未被理解、被遺忘的碎片凝聚而成。",
+        "它最害怕的，就是有人把知識用來思考與解決問題。記住：先理解，再回答；查證過的知識，才是真正的力量。",
+        "魔王有三個階段：碎片散射、召喚幻影、狂暴碎片雨。碎片雨時躲進綠色安全區。老師相信你們！"
+      ]
     }
   ];
 
@@ -1769,7 +1974,11 @@
     { id: "qn_24", zoneId: "zone_4_4_tax", text: "💡 考前速記：統一發票是消費與繳稅憑證要索取；稅金用於學校、公園、醫療、大眾運輸與路燈。" },
     { id: "qn_25", zoneId: "zone_4_5_democracy", text: "💡 考前速記：五院是行政、立法、司法、考試、監察；分工合作又互相監督制衡。" },
     { id: "qn_26", zoneId: "zone_4_5_democracy", text: "💡 考前速記：行人路權靠中央訂法編預算、地方設人行道、法院審判不禮讓者分工守護。" },
-    { id: "qn_27", zoneId: "zone_4_5_democracy", text: "💡 考前速記：酒駕罰則——汽車最高 15 萬、拒測 18 萬、同車連坐 6 千～1.5 萬，慢車酒駕也受罰。" }
+    { id: "qn_27", zoneId: "zone_4_5_democracy", text: "💡 考前速記：酒駕罰則——汽車最高 15 萬、拒測 18 萬、同車連坐 6 千～1.5 萬，慢車酒駕也受罰。" },
+    { id: "qn_28", zoneId: "zone_final_corridor", text: "💡 考前速記：核能排碳低，但爭議在核廢料處置與輻射外洩風險；綠能看天氣，要搭配儲能。" },
+    { id: "qn_29", zoneId: "zone_final_corridor", text: "💡 考前速記：AI 變聲借錢先掛斷查證；假帳號散布謠言、辱罵他人一樣要負法律責任。" },
+    { id: "qn_30", zoneId: "zone_final_corridor", text: "💡 考前速記：行政提案、立法訂法、司法判案；中央統籌預算、地方依在地需求做設施。" },
+    { id: "qn_31", zoneId: "zone_final_boss", text: "💡 考前速記：自由的界線是不妨礙他人與公共利益；平等權讓每個人都能參與公共生活。" }
   ];
 
   // 5 區繞路隱藏寶箱（每區 1 座）
@@ -1854,6 +2063,24 @@
       healHp: 40,
       title: "🏛️ 開啟民主議事寶箱！",
       message: "在公民提案廣場旁發現議事補給箱！獲得 +95 知識金幣，並回復 2 顆心！"
+    },
+    {
+      id: "chest_final_s2",
+      zoneId: "zone_final_corridor",
+      name: "查核試煉寶箱",
+      coins: 100,
+      healHp: 40,
+      title: "🔍 開啟查核試煉寶箱！",
+      message: "在試煉長廊第二段找到查核寶箱！獲得 +100 知識金幣，並回復 2 顆心！"
+    },
+    {
+      id: "chest_final_s4",
+      zoneId: "zone_final_corridor",
+      name: "憲法試煉寶箱",
+      coins: 120,
+      healHp: 40,
+      title: "⚖️ 開啟憲法試煉寶箱！",
+      message: "在試煉長廊第四段找到憲法寶箱！獲得 +120 知識金幣，並回復 2 顆心！"
     }
   ];
 
@@ -1892,6 +2119,7 @@
     LANDMARKS: LANDMARKS,
     MONSTERS: MONSTERS,
     BOSSES: BOSSES,
+    FINAL_PHANTOMS: FINAL_PHANTOMS,
     NPCS: NPCS,
     QUICK_NOTES: QUICK_NOTES,
     CHESTS: CHESTS,
