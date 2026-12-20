@@ -775,13 +775,14 @@
       src.indexOf('assets/sprites/equip/') === 0 ||
       src.indexOf('assets/sprites/weapons/') === 0 ||
       src.indexOf('assets/sprites/icons/') === 0 ||
+      src.indexOf('assets/sprites/fx/') === 0 ||
       src.indexOf('assets/sprites/landmarks/') === 0 ||
       src.indexOf('assets/sprites/heroes/zhen_nocape') === 0 ||
       src.indexOf('assets/sprites/heroes/girl_dragon') === 0 ||
       src.indexOf('assets/sprites/monsters/boss_') === 0 ||
       src.indexOf('assets/portraits/boss_') === 0
     ) && src.indexOf('?') === -1;
-    return needBust ? (src + '?v=20261220q') : src;
+    return needBust ? (src + '?v=20261220u') : src;
   }
 
   function loadImageCached(src, onReady) {
@@ -1053,17 +1054,17 @@
         const scale = 0.8 + depth * 0.35;
         const bx = cx + Math.cos(ang) * drawSize * 0.47;
         const by = cy + sinV * drawSize * 0.18 - 6;
-        const w = 58 * scale;
-        const h = w * 0.46;
+        const size = 40 * scale * (1 + Math.sin(nowMs * 0.008) * 0.06);
         ctx.save();
-        ctx.globalAlpha = 0.78 + depth * 0.22;
+        ctx.globalAlpha = 0.84 + depth * 0.16;
+        ctx.shadowColor = '#A855F7';
+        ctx.shadowBlur = 10;
         ctx.translate(bx, by);
-        if (Math.cos(ang) < 0) ctx.scale(-1, 1);
         const img = getLoadedImg(fx.aura_orbit_black_dragon);
-        if (img) ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        if (img) ctx.drawImage(img, -size / 2, -size / 2, size, size);
         else {
           ctx.fillStyle = '#1E293B';
-          ctx.beginPath(); ctx.ellipse(0, 0, w * 0.4, h * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, size * 0.4, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
@@ -6428,14 +6429,17 @@
         ctx.stroke();
       } else if (pr.kind === 'black_dragon') {
         ctx.rotate(pr.angle);
+        if (Math.cos(pr.angle) < 0) ctx.scale(1, -1);
+        ctx.shadowColor = '#C026D3';
+        ctx.shadowBlur = 16;
         const dImg = getLoadedImg((getArt().AURA_FX || {}).black_dragon_proj);
         if (dImg) {
-          ctx.drawImage(dImg, -34, -16, 68, 32);
+          ctx.drawImage(dImg, -74, -36, 136, 72);
         } else {
           ctx.fillStyle = '#1E293B';
-          ctx.beginPath(); ctx.ellipse(0, 0, 26, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#A855F7';
-          ctx.beginPath(); ctx.arc(18, 0, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(32, 0, 10, 0, Math.PI * 2); ctx.fill();
         }
       } else if (pr.kind === 'dragon_flame') {
         const pulse = 1 + Math.sin((nowMs - pr.bornMs) * 0.035) * 0.18;
