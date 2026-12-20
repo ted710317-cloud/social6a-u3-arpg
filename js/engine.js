@@ -3400,7 +3400,7 @@
         const bossId = m.def && (m.def.baseBossId || m.def.id);
         const safeLeftX = (typeof m.safeLeftX === 'number') ? m.safeLeftX : 4;
         const wrongSegment = (typeof m.segment === 'number') && getPlayerSegment() !== m.segment;
-        if (state.px <= safeLeftX || wrongSegment || ((bossId === 'boss_bias_shadow' || bossId === 'boss_tax_blackhole' || bossId === 'boss_drunk_speedking' || bossId === FINAL_BOSS_ID) && getBossShieldStatus(m).shielded)) {
+        if (state.px <= safeLeftX || wrongSegment || getBossShieldStatus(m).shielded) {
           m.aimWarnUntil = 0;
           m.aimType = null;
         } else if (m.aimWarnUntil > 0) {
@@ -3749,7 +3749,9 @@
 
       // 第 5 區最終魔王「失衡科技巨龍」散彈龍焰火球（一般 3 發 -18°/0°/+18° 射程 10 格；半血狂暴 5 發 -32°/-16°/0°/+16°/+32° 射程 10.5 格；單發 25 HP）
       if (isFinalDragon && nowMs >= m.knockUntil) {
-        if (m.aimWarnUntil > 0) {
+        if (getBossShieldStatus(m).shielded) {
+          m.aimWarnUntil = 0;
+        } else if (m.aimWarnUntil > 0) {
           if (nowMs >= m.aimWarnUntil) {
             m.aimWarnUntil = 0;
             m.shootCooldownUntil = nowMs + (m.enraged ? 1600 : 2600);
@@ -3785,7 +3787,7 @@
       // 擦撞扣血（依怪物 atk）+ 彈開 + 1.5s 無敵閃爍，不強迫開題
       const contactDist = getMonsterContactDist(m);
       const distToHero = Math.hypot(m.x - state.px, m.y - state.py);
-      if (distToHero < contactDist && nowMs > state.invulnUntil) {
+      if (distToHero < contactDist && nowMs > state.invulnUntil && !(m.isBoss && getBossShieldStatus(m).shielded)) {
         let contactDmg = getMapContactDamage(m);
         if (hasEquippedSkill('patrol_guard') || state.equipped.cape === 'eq_cape_police_uniform') contactDmg = Math.round(contactDmg * 0.7);
         if (hasPoliceSet()) contactDmg = Math.round(contactDmg * 0.8);
