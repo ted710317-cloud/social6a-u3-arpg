@@ -221,6 +221,7 @@
         finalCheckpointSeg: Math.max(0, Math.min(4, Number(p.finalCheckpointSeg || 0))),
         finalCorridorCleared: !!p.finalCorridorCleared,
         finalBossIntroSeen: !!p.finalBossIntroSeen,
+        hellTier: Math.max(0, Number(p.hellTier || 0)),
         openedChests: normalizeList(p.openedChests),
         droppedEquip: (p.droppedEquip && typeof p.droppedEquip === 'object' && p.droppedEquip.eqId) ? {
           eqId: String(p.droppedEquip.eqId),
@@ -745,10 +746,12 @@
       let fallbackCorrect = 0;
       let latestUpdatedAt = 0;
       let recoveredPin = '';
+      let maxHellTier = 0;
 
       list.forEach(function (rec) {
         const p = rec.progress || {};
         if (Number(rec.updatedAt || 0) > latestUpdatedAt) latestUpdatedAt = Number(rec.updatedAt || 0);
+        if (Number(p.hellTier || 0) > maxHellTier) maxHellTier = Number(p.hellTier || 0);
         if (includePin && !recoveredPin) recoveredPin = rec._recoveredPin || resolveAccountPin(rec, cc) || '';
         const qs = p.questionStats || {};
         const qKeys = Object.keys(qs);
@@ -853,6 +856,7 @@
         heroId: (best.heroBuild && best.heroBuild.heroId) || 'zhen',
         heroEntries: heroEntries,
         heroSummaryText: heroSummaryText,
+        maxHellTier: maxHellTier,
         level: Number(bp.level || 1),
         zoneId: String(bp.zone || 'zone_1_energy'),
         zoneLabel: zoneLabelMap[bp.zone] || String(bp.zone || ''),
@@ -910,7 +914,7 @@
     const analytics = buildClassAnalytics(students, classCode, !!includePin);
     const headers = ['班級', '座號'];
     if (includePin) headers.push('PIN碼');
-    headers.push('紀錄檔數', '角色與等級', '最高等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '總答題正確率');
+    headers.push('紀錄檔數', '角色與等級', '最高等級', '最高地獄級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '總答題正確率');
     REPORT_ZONES.forEach(function (z) { headers.push(z.label + '準確率'); });
     headers.push('需加強知識點(Top3)', '最後更新時間');
     const rows = [headers.join(',')];
@@ -926,6 +930,7 @@
         r.slotCount,
         '"' + r.heroSummaryText + '"',
         r.level,
+        '"' + (r.maxHellTier > 0 ? ('地獄級 ' + r.maxHellTier) : '普通') + '"',
         '"' + (r.zoneLabel || r.zoneId) + '"',
         r.readCount,
         r.bossCount,
@@ -991,7 +996,7 @@
           return '<tr>' +
             '<td><strong>' + escReportHtml(r.displaySeat) + '</strong></td>' +
             '<td>' + heroListHtml + '<br><small>' + escReportHtml(r.zoneLabel) + '</small></td>' +
-            '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small></td>' +
+            '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small>' + (r.maxHellTier > 0 ? ('<br><span class="weak-chip" style="background:#ffedd5;color:#9a3412;">🔥 地獄級 ' + r.maxHellTier + '</span>') : '') + '</td>' +
             '<td class="' + toneClass(r.overallPct) + '"><strong>' + accText + '</strong></td>' +
             zoneCells +
             '<td>' + weakHtml + '</td>' +

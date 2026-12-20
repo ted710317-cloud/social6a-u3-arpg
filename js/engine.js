@@ -104,8 +104,9 @@
   }
 
   function getMapContactDamage(m) {
-    if (m && m.def && m.def.atk) return Math.max(8, Math.round(Number(m.def.atk) * 0.6));
-    return (m && m.isBoss) ? 20 : 12;
+    const hellMul = (m && m.isBoss && (state.hellTier || 0) > 0) ? (1 + Math.min(1.5, Number(state.hellTier || 0) * 0.2)) : 1;
+    if (m && m.def && m.def.atk) return Math.max(8, Math.round(Number(m.def.atk) * 0.6 * hellMul));
+    return Math.round(((m && m.isBoss) ? 20 : 12) * hellMul);
   }
 
   /* ---------- 16-bit Web Audio 音效引擎 ---------- */
@@ -264,6 +265,7 @@
     finalCheckpointSeg: 0,
     finalCorridorCleared: false,
     finalBossIntroSeen: false,
+    hellTier: 0,
     openedChests: [],
     droppedEquip: null,
     lostBossDrops: [],
@@ -1131,6 +1133,7 @@
         finalCheckpointSeg: Math.max(0, Math.min(4, Number(state.finalCheckpointSeg || 0))),
         finalCorridorCleared: !!state.finalCorridorCleared,
         finalBossIntroSeen: !!state.finalBossIntroSeen,
+        hellTier: Math.max(0, Number(state.hellTier || 0)),
         openedChests: state.openedChests.slice(),
         droppedEquip: state.droppedEquip ? Object.assign({}, state.droppedEquip) : null,
         lostBossDrops: Array.isArray(state.lostBossDrops) ? state.lostBossDrops.slice() : [],
@@ -1210,6 +1213,7 @@
     state.finalCheckpointSeg = Math.max(0, Math.min(4, Number(p.finalCheckpointSeg || 0)));
     state.finalCorridorCleared = !!p.finalCorridorCleared;
     state.finalBossIntroSeen = !!p.finalBossIntroSeen;
+    state.hellTier = Math.max(0, Number(p.hellTier || 0));
     state.openedChests = Array.isArray(p.openedChests) ? p.openedChests.slice() : [];
     state.droppedEquip = (p.droppedEquip && typeof p.droppedEquip === 'object' && p.droppedEquip.eqId) ? Object.assign({}, p.droppedEquip) : null;
     state.lostBossDrops = Array.isArray(p.lostBossDrops) ? p.lostBossDrops.slice() : [];
@@ -1316,13 +1320,15 @@
         const alreadyDefeated = spBoss.phantom
           ? (Array.isArray(state.finalPhantomsDefeated) && state.finalPhantomsDefeated.indexOf(spBoss.id) !== -1)
           : state.defeatedBosses.indexOf(spBoss.id) !== -1;
+        const bossScale = (state.hellTier || 0) > 0 ? (1 + Number(state.hellTier || 0) * 0.35) : 1;
+        const scaledBossHp = Math.max(10, Math.round(Number(spBoss.hp || 160) * bossScale));
         return {
           uid: spBoss.id + '_boss',
           def: spBoss,
           x: sp.x, y: sp.y,
           spawnX: sp.x, spawnY: sp.y,
-          hp: Number(spBoss.hp || 160),
-          maxHp: Number(spBoss.hp || 160),
+          hp: scaledBossHp,
+          maxHp: scaledBossHp,
           isBoss: true,
           noQuiz: false,
           isRanged: false,
@@ -1673,7 +1679,8 @@
     }
     if (bossPill) {
       const fp = getFinalProgress();
-      bossPill.textContent = '👑 ' + fp.done + '/' + fp.total + '區';
+      const hellPrefix = (state.hellTier || 0) > 0 ? ('🔥地獄' + state.hellTier + ' · ') : '';
+      bossPill.textContent = hellPrefix + '👑 ' + fp.done + '/' + fp.total + '區';
     }
     if (zonePill && state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1) {
       zonePill.textContent = '📍 ' + zDef.name + '・👑知識守護者';
@@ -2922,6 +2929,20 @@
 
     if (state.modalType === 'warp') {
       const zList = window.U3_MAPS.ZONE_ORDER;
+      const nextHell = (state.hellTier || 0) + 1;
+      const canStartHell = state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1 || !!window.U3_TEST_MODE;
+      const hellBannerHtml = canStartHell
+        ? '<div class="equip-card" style="margin-bottom:12px;border-color:#F97316;background:rgba(124,45,18,0.35);">' +
+            '<div style="font-weight:800;color:#FDBA74;">🔥 地獄級挑戰模式（保留等級、裝備與已讀地標，從 3-1 重置全圖小怪與強化魔王）</div>' +
+            '<div style="font-size:0.82rem;color:#FED7AA;">目前階級：' + (state.hellTier > 0 ? ('地獄級 ' + state.hellTier) : '普通模式已破關') + '｜下一階：地獄級 ' + nextHell + '（魔王血量 +' + (nextHell * 35) + '%）</div>' +
+            '<button type="button" class="dq-btn dq-btn-gold" id="openHellFromWarpBtn">🔥 開啟地獄級 ' + nextHell + '</button>' +
+          '</div>'
+        : (state.hellTier > 0
+          ? '<div class="equip-card" style="margin-bottom:12px;border-color:#F97316;background:rgba(124,45,18,0.28);">' +
+              '<div style="font-weight:800;color:#FDBA74;">🔥 目前挑戰中：地獄級 ' + state.hellTier + '（魔王血量 +' + (state.hellTier * 35) + '%）</div>' +
+              '<div style="font-size:0.82rem;color:#FED7AA;">擊敗本輪最終魔王「暗黑知識」後，即可開啟地獄級 ' + nextHell + '！</div>' +
+            '</div>'
+          : '');
       const cards = zList.map(function (zid, idx) {
         const zDef = getZoneDef(zid);
         const prevBoss = idx === 0 ? true : (zList[idx - 1] === 'zone_final_corridor'
@@ -2936,7 +2957,28 @@
       }).join('');
       content.innerHTML =
         '<div class="modal-header"><h2 class="dq-window-title">🧭 分區快速傳送門（可隨時回頭刷怪複習）</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
+        hellBannerHtml +
         '<div class="equip-grid">' + cards + '</div>';
+      return;
+    }
+
+    if (state.modalType === 'hell_clear') {
+      const curTier = state.hellTier || 0;
+      const nextTier = curTier + 1;
+      const titleText = curTier > 0 ? ('🔥 恭喜制霸【地獄級 ' + curTier + '】！') : '🎉 恭喜破關！知識守護者';
+      content.innerHTML =
+        '<div class="modal-header"><h2 class="dq-window-title">' + titleText + '</h2></div>' +
+        '<div style="padding:10px 4px;line-height:1.7;color:var(--dq-border);">' +
+          '<p style="margin:0 0 10px;">你已經成功擊敗「暗黑知識」，獲得稱號<strong>「知識守護者」</strong>與<strong>【回歸之鑰・智慧冠冕】</strong>！</p>' +
+          '<div class="equip-card" style="border-color:#F97316;background:rgba(124,45,18,0.32);margin-bottom:14px;">' +
+            '<div style="font-weight:800;color:#FDBA74;">🔥 挑戰「地獄級 ' + nextTier + '」模式說明：</div>' +
+            '<div style="font-size:0.88rem;color:#FED7AA;">• 保留目前角色<strong>等級、經驗值、金幣、全部裝備與已讀地標</strong>（地標不用重複讀）。<br>• 從 <strong>3-1 能源動力谷</strong>重新出發，重置全圖所有小怪與魔王。<br>• <strong>魔王全面強化</strong>（血量 +' + (nextTier * 35) + '%、碰撞傷害提升），考驗你的真本事！</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">' +
+            '<button type="button" class="dq-btn dq-btn-gold" id="enterHellModeBtn" style="flex:1 1 220px;min-height:46px;font-size:1rem;">🔥 進入地獄級 ' + nextTier + '</button>' +
+            '<button type="button" class="dq-btn dq-btn-primary" id="hellReturnHomeBtn" style="flex:1 1 220px;min-height:46px;font-size:1rem;">🏠 返回現實（回主畫面）</button>' +
+          '</div>' +
+        '</div>';
       return;
     }
 
@@ -6600,6 +6642,26 @@
     }
   }
 
+  function enterHellMode(targetTier) {
+    const nextTier = Math.max(1, Number(targetTier || ((state.hellTier || 0) + 1)));
+    state.hellTier = nextTier;
+    state.defeatedBosses = [];
+    state.finalPhantomsDefeated = [];
+    state.finalCheckpointSeg = 0;
+    state.finalCorridorCleared = false;
+    state.finalBossIntroSeen = false;
+    state.bossShieldUnlockedZone = {};
+    state.endingGateLatch = false;
+    state.bossBurstUsedIds = {};
+    state.magic = 0;
+    state.hp = getMaxHp();
+    closeModal();
+    enterZone('zone_1_energy', 'spawn');
+    updateHud();
+    saveProgress(true);
+    showToast('🔥 已進入【地獄級 ' + nextTier + '】！保留等級、裝備與已讀地標，全圖小怪與強化魔王已重置！');
+  }
+
   function closeOpeningVideo() {
     const ov = document.getElementById('openingVideoOverlay');
     const video = document.getElementById('openingVideoEl');
@@ -6622,7 +6684,7 @@
     blurActiveControl();
     if (wasEnding) {
       saveProgress(true);
-      returnToSlotHome();
+      openModal('hell_clear');
       showToast('🏆 恭喜通關！獲得稱號「知識守護者」與【回歸之鑰・智慧冠冕】！');
     }
   }
@@ -7349,7 +7411,7 @@
       syncActiveHeroEquippedRef();
       state.inventory = []; state.defeatedBosses = []; state.openedChests = []; state.droppedEquip = null; state.lostBossDrops = []; state.readLandmarks = {}; state.questionStats = {};
     state.equalityGuardUsedZones = {};
-      state.slowReadMode = false; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.recentQIds = [];
+      state.slowReadMode = false; state.hellTier = 0; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.recentQIds = [];
       window.U3_SAVE.markLoadReady();
       enterGameWithCurrentState();
       saveProgress(true);
@@ -7507,6 +7569,8 @@
         blurActiveControl();
       }
       else if (id === 'modalCloseBtn') closeModal();
+      else if (id === 'enterHellModeBtn' || id === 'openHellFromWarpBtn') enterHellMode((state.hellTier || 0) + 1);
+      else if (id === 'hellReturnHomeBtn') { closeModal(); returnToSlotHome(); }
       else if (id === 'landmarkConfirmBtn') confirmLandmarkCard();
       else if (id === 'landmarkTtsBtn' && state.activeLandmark) {
         speakText(state.activeLandmark.title + '。' + state.activeLandmark.summary + '。優點：' + state.activeLandmark.pros + '。挑戰：' + state.activeLandmark.cons);
