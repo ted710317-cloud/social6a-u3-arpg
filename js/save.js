@@ -1097,6 +1097,129 @@
     return db.ref(getRtdbStudentsPath(cc) + '/' + s).remove().then(function () { return true; }).catch(function () { return false; });
   }
 
+  function summarizeGuestAccount(acc) {
+    if (!acc || !acc.seatNo) return null;
+    const activeSlots = [];
+    let maxLevel = 0;
+    let maxHellTier = 0;
+    let maxDefeatedCount = 0;
+    let totalAnswered = 0;
+    let totalCorrect = 0;
+    let latestMs = Number(acc.updatedAt || 0);
+    SLOT_IDS.forEach(function (sid) {
+      const sl = acc.slots && acc.slots[sid];
+      if (!sl || !sl.heroBuild || !sl.heroBuild.buildLocked) return;
+      const p = sl.progress || {};
+      const lv = Number(p.level || 1);
+      const ht = Number(p.hellTier || 0);
+      const defCnt = Array.isArray(p.defeatedBosses) ? p.defeatedBosses.length : 0;
+      const ans = Number(p.totalAnswered || 0);
+      const cor = Number(p.totalCorrect || 0);
+      if (lv > maxLevel) maxLevel = lv;
+      if (ht > maxHellTier) maxHellTier = ht;
+      if (defCnt > maxDefeatedCount) maxDefeatedCount = defCnt;
+      totalAnswered += ans;
+      totalCorrect += cor;
+      if (Number(sl.updatedAt || 0) > latestMs) latestMs = Number(sl.updatedAt || 0);
+      activeSlots.push({
+        slotId: sid,
+        heroId: sl.heroBuild.heroId || 'zhen',
+        level: lv,
+        hellTier: ht,
+        defeatedCount: defCnt,
+        answered: ans,
+        correct: cor,
+        zoneId: p.zoneId || 'zone_1_energy',
+        coins: Number(p.coins || 0)
+      });
+    });
+    return {
+      guestId: acc.seatNo,
+      updatedAt: latestMs,
+      slots: activeSlots,
+      activeSlotCount: activeSlots.length,
+      maxLevel: maxLevel,
+      maxHellTier: maxHellTier,
+      maxDefeatedCount: maxDefeatedCount,
+      totalAnswered: totalAnswered,
+      totalCorrect: totalCorrect
+    };
+  }
+
+  function loadAllGuestsOnce() {
+    const map = {};
+    const testPrefix = window.U3_TEST_MODE ? 'test_' : '';
+    const localPref = testPrefix + LOCAL_GUEST_PREFIX;
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(localPref) === 0) {
+          const acc = normalizeSaveRecord(JSON.parse(localStorage.getItem(k) || 'null'), GUEST_CLASS);
+          if (acc && acc.seatNo) map[acc.seatNo] = acc;
+        }
+      }
+    } catch (_err) {}
+
+    function toSortedList() {
+      return Object.keys(map)
+        .map(function (gid) { return summarizeGuestAccount(map[gid]); })
+        .filter(Boolean)
+        .sort(function (a, b) {
+          if ((b.updatedAt || 0) !== (a.updatedAt || 0)) return (b.updatedAt || 0) - (a.updatedAt || 0);
+          return String(a.guestId).localeCompare(String(b.guestId));
+        });
+    }
+
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(toSortedList());
+
+    return new Promise(function (resolve) {
+      let settled = false;
+      const timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        resolve(toSortedList());
+      }, 4500);
+
+      db.ref(RTDB_GUESTS_PATH).once('value').then(function (snap) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        const rawMap = snap.val() || {};
+        Object.keys(rawMap).forEach(function (gid) {
+          const raw = rawMap[gid];
+          if (!raw || typeof raw !== 'object') return;
+          if (!raw.seatNo) raw.seatNo = gid;
+          raw.classCode = GUEST_CLASS;
+          const acc = normalizeSaveRecord(raw, GUEST_CLASS);
+          if (!acc) return;
+          if (!map[acc.seatNo] || (acc.updatedAt || 0) >= (map[acc.seatNo].updatedAt || 0)) {
+            map[acc.seatNo] = acc;
+          }
+        });
+        resolve(toSortedList());
+      }).catch(function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(toSortedList());
+      });
+    });
+  }
+
+  function deleteGuestSave(guestId) {
+    const gid = normalizeGuestId(guestId);
+    const key = getLocalSaveKey(gid, GUEST_CLASS);
+    if (!gid) return Promise.resolve(false);
+    if (key) {
+      try { localStorage.removeItem(key); } catch (_err) {}
+    }
+    if (window.U3_TEST_MODE) return Promise.resolve(true);
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(true);
+    return db.ref(RTDB_GUESTS_PATH + '/' + gid).remove().then(function () { return true; }).catch(function () { return false; });
+  }
+
   window.U3_SAVE = {
     DEFAULT_CLASS: DEFAULT_CLASS,
     GUEST_CLASS: GUEST_CLASS,
@@ -1133,6 +1256,8 @@
     importSaveCode: importSaveCode,
     loadAllStudentsOnce: loadAllStudentsOnce,
     loadActiveClassesOnce: loadActiveClassesOnce,
+    loadAllGuestsOnce: loadAllGuestsOnce,
+    deleteGuestSave: deleteGuestSave,
     exportClassCsv: exportClassCsv,
     exportClassDiagnosticHtml: exportClassDiagnosticHtml,
     resetStudentSave: resetStudentSave

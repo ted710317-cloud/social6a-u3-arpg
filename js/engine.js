@@ -219,6 +219,11 @@
     teacherPinUnlocked: false,
     teacherPinError: '',
     loginMode: 'class',
+    guestAdminUnlocked: false,
+    guestAdminError: '',
+    guestAdminQuery: '',
+    guestAdminList: [],
+    guestAdminLoading: false,
     accountRecord: null,
     activeSlotId: '1',
     pendingResetAction: null,
@@ -2911,6 +2916,12 @@
       state.teacherPinUnlocked = false;
       state.teacherPinError = '';
     }
+    if (type === 'guestAdmin') {
+      state.guestAdminUnlocked = false;
+      state.guestAdminError = '';
+      state.guestAdminQuery = '';
+      state.guestAdminLoading = false;
+    }
     const bd = document.getElementById('modalBackdrop');
     if (bd) bd.classList.remove('hidden');
     renderModal();
@@ -2920,6 +2931,10 @@
     state.modalType = null;
     state.teacherPinUnlocked = false;
     state.teacherPinError = '';
+    state.guestAdminUnlocked = false;
+    state.guestAdminError = '';
+    state.guestAdminQuery = '';
+    state.guestAdminLoading = false;
     const bd = document.getElementById('modalBackdrop');
     if (bd) bd.classList.add('hidden');
     grantOverlayPauseGrace();
@@ -3231,7 +3246,117 @@
         window.__U3_LAST_STUDENTS = students;
         renderTeacherDashBody(students, teacherCc);
       });
+    } else if (state.modalType === 'guestAdmin') {
+      if (!state.guestAdminUnlocked) {
+        const errHtml = state.guestAdminError
+          ? '<div class="login-error-msg" style="margin-top:8px;">' + escapeHtml(state.guestAdminError) + '</div>'
+          : '';
+        content.innerHTML =
+          '<div class="modal-header"><h2 class="dq-window-title">🔐 雲端訪客管理介面</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
+          '<div style="padding:14px 4px;">' +
+            '<p style="margin:0 0 10px;color:rgba(248,250,252,0.9);font-size:0.92rem;">請輸入 8 位數管理號碼，即可查看所有雲端訪客登入人數、角色等級、答題率與最後上線時間。</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<input id="guestAdminCodeInput" class="dq-input" type="password" inputmode="numeric" maxlength="8" placeholder="請輸入管理號碼" style="max-width:220px;" autocomplete="off">' +
+              '<button type="button" class="dq-btn dq-btn-primary" id="guestAdminUnlockBtn">🔓 驗證進入</button>' +
+            '</div>' +
+            errHtml +
+          '</div>';
+        setTimeout(function () {
+          const inp = document.getElementById('guestAdminCodeInput');
+          if (inp) inp.focus();
+        }, 40);
+        return;
+      }
+
+      const list = Array.isArray(state.guestAdminList) ? state.guestAdminList : [];
+      const q = String(state.guestAdminQuery || '').trim().toLowerCase();
+      const filtered = q ? list.filter(function (g) { return String(g.guestId || '').toLowerCase().indexOf(q) !== -1; }) : list;
+      let startedCnt = 0;
+      let clearedCnt = 0;
+      let sumAns = 0;
+      let sumCor = 0;
+      list.forEach(function (g) {
+        if (g.activeSlotCount > 0) startedCnt += 1;
+        if (g.maxDefeatedCount >= 12 || g.maxHellTier > 0) clearedCnt += 1;
+        sumAns += (g.totalAnswered || 0);
+        sumCor += (g.totalCorrect || 0);
+      });
+      const totalAcc = sumAns > 0 ? Math.round((sumCor / sumAns) * 100) + '%' : '—';
+
+      const rowsHtml = filtered.map(function (g) {
+        const heroDesc = g.slots && g.slots.length
+          ? g.slots.map(function (sl) {
+              const hName = getHeroShortName(sl.heroId);
+              const hellTxt = sl.hellTier > 0 ? (' 🔥地獄' + sl.hellTier) : '';
+              return hName + ' Lv.' + sl.level + hellTxt;
+            }).join('<br>')
+          : '<span style="opacity:0.65;">尚未創角</span>';
+        const accPct = g.totalAnswered > 0 ? (Math.round((g.totalCorrect / g.totalAnswered) * 100) + '%') : '—';
+        const ansTxt = g.totalAnswered > 0 ? (g.totalCorrect + ' / ' + g.totalAnswered + '（' + accPct + '）') : '0 / 0';
+        const dt = g.updatedAt ? new Date(g.updatedAt) : null;
+        const pad2 = function (n) { return n < 10 ? '0' + n : String(n); };
+        const timeTxt = (dt && !isNaN(dt.getTime()))
+          ? (dt.getFullYear() + '/' + pad2(dt.getMonth() + 1) + '/' + pad2(dt.getDate()) + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()))
+          : '—';
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(g.guestId) + '</strong></td>' +
+          '<td>' + heroDesc + '</td>' +
+          '<td>' + (g.maxDefeatedCount || 0) + ' / 12 區</td>' +
+          '<td>' + escapeHtml(ansTxt) + '</td>' +
+          '<td>' + escapeHtml(timeTxt) + '</td>' +
+          '<td><button type="button" class="dq-btn slot-danger-btn" style="padding:4px 8px;font-size:0.78rem;min-height:28px;" data-delete-guest="' + escapeHtml(g.guestId) + '">🗑️ 刪除</button></td>' +
+        '</tr>';
+      }).join('');
+
+      content.innerHTML =
+        '<div class="modal-header">' +
+          '<h2 class="dq-window-title">☁️ 雲端訪客管理介面</h2>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="dq-btn dq-btn-primary" id="guestAdminRefreshBtn">🔄 重新整理</button>' +
+            '<button type="button" class="dq-btn" id="guestAdminLockBtn">🔒 鎖定</button>' +
+            '<button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;">' +
+          '<div style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.7);border:1px solid rgba(245,198,59,0.3);"><div style="font-size:0.75rem;color:#BAE6FD;">總訪客帳號</div><div style="font-size:1.15rem;font-weight:900;color:#FEF08A;">' + list.length + ' 人</div></div>' +
+          '<div style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.7);border:1px solid rgba(245,198,59,0.3);"><div style="font-size:0.75rem;color:#BAE6FD;">已開局遊玩</div><div style="font-size:1.15rem;font-weight:900;color:#4ADE80;">' + startedCnt + ' 人</div></div>' +
+          '<div style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.7);border:1px solid rgba(245,198,59,0.3);"><div style="font-size:0.75rem;color:#BAE6FD;">累計答題／正確率</div><div style="font-size:1.05rem;font-weight:900;color:#FDE047;">' + sumAns + ' 題（' + totalAcc + '）</div></div>' +
+          '<div style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.7);border:1px solid rgba(245,198,59,0.3);"><div style="font-size:0.75rem;color:#BAE6FD;">通關／地獄級</div><div style="font-size:1.15rem;font-weight:900;color:#F472B6;">' + clearedCnt + ' 人</div></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">' +
+          '<input id="guestAdminSearchInput" class="dq-input" type="text" maxlength="12" value="' + escapeHtml(state.guestAdminQuery || '') + '" placeholder="🔍 搜尋訪客暱稱…" style="max-width:240px;min-height:36px;padding:5px 10px;">' +
+          '<span style="font-size:0.8rem;color:rgba(248,250,252,0.78);">顯示 ' + filtered.length + ' / ' + list.length + ' 筆' + (state.guestAdminLoading ? '（⏳ 載入中…）' : '') + '</span>' +
+        '</div>' +
+        (state.guestAdminLoading && list.length === 0
+          ? '<div style="padding:18px;text-align:center;">⏳ 正在從 Firebase 載入雲端訪客資料…</div>'
+          : (filtered.length === 0
+            ? '<div style="padding:18px;text-align:center;opacity:0.8;">尚無符合條件的雲端訪客紀錄。</div>'
+            : '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>訪客暱稱</th><th>角色與等級</th><th>關卡進度</th><th>答題正確率</th><th>最後上線</th><th>操作</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'));
     }
+  }
+
+  function refreshGuestAdminList() {
+    if (!window.U3_SAVE || typeof window.U3_SAVE.loadAllGuestsOnce !== 'function') return;
+    state.guestAdminLoading = true;
+    if (state.modalType === 'guestAdmin') renderModal();
+    window.U3_SAVE.loadAllGuestsOnce().then(function (list) {
+      state.guestAdminList = Array.isArray(list) ? list : [];
+      state.guestAdminLoading = false;
+      if (state.modalType === 'guestAdmin') renderModal();
+    });
+  }
+
+  function handleGuestAdminUnlockAttempt() {
+    const inp = document.getElementById('guestAdminCodeInput');
+    const code = String(inp ? inp.value : '').trim();
+    if (code !== '03170317') {
+      state.guestAdminError = '❌ 管理號碼不正確，請重新輸入！';
+      renderModal();
+      return;
+    }
+    state.guestAdminUnlocked = true;
+    state.guestAdminError = '';
+    refreshGuestAdminList();
   }
 
   /* ---------- 即時更新（亞格位移動＋角落滑步＋巡邏怪＋磁吸掉落） ---------- */
@@ -7008,6 +7133,7 @@
     const tabGuest = document.getElementById('loginTabGuest');
     const classFields = document.getElementById('classLoginFields');
     const guestFields = document.getElementById('guestLoginFields');
+    const guestAdminBtn = document.getElementById('openGuestAdminBtn');
     const row = document.getElementById('loginFieldsRow');
     const sub = document.getElementById('loginSubtitle');
     const errEl = document.getElementById('loginErrorMsg');
@@ -7021,6 +7147,7 @@
     }
     if (classFields) classFields.classList.toggle('hidden', isGuest);
     if (guestFields) guestFields.classList.toggle('hidden', !isGuest);
+    if (guestAdminBtn) guestAdminBtn.classList.toggle('hidden', !isGuest);
     if (row) {
       row.classList.toggle('three-cols', !isGuest);
       row.classList.toggle('two-cols', isGuest);
@@ -7948,6 +8075,22 @@
       else if (id === 'zoneWarpBtn' && state.started) openModal('warp');
       else if ((id === 'returnHomeTopBtn' || id === 'returnHomeCodexBtn') && state.started) returnToSlotHome();
       else if (id === 'openTeacherBtn' || id === 'openTeacherFromTitleBtn') openModal('teacher');
+      else if (id === 'openGuestAdminBtn') openModal('guestAdmin');
+      else if (id === 'guestAdminUnlockBtn') handleGuestAdminUnlockAttempt();
+      else if (id === 'guestAdminRefreshBtn') refreshGuestAdminList();
+      else if (id === 'guestAdminLockBtn') {
+        state.guestAdminUnlocked = false;
+        state.guestAdminError = '';
+        renderModal();
+      } else if (target.hasAttribute('data-delete-guest')) {
+        const gid = target.getAttribute('data-delete-guest');
+        if (gid && window.confirm('確定要刪除訪客「' + gid + '」的雲端存檔嗎？此操作無法復原。')) {
+          window.U3_SAVE.deleteGuestSave(gid).then(function (ok) {
+            showToast(ok ? ('🗑️ 已刪除訪客「' + gid + '」存檔') : '❌ 刪除失敗，請稍後再試');
+            refreshGuestAdminList();
+          });
+        }
+      }
       else if (id === 'openSaveCodeFromTitleBtn' || id === 'openSaveCodeInModalBtn') openModal('savecode');
       else if (id === 'skipOpeningVideoBtn' && state.activeVideoKind !== 'ending') closeOpeningVideo();
       else if (id === 'replayOpeningVideoBtn') startOpeningVideo(false);
@@ -8368,6 +8511,26 @@
         const zid = target.getAttribute('data-warp-zone');
         closeModal();
         if (zid !== state.zoneId) enterZone(zid, 'next');
+      }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && ev.target.id === 'guestAdminCodeInput') {
+        ev.preventDefault();
+        handleGuestAdminUnlockAttempt();
+      }
+    });
+
+    document.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'guestAdminSearchInput') {
+        const pos = ev.target.selectionStart || 0;
+        state.guestAdminQuery = ev.target.value || '';
+        renderModal();
+        const nextInp = document.getElementById('guestAdminSearchInput');
+        if (nextInp) {
+          nextInp.focus();
+          try { nextInp.setSelectionRange(pos, pos); } catch (_e) {}
+        }
       }
     });
 
