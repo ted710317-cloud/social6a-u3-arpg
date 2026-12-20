@@ -37,7 +37,7 @@
     if (!Array.isArray(state.lostBossDrops) || !state.lostBossDrops.length) return false;
     return state.lostBossDrops.some(function (eqId) { return BOSS_EXCLUSIVE_MAP[eqId] === bossId; });
   }
-  const TEACHER_ADMIN_PIN = '03170317';
+  const TEACHER_ADMIN_PIN = '9999';
 
   function isFinalDragonMonster(m) {
     return !!(m && m.def && (m.def.id === 'boss_tech_dragon' || m.def.baseBossId === 'boss_tech_dragon'));
@@ -2777,14 +2777,16 @@
   function buildTeacherPinBarHtml() {
     if (state.teacherPinUnlocked) {
       return '<div class="teacher-pin-bar is-unlocked" id="teacherPinBar">' +
-        '<span class="teacher-pin-unlocked-badge">🔓 已解鎖查看學生 4 位數 PIN 碼</span>' +
-        '<button type="button" class="dq-btn" id="teacherHidePinBtn">🔒 隱藏密碼</button>' +
+        '<span class="teacher-pin-unlocked-badge">🔓 已解鎖教師管理權限（可檢視 PIN 碼與匯出報表）</span>' +
+        '<button type="button" class="dq-btn dq-btn-gold" id="exportCsvBtn">📥 匯出 CSV</button>' +
+        '<button type="button" class="dq-btn dq-btn-primary" id="exportReportBtn">📄 下載診斷報告書</button>' +
+        '<button type="button" class="dq-btn" id="teacherHidePinBtn">🔒 鎖定並隱藏</button>' +
       '</div>';
     }
     return '<div class="teacher-pin-bar" id="teacherPinBar">' +
       '<label for="teacherAdminPinInput" style="font-weight:800;color:var(--dq-gold-bright);">🔐 教師管理密碼：</label>' +
       '<input id="teacherAdminPinInput" class="dq-input" type="password" inputmode="numeric" maxlength="16" placeholder="請輸入管理密碼" autocomplete="off">' +
-      '<button type="button" class="dq-btn dq-btn-gold" id="teacherUnlockPinBtn">🔓 解鎖查看學生密碼</button>' +
+      '<button type="button" class="dq-btn dq-btn-gold" id="teacherUnlockPinBtn">🔓 解鎖教師功能（PIN／報表）</button>' +
       (state.teacherPinError ? '<span class="teacher-pin-err" id="teacherPinErrMsg">' + escapeHtml(state.teacherPinError) + '</span>' : '') +
     '</div>';
   }
@@ -2799,7 +2801,7 @@
       if (bar) bar.outerHTML = buildTeacherPinBarHtml();
       const tc = state.teacherClassCode || state.classCode || '607';
       renderTeacherDashBody(window.__U3_LAST_STUDENTS || [], tc);
-      showToast('🔓 已解鎖查看學生 4 位數 PIN 碼');
+      showToast('🔓 已解鎖教師管理權限（可查看學生 PIN 碼與匯出 CSV／診斷報告書）');
     } else {
       state.teacherPinUnlocked = false;
       state.teacherPinError = '管理密碼錯誤，請重新輸入';
@@ -2948,7 +2950,7 @@
       const teacherCc = (window.U3_SAVE && window.U3_SAVE.resolveClassCode(state.teacherClassCode || state.classCode)) || '607';
       state.teacherClassCode = teacherCc;
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 ' + escapeHtml(teacherCc) + ' 班教師進度儀表板</h2><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="dq-btn dq-btn-gold" id="exportCsvBtn">📥 匯出 CSV</button><button type="button" class="dq-btn dq-btn-primary" id="exportReportBtn">📄 下載診斷報告書</button><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 ' + escapeHtml(teacherCc) + ' 班教師進度儀表板</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
         '<div class="teacher-filter-bar">' +
           '<label for="teacherClassInput" style="font-weight:800;color:var(--dq-gold-bright);">🏫 查詢班級：</label>' +
           '<input id="teacherClassInput" class="dq-input" type="text" maxlength="8" value="' + escapeHtml(teacherCc) + '" placeholder="如 607、601">' +
@@ -7661,6 +7663,7 @@
         renderTeacherDashBody(window.__U3_LAST_STUDENTS || [], tc);
         showToast('🔒 已隱藏學生 PIN 碼');
       } else if (id === 'exportCsvBtn') {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師 PIN 碼解鎖後再下載！'); return; }
         try {
           const tc = state.teacherClassCode || state.classCode || '607';
           const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
@@ -7679,6 +7682,7 @@
           showToast('❌ 匯出失敗：' + (err && err.message ? err.message : String(err)));
         }
       } else if (id === 'exportReportBtn') {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師 PIN 碼解鎖後再下載！'); return; }
         try {
           const tc = state.teacherClassCode || state.classCode || '607';
           const html = window.U3_SAVE.exportClassDiagnosticHtml(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
