@@ -113,6 +113,13 @@
         up: 'assets/sprites/equip/eq_head_dragon_helm-up.png',
         right: 'assets/sprites/equip/eq_head_dragon_helm-right.png',
       },
+      eq_head_dragon_helm_pink: {
+        slot: 'head',
+        layer: 2,
+        down: 'assets/sprites/equip/eq_head_dragon_helm_pink-down.png',
+        up: 'assets/sprites/equip/eq_head_dragon_helm_pink-up.png',
+        right: 'assets/sprites/equip/eq_head_dragon_helm_pink-right.png',
+      },
       eq_head_wind_wizard_hat: {
         slot: 'head',
         layer: 2,

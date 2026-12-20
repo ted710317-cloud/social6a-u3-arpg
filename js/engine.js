@@ -779,8 +779,8 @@
       rec.loaded = true;
       if (onReady) onReady(img);
     };
-    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/weapons/') === 0 || src.indexOf('assets/sprites/icons/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0 || src.indexOf('assets/sprites/monsters/boss_') === 0 || src.indexOf('assets/portraits/boss_') === 0) && src.indexOf('?') === -1;
-    img.src = needBust ? (src + '?v=20261220d') : src;
+    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/weapons/') === 0 || src.indexOf('assets/sprites/icons/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0 || src.indexOf('assets/sprites/heroes/girl_dragon') === 0 || src.indexOf('assets/sprites/monsters/boss_') === 0 || src.indexOf('assets/portraits/boss_') === 0) && src.indexOf('?') === -1;
+    img.src = needBust ? (src + '?v=20261220m') : src;
     return img;
   }
 
@@ -907,7 +907,10 @@
       const dragonBodyImg = dragonBodyDirs ? getLoadedImg(dragonBodyDirs[dir]) : null;
       const noCapeBodyImg = noCapeBodyDirs ? getLoadedImg(noCapeBodyDirs[dir]) : null;
       const bodyImg = dragonBodyImg || noCapeBodyImg || getLoadedImg(bodyDirs[dir]);
-      const headImg = state.equipped.head && eqLayers[state.equipped.head] ? getLoadedImg(eqLayers[state.equipped.head][dir]) : null;
+      const headLayerKey = (state.equipped.head === 'eq_head_dragon_helm' && heroId === 'girl' && eqLayers.eq_head_dragon_helm_pink)
+        ? 'eq_head_dragon_helm_pink'
+        : state.equipped.head;
+      const headImg = headLayerKey && eqLayers[headLayerKey] ? getLoadedImg(eqLayers[headLayerKey][dir]) : null;
       const wpnImg = state.equipped.weapon && eqLayers[state.equipped.weapon] ? getLoadedImg(eqLayers[state.equipped.weapon][dir]) : null;
       const offImg = state.equipped.offhand && eqLayers[state.equipped.offhand] ? getLoadedImg(eqLayers[state.equipped.offhand][dir]) : null;
       const auraImg = state.equipped.aura && eqLayers[state.equipped.aura] ? getLoadedImg(eqLayers[state.equipped.aura][dir]) : null;
