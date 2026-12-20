@@ -767,6 +767,21 @@
   }
 
   /* ---------- 圖片載入與 5 層 Offscreen Canvas 紙娃娃預合成 ---------- */
+  function withArtBust(src) {
+    if (!src || typeof src !== 'string') return src;
+    const needBust = (
+      src.indexOf('assets/sprites/equip/') === 0 ||
+      src.indexOf('assets/sprites/weapons/') === 0 ||
+      src.indexOf('assets/sprites/icons/') === 0 ||
+      src.indexOf('assets/sprites/landmarks/') === 0 ||
+      src.indexOf('assets/sprites/heroes/zhen_nocape') === 0 ||
+      src.indexOf('assets/sprites/heroes/girl_dragon') === 0 ||
+      src.indexOf('assets/sprites/monsters/boss_') === 0 ||
+      src.indexOf('assets/portraits/boss_') === 0
+    ) && src.indexOf('?') === -1;
+    return needBust ? (src + '?v=20261220q') : src;
+  }
+
   function loadImageCached(src, onReady) {
     if (!src) return null;
     if (state.images[src]) {
@@ -781,8 +796,7 @@
       rec.loaded = true;
       if (onReady) onReady(img);
     };
-    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/weapons/') === 0 || src.indexOf('assets/sprites/icons/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0 || src.indexOf('assets/sprites/heroes/girl_dragon') === 0 || src.indexOf('assets/sprites/monsters/boss_') === 0 || src.indexOf('assets/portraits/boss_') === 0) && src.indexOf('?') === -1;
-    img.src = needBust ? (src + '?v=20261220m') : src;
+    img.src = withArtBust(src);
     return img;
   }
 
@@ -1922,11 +1936,13 @@
     if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
     state.keysDown = {};
     clearEnemyAttacks();
+    clearEnemyAttacks();
     state.activeLandmark = lm;
     AudioEngine.playCodex();
 
     const art = getArt();
-    const imgSrc = (art.LANDMARK_SPRITES && art.LANDMARK_SPRITES[lm.spriteKey]) || '';
+    const rawImgSrc = (art.LANDMARK_SPRITES && art.LANDMARK_SPRITES[lm.spriteKey]) || '';
+    const imgSrc = withArtBust(rawImgSrc);
     const isRead = !!state.readLandmarks[lm.id];
 
     document.getElementById('landmarkCatPill').textContent = lm.category || '課本知識';
@@ -1994,6 +2010,7 @@
     }
     state.activeLandmark = null;
     document.getElementById('landmarkOverlay').classList.add('hidden');
+    grantOverlayPauseGrace();
     blurActiveControl();
   }
 
@@ -2061,6 +2078,7 @@
     const cb = state.dialog.onDone;
     state.dialog = null;
     renderDialog();
+    grantOverlayPauseGrace();
     blurActiveControl();
     if (typeof cb === 'function') cb();
   }
@@ -2695,6 +2713,10 @@
 
   /* ---------- 共用彈窗（裝備商店、知識圖鑑、傳送門、存檔碼、教師儀表板） ---------- */
   function openModal(type) {
+    clearEnemyAttacks();
+    if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
+    state.keysDown = {};
     state.modalType = type;
     if (type === 'teacher') {
       state.teacherPinUnlocked = false;
@@ -2711,6 +2733,7 @@
     state.teacherPinError = '';
     const bd = document.getElementById('modalBackdrop');
     if (bd) bd.classList.add('hidden');
+    grantOverlayPauseGrace();
     blurActiveControl();
   }
 
@@ -2838,7 +2861,8 @@
         const lockedByOther = !!(holder && holder !== activeHeroId);
         const holderName = lockedByOther ? getHeroShortName(holder) : '';
         const art = getArt();
-        const iconSrc = (art.EQUIP_ICONS && art.EQUIP_ICONS[eq.id]) || (art.EQUIP_LAYERS && art.EQUIP_LAYERS[eq.id] ? art.EQUIP_LAYERS[eq.id].down : '');
+        const rawIconSrc = (art.EQUIP_ICONS && art.EQUIP_ICONS[eq.id]) || (art.EQUIP_LAYERS && art.EQUIP_LAYERS[eq.id] ? art.EQUIP_LAYERS[eq.id].down : '');
+        const iconSrc = withArtBust(rawIconSrc);
         const slotName = SLOT_LABELS[eq.slot] || eq.slot;
         const legendBadge = eq.tier ? '<span class="equip-legend-tag">✨ ' + escapeHtml(eq.tier) + '</span>' : '';
         const statusText = equipped
@@ -2859,7 +2883,7 @@
                 : '<button type="button" class="dq-btn dq-btn-gold" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-buy-id="' + escapeHtml(eq.id) + '"' + (state.coins < eq.price ? ' disabled' : '') + '>購買</button>')));
         return '<div class="equip-card ' + (equipped ? 'is-equipped' : '') + (eq.tier ? ' is-legendary' : '') + (lockedByOther ? ' is-locked-other' : '') + '">' +
           '<div class="equip-card-head">' +
-            '<div class="equip-icon-box">' + (iconSrc ? '<img src="' + escapeHtml(iconSrc) + '" alt="">' : '🛡️') + '</div>' +
+            '<div class="equip-icon-box">' + (iconSrc ? '<img src="' + escapeHtml(iconSrc) + '" alt="" width="44" height="44" decoding="sync">' : '🛡️') + '</div>' +
             '<div><div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(eq.name) + '<span class="equip-slot-tag">' + escapeHtml(slotName) + '</span>' + legendBadge + '</div>' +
             '<div style="font-size:0.75rem;color:#BAE6FD;">' + escapeHtml(eq.eduConcept || slotName) + '</div></div>' +
           '</div>' +
@@ -2879,7 +2903,7 @@
       '</div>';
 
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">🎒 科技裝備商店與紙娃娃換裝</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">🎒 科技裝備商店與紙娃娃換裝</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
         heroSwitchHtml +
         '<div class="shop-layout">' +
           '<div class="paperdoll-preview-card">' +
@@ -2916,7 +2940,7 @@
         : '<div style="padding:16px;text-align:center;color:var(--dq-success);font-weight:800;">🎉 太棒了！目前沒有待訂正錯題！</div>';
 
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">📖 課本知識圖鑑與錯題筆記</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">📖 課本知識圖鑑與錯題筆記</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
         '<div class="notebook-tabs">' +
           '<button type="button" class="dq-btn notebook-tab-btn ' + (state.modalTab === 'landmarks' ? 'is-active' : '') + '" data-codex-tab="landmarks">🏛️ 課本知識地標 (' + Object.keys(state.readLandmarks).length + '/' + lms.length + ')</button>' +
           '<button type="button" class="dq-btn notebook-tab-btn ' + (state.modalTab === 'wrong' ? 'is-active' : '') + '" data-codex-tab="wrong">📝 待訂正錯題 (' + wrongQs.length + ')</button>' +
@@ -2956,7 +2980,7 @@
         '</div>';
       }).join('');
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">🧭 分區快速傳送門（可隨時回頭刷怪複習）</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">🧭 分區快速傳送門（可隨時回頭刷怪複習）</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
         hellBannerHtml +
         '<div class="equip-grid">' + cards + '</div>';
       return;
@@ -2985,7 +3009,7 @@
     if (state.modalType === 'savecode') {
       const code = state.started ? window.U3_SAVE.exportSaveCode(buildExportPayload()) : '';
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">🔑 離線存檔碼（無網路備援）</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">🔑 離線存檔碼（無網路備援）</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
         (code ? '<div style="margin-bottom:12px;"><div class="lobby-label">📤 複製你的專屬存檔碼：</div><textarea id="exportSaveText" class="dq-input" rows="3" readonly>' + escapeHtml(code) + '</textarea><button type="button" class="dq-btn dq-btn-gold" id="copySaveCodeBtn" style="margin-top:6px;">📋 一鍵複製存檔碼</button></div>' : '') +
         '<div><div class="lobby-label">📥 貼上存檔碼還原進度：</div><textarea id="importSaveText" class="dq-input" rows="3" placeholder="貼上 U3SAVE1:..."></textarea><button type="button" class="dq-btn dq-btn-primary" id="doImportSaveBtn" style="margin-top:6px;">✅ 匯入並還原進度</button></div>';
       return;
@@ -2995,7 +3019,7 @@
       const teacherCc = (window.U3_SAVE && window.U3_SAVE.resolveClassCode(state.teacherClassCode || state.classCode)) || '607';
       state.teacherClassCode = teacherCc;
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 ' + escapeHtml(teacherCc) + ' 班教師進度儀表板</h2><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 ' + escapeHtml(teacherCc) + ' 班教師進度儀表板</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
         '<div class="teacher-filter-bar">' +
           '<label for="teacherClassInput" style="font-weight:800;color:var(--dq-gold-bright);">🏫 查詢班級：</label>' +
           '<input id="teacherClassInput" class="dq-input" type="text" maxlength="8" value="' + escapeHtml(teacherCc) + '" placeholder="如 607、601">' +
@@ -3166,7 +3190,19 @@
     }
   }
 
+  function grantOverlayPauseGrace() {
+    clearEnemyAttacks();
+    const nowMs = performance.now();
+    state.invulnUntil = Math.max(state.invulnUntil || 0, nowMs + 1500);
+    if (Array.isArray(state.zoneMonsters)) {
+      state.zoneMonsters.forEach(function (m) {
+        if (m && !m.defeated) m.shootCooldownUntil = Math.max(m.shootCooldownUntil || 0, nowMs + 1500);
+      });
+    }
+  }
+
   function applyEnemyMapHit(dmg, pushAngle, ownerName, isBoss) {
+    if (!state.started || state.openingVideoOpen || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return false;
     const nowMs = performance.now();
     if (nowMs <= state.invulnUntil) return false;
     let hitDmg = Number(dmg || 20);
@@ -5447,7 +5483,7 @@
         ctx.closePath();
         ctx.stroke();
 
-        const labelText = '🛡️ 剩 ' + mShieldState.remainingMobs + '怪·' + mShieldState.remainingLandmarks + '訊';
+        const labelText = '🛡️ 剩 ' + mShieldState.remainingMobs + '怪·' + mShieldState.remainingLandmarks + '線索';
         ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
         const pillW = Math.ceil(ctx.measureText(labelText).width) + 16;
         const pillH = 22;

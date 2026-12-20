@@ -1093,7 +1093,7 @@ button, input, select, textarea {
   background: radial-gradient(circle, #E0F2FE 0%, #F1F5F9 100%);
   border: 2px solid #BAE6FD; display: flex; align-items: center; justify-content: center; padding: 8px;
 }
-.landmark-art-box img { width: 100%; height: 100%; object-fit: contain; }
+.landmark-art-box img { display: block; width: 100%; height: 100%; min-width: 64px; min-height: 64px; object-fit: contain; }
 .landmark-info-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .landmark-title { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 900; color: #0F172A; }
 .landmark-block { padding: 9px 11px; border-radius: 10px; font-size: clamp(1rem, 1.8vw, 1.1rem); line-height: 1.58; overflow-wrap: anywhere; }
@@ -1329,8 +1329,8 @@ button, input, select, textarea {
 .equip-card.is-locked-other { border-color: rgba(248, 113, 113, 0.45); background: rgba(30, 27, 38, 0.72); }
 .equip-locked-btn, .equip-locked-btn:disabled { background: rgba(127, 29, 29, 0.35); border-color: rgba(248, 113, 113, 0.55); color: #FCA5A5; opacity: 1; cursor: not-allowed; font-size: 0.78rem; padding: 4px 10px; min-height: 36px; }
 .equip-card-head { display: flex; align-items: center; gap: 8px; }
-.equip-icon-box { width: 48px; height: 48px; border-radius: 8px; background: #0B0E14; border: 1px solid rgba(248, 246, 238, 0.25); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px; }
-.equip-icon-box img { width: 100%; height: 100%; object-fit: contain; }
+.equip-icon-box { width: 48px; height: 48px; border-radius: 8px; background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, #111827 100%); border: 1px solid rgba(248, 246, 238, 0.35); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 3px; }
+.equip-icon-box img { display: block; width: 100%; height: 100%; min-width: 36px; min-height: 36px; object-fit: contain; image-rendering: pixelated; }
 .equip-slot-tag { display: inline-block; padding: 1px 6px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); border: 1px solid #38BDF8; color: #BAE6FD; font-size: 0.68rem; font-weight: 800; margin-left: 4px; vertical-align: middle; }
 .equip-legend-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(245, 198, 59, 0.28)); border: 1px solid #FDE047; color: #FEF08A; font-size: 0.68rem; font-weight: 900; margin-left: 4px; vertical-align: middle; }
 
@@ -1344,7 +1344,12 @@ button, input, select, textarea {
 .teacher-table th, .teacher-table td { padding: 8px 10px; border-bottom: 1px solid rgba(248, 246, 238, 0.16); text-align: left; }
 .teacher-table th { color: var(--dq-gold-bright); font-weight: 800; }
 
-.toast-container { position: fixed; right: 16px; bottom: 16px; z-index: 95; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px)); }
+.toast-container { position: fixed; right: 16px; bottom: 52px; z-index: 95; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px)); }
+#quickHealBtn { white-space: nowrap; }
+.modal-dialog, .landmark-card { scrollbar-width: thin; scrollbar-color: rgba(245, 198, 59, 0.45) #0B0E14; }
+.modal-dialog::-webkit-scrollbar, .landmark-card::-webkit-scrollbar { width: 8px; height: 8px; }
+.modal-dialog::-webkit-scrollbar-track, .landmark-card::-webkit-scrollbar-track { background: #0B0E14; border-radius: 8px; }
+.modal-dialog::-webkit-scrollbar-thumb, .landmark-card::-webkit-scrollbar-thumb { background: rgba(245, 198, 59, 0.45); border-radius: 8px; }
 .toast { padding: 10px 14px; border-radius: 10px; background: var(--dq-bg); color: var(--dq-border); border: 2px solid var(--dq-gold); font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
 
 /* 世界序幕與第四單元傳送門過場畫面 */
