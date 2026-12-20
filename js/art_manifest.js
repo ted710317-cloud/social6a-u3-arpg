@@ -55,6 +55,14 @@
       },
     },
 
+    HERO_NOCAPE_BODIES: {
+      zhen: {
+        down: 'assets/sprites/heroes/zhen_nocape-down.png',
+        up: 'assets/sprites/heroes/zhen_nocape-up.png',
+        right: 'assets/sprites/heroes/zhen_nocape-right.png',
+      },
+    },
+
     HERO_DRAGON_BODIES: {
       zhen: {
         name: '朕老師（黑龍重甲）',

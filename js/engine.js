@@ -169,6 +169,21 @@
     playShieldBlock: function () {
       this.tone(680, 0.08, 'triangle', 0.11, 0);
       this.tone(420, 0.11, 'square', 0.07, 0.05);
+    },
+    playMagicCharge: function () {
+      this.tone(392, 0.16, 'sine', 0.08, 0);
+      this.tone(494, 0.16, 'triangle', 0.08, 0.14);
+      this.tone(587, 0.18, 'sine', 0.09, 0.28);
+      this.tone(740, 0.18, 'triangle', 0.10, 0.44);
+      this.tone(988, 0.20, 'sine', 0.11, 0.60);
+      this.tone(1318, 0.24, 'triangle', 0.12, 0.76);
+    },
+    playMagicBurst: function () {
+      this.tone(110, 0.28, 'sawtooth', 0.14, 0);
+      this.tone(220, 0.24, 'square', 0.09, 0.02);
+      this.tone(523, 0.22, 'triangle', 0.12, 0.03);
+      this.tone(1046, 0.30, 'sine', 0.12, 0.06);
+      this.tone(1318, 0.34, 'sine', 0.09, 0.10);
     }
   };
 
@@ -272,6 +287,10 @@
     resetSkillAim: null,
     suppressBtnAClickUntil: 0,
     magicBurstAnim: null,
+    magicBurstLockUntil: 0,
+    screenShakeUntil: 0,
+    screenShakeAmp: 0,
+    bossBurstUsedIds: {},
     aimSkill: { active: false, aiming: false, moved: false, canceling: false, angle: Math.PI / 2, dx: 0, dy: 1 }
   };
 
@@ -630,7 +649,8 @@
       rec.loaded = true;
       if (onReady) onReady(img);
     };
-    img.src = src;
+    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0) && src.indexOf('?') === -1;
+    img.src = needBust ? (src + '?v=20261220b') : src;
     return img;
   }
 
@@ -642,6 +662,12 @@
 
     Object.keys(art.HERO_BODIES || {}).forEach(function (hk) {
       const dirs = art.HERO_BODIES[hk] || {};
+      ['down', 'up', 'right'].forEach(function (d) {
+        if (dirs[d]) loadImageCached(dirs[d], function () { composeHeroSprites(); });
+      });
+    });
+    Object.keys(art.HERO_NOCAPE_BODIES || {}).forEach(function (hk) {
+      const dirs = art.HERO_NOCAPE_BODIES[hk] || {};
       ['down', 'up', 'right'].forEach(function (d) {
         if (dirs[d]) loadImageCached(dirs[d], function () { composeHeroSprites(); });
       });
@@ -685,6 +711,8 @@
     const heroId = state.started ? state.heroBuild.heroId : state.draftHeroId;
     const useDragonSkin = state.equipped.cape === 'eq_cape_dragon_armor';
     const bodyDirs = (art.HERO_BODIES && art.HERO_BODIES[heroId]) || {};
+    const useNoCapeBody = !useDragonSkin && !!state.equipped.cape && !!(art.HERO_NOCAPE_BODIES && art.HERO_NOCAPE_BODIES[heroId]);
+    const noCapeBodyDirs = useNoCapeBody ? art.HERO_NOCAPE_BODIES[heroId] : null;
     const dragonBodyDirs = (useDragonSkin && art.HERO_DRAGON_BODIES && art.HERO_DRAGON_BODIES[heroId]) || null;
     const eqLayers = art.EQUIP_LAYERS || {};
 
@@ -700,7 +728,8 @@
       const capeFrontKey = dir === 'down' ? 'frontDown' : (dir === 'right' ? 'frontRight' : '');
       const capeFrontImg = (capeCfg && capeFrontKey && capeCfg[capeFrontKey]) ? getLoadedImg(capeCfg[capeFrontKey]) : null;
       const dragonBodyImg = dragonBodyDirs ? getLoadedImg(dragonBodyDirs[dir]) : null;
-      const bodyImg = dragonBodyImg || getLoadedImg(bodyDirs[dir]);
+      const noCapeBodyImg = noCapeBodyDirs ? getLoadedImg(noCapeBodyDirs[dir]) : null;
+      const bodyImg = dragonBodyImg || noCapeBodyImg || getLoadedImg(bodyDirs[dir]);
       const headImg = state.equipped.head && eqLayers[state.equipped.head] ? getLoadedImg(eqLayers[state.equipped.head][dir]) : null;
       const wpnImg = state.equipped.weapon && eqLayers[state.equipped.weapon] ? getLoadedImg(eqLayers[state.equipped.weapon][dir]) : null;
       const offImg = state.equipped.offhand && eqLayers[state.equipped.offhand] ? getLoadedImg(eqLayers[state.equipped.offhand][dir]) : null;
@@ -976,6 +1005,7 @@
     state.level = Math.max(1, Number(p.level || 1));
     state.exp = Math.max(0, Number(p.exp || 0));
     state.magic = 0;
+    state.bossBurstUsedIds = {};
     state.correctStreak = 0;
     state.recentQIds = [];
     state.heroEquipped = normalizeHeroEquippedMap(p.heroEquipped, p.equipped, state.heroBuild.heroId);
@@ -1830,6 +1860,15 @@
       let expGain = Number(monObj.def.exp || (monObj.noQuiz ? 5 : 30));
       if (monObj.noQuiz) {
         if (state.level >= softCap) expGain = 1;
+        if (!monObj._killedByBurst) {
+          const prevMagic = state.magic || 0;
+          if (prevMagic < 100) {
+            let nextMagic = prevMagic + (20 / 3);
+            if (nextMagic >= 99.9) nextMagic = 100;
+            state.magic = Math.min(100, nextMagic);
+            spawnFloatText(state.px, state.py - 0.95, state.magic >= 100 ? '⚡ 聚氣 100% 滿格！' : '⚡ +7% 聚氣', '#38BDF8');
+          }
+        }
       } else if (!monObj.isBoss && state.level >= softCap) {
         expGain = Math.max(1, Math.round(expGain * 0.15));
       }
@@ -1904,7 +1943,7 @@
     if (isCorrect) {
       state.totalCorrect += 1;
       state.correctStreak += 1;
-      state.magic = Math.min(100, state.magic + 25);
+      state.magic = Math.min(100, state.magic + 20);
       st.streak += 1;
       state.questionStats[q.id] = st;
 
@@ -2633,6 +2672,9 @@
     syncOverlayGuards();
     if (!state.started || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
     ensureHeroUnstuck();
+    if (state.magicBurstAnim && !state.magicBurstAnim.impacted && nowMs >= state.magicBurstAnim.burstMs) {
+      executeMagicBurstImpact(state.magicBurstAnim, nowMs);
+    }
 
     // 1. 計算輸入向量（虛擬搖桿 + 短按推進 + 鍵盤方向鍵/WASD + 實體手把）
     let ix = state.joyVec.x || 0;
@@ -2648,6 +2690,7 @@
     if (state.keysDown.ArrowRight || state.keysDown.KeyD) ix += 1;
     if (state.keysDown.ArrowUp || state.keysDown.KeyW) iy -= 1;
     if (state.keysDown.ArrowDown || state.keysDown.KeyS) iy += 1;
+    if (nowMs < (state.magicBurstLockUntil || 0)) { ix = 0; iy = 0; }
 
     const mag = Math.hypot(ix, iy);
     if (mag > 0.05) {
@@ -3587,24 +3630,35 @@
   function triggerMagicBurst() {
     if (!state.started || state.battle || state.modalType || state.dialog || state.activeLandmark || state.worldIntroActive || state.unit4PortalOpen) return;
     if ((state.magic || 0) < 100) {
-      showToast('⚡ 聚氣尚在累積中（目前 ' + Math.floor(state.magic || 0) + '%），答對 4 題集滿 100% 即可施放！');
+      showToast('⚡ 聚氣尚在累積中（目前 ' + Math.floor(state.magic || 0) + '%），答對 5 題或擊倒小怪（3 隻＝1 題）集滿 100% 即可施放！');
       return;
     }
     const now = performance.now();
     state.magic = 0;
-    state.magicBurstAnim = { x: state.px, y: state.py, bornMs: now, until: now + 620 };
-    state.invulnUntil = Math.max(state.invulnUntil, now + 900);
+    state.magicBurstAnim = { x: state.px, y: state.py, bornMs: now, burstMs: now + 850, until: now + 1700, impacted: false };
+    state.invulnUntil = Math.max(state.invulnUntil, now + 1900);
+    state.magicBurstLockUntil = now + 870;
 
     const maxHp = getMaxHp();
     const prevHp = state.hp;
     state.hp = Math.min(maxHp, state.hp + 20);
     const healed = state.hp - prevHp;
-    spawnFloatText(state.px, state.py - 0.75, healed > 0 ? ('+' + healed + ' ❤️ 聚氣回血!') : '⚡ 聚氣清場衝擊波!', '#FACC15');
+    spawnFloatText(state.px, state.py - 0.85, healed > 0 ? ('✨ 聖光聚氣 +' + healed + ' ❤️') : '✨ 聖光聚氣中...', '#FDE68A');
 
-    AudioEngine.playLevelUp();
-    AudioEngine.playSlash();
+    AudioEngine.playMagicCharge();
+    updateHud();
+    saveProgress(false);
+  }
 
-    const burstRange = 3.2;
+  function executeMagicBurstImpact(mb, now) {
+    mb.impacted = true;
+    mb.x = state.px;
+    mb.y = state.py;
+    state.screenShakeUntil = now + 320;
+    state.screenShakeAmp = 11;
+    AudioEngine.playMagicBurst();
+
+    const burstRange = 3.5;
     state.zoneProps.forEach(function (p) {
       if (!p.cut && Math.hypot(p.x - state.px, p.y - state.py) <= burstRange) {
         cutPropBySlash(p, now);
@@ -3613,17 +3667,35 @@
 
     if (Array.isArray(state.enemyProjectiles)) {
       state.enemyProjectiles = state.enemyProjectiles.filter(function (pr) {
-        return Math.hypot(pr.x - state.px, pr.y - state.py) > 3.6;
+        return Math.hypot(pr.x - state.px, pr.y - state.py) > 3.8;
       });
     }
 
     let clearedMobs = 0;
     let stunnedMobs = 0;
+    let bossBurstMsg = '';
     state.zoneMonsters.forEach(function (m) {
       if (m.defeated) return;
       const dist = Math.hypot(m.x - state.px, m.y - state.py);
       if (dist <= burstRange) {
-        if (m.noQuiz) {
+        if (m.isBoss) {
+          if (!state.bossBurstUsedIds[m.def.id]) {
+            state.bossBurstUsedIds[m.def.id] = true;
+            const rawDmg = Math.max(1, Math.round((m.maxHp || m.def.hp || 150) * 0.30));
+            const maxAllowed = Math.max(0, Math.floor(m.hp) - 1);
+            const actualDmg = Math.min(rawDmg, maxAllowed);
+            if (actualDmg > 0) {
+              applyDamageAndKnockbackToMonster(m, actualDmg, true, '⚡ 聖光衝擊波');
+              bossBurstMsg = '重創魔王 -' + actualDmg + ' HP' + (m.hp <= 1 ? '（殘血 1 HP，答對 1 題即可終結）' : '');
+            } else {
+              spawnFloatText(m.x, m.y - 0.85, '🛡️ 殘血 1 HP！須答題終結', '#FDE68A');
+              bossBurstMsg = '魔王已剩 1 HP，最後一擊須答對 1 題終結';
+            }
+          } else {
+            spawnFloatText(m.x, m.y - 0.85, '⚡ 本戰已用過聚氣必殺', '#38BDF8');
+          }
+        } else if (m.noQuiz) {
+          m._killedByBurst = true;
           hitMonsterByAttack(m, 999);
           clearedMobs += 1;
         } else {
@@ -3633,7 +3705,7 @@
           const d = Math.hypot(dx, dy) || 1;
           const pushX = m.x + (dx / d) * 0.85;
           const pushY = m.y + (dy / d) * 0.85;
-          if (!m.isBoss && window.U3_MAPS && window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pushX), Math.round(pushY))) {
+          if (window.U3_MAPS && window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pushX), Math.round(pushY))) {
             m.x = pushX;
             m.y = pushY;
           }
@@ -3644,10 +3716,10 @@
     });
 
     const parts = [];
+    if (bossBurstMsg) parts.push(bossBurstMsg);
     if (clearedMobs > 0) parts.push('清除 ' + clearedMobs + ' 隻小怪');
     if (stunnedMobs > 0) parts.push('震懾 ' + stunnedMobs + ' 隻守護怪');
-    if (healed > 0) parts.push('回復 1 顆愛心');
-    showToast('⚡ 聚氣清場衝擊波！' + (parts.length ? parts.join('、') + '！' : '周圍敵彈與障礙已清除！'));
+    showToast('⚡ 勇者聖光衝擊波！' + (parts.length ? parts.join('、') + '！' : '周圍敵彈與障礙已清除！'));
 
     updateHud();
     saveProgress(false);
@@ -3688,6 +3760,16 @@
     const cam = getCameraPos(state.px, state.py);
     const camX = cam.camX;
     const camY = cam.camY;
+    let shakeX = 0;
+    let shakeY = 0;
+    if (nowMs < (state.screenShakeUntil || 0)) {
+      const sRatio = (state.screenShakeUntil - nowMs) / 280;
+      const amp = (state.screenShakeAmp || 8) * sRatio;
+      shakeX = (Math.random() - 0.5) * 2 * amp;
+      shakeY = (Math.random() - 0.5) * 2 * amp;
+    }
+    ctx.save();
+    if (shakeX || shakeY) ctx.translate(shakeX, shakeY);
 
     // 1. 單次 drawImage 貼上預烘焙 4-bit Autotile 靜態地形（穩跑 60fps）
     ctx.drawImage(
@@ -4502,45 +4584,250 @@
       ctx.restore();
     }
 
-    // 9.8 ⚡ 主動聚氣清場衝擊波（3 格金色電光震波）
+    // 9.8 ⚡ 三段式「勇者聖光」聚氣衝擊波（發光蓄力 → 十字星芒閃爆 → 多層聖光波紋）
     if (state.magicBurstAnim && nowMs < state.magicBurstAnim.until) {
       const mb = state.magicBurstAnim;
-      const progB = Math.min(1, Math.max(0, (nowMs - mb.bornMs) / (mb.until - mb.bornMs)));
       const cxB = Math.round((mb.x - camX) * DRAW_TILE + DRAW_TILE / 2);
       const cyB = Math.round((mb.y - camY) * DRAW_TILE + DRAW_TILE / 2);
-      const maxR = DRAW_TILE * 3.2;
-      const curR = Math.max(12, maxR * Math.pow(progB, 0.72));
       ctx.save();
-      const grad = ctx.createRadialGradient(cxB, cyB, curR * 0.15, cxB, cyB, curR);
-      grad.addColorStop(0, 'rgba(250, 204, 21, 0)');
-      grad.addColorStop(0.65, 'rgba(250, 204, 21, ' + ((1 - progB) * 0.28).toFixed(3) + ')');
-      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cxB, cyB, curR, 0, Math.PI * 2);
-      ctx.fill();
 
-      ctx.globalAlpha = 1 - progB;
-      ctx.strokeStyle = '#FACC15';
-      ctx.lineWidth = 14 * (1 - progB * 0.45);
-      ctx.beginPath();
-      ctx.arc(cxB, cyB, curR, 0, Math.PI * 2);
-      ctx.stroke();
+      if (nowMs < mb.burstMs) {
+        // 第 1 段：慢速華麗聚氣 ＋ 地面衝天聖光柱（0 ~ 850ms）
+        const chargeP = Math.min(1, Math.max(0, (nowMs - mb.bornMs) / Math.max(1, mb.burstMs - mb.bornMs)));
+        const dimAlpha = (0.42 * Math.sin(chargeP * Math.PI * 0.88)).toFixed(3);
+        const spot = ctx.createRadialGradient(cxB, cyB, DRAW_TILE * 0.5, cxB, cyB, DRAW_TILE * 5.6);
+        spot.addColorStop(0, 'rgba(15, 23, 42, 0)');
+        spot.addColorStop(1, 'rgba(15, 23, 42, ' + dimAlpha + ')');
+        ctx.fillStyle = spot;
+        ctx.fillRect(-20, -20, CANVAS_W + 40, CANVAS_H + 40);
 
-      ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 6 * (1 - progB * 0.4);
-      ctx.beginPath();
-      ctx.arc(cxB, cyB, Math.max(8, curR * 0.82), 0, Math.PI * 2);
-      ctx.stroke();
+        const footY = cyB + DRAW_TILE * 0.30;
+        const pulse = 0.88 + 0.12 * Math.sin(nowMs * 0.04);
 
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 3;
-      for (let i = 0; i < 8; i++) {
-        const ang = (i * Math.PI) / 4 + progB * 0.5;
+        // 地面旋轉聖光魔法陣（透視橢圓雙環＋核心輝光）
+        const circleRx = DRAW_TILE * (0.72 + 0.32 * Math.sin(chargeP * Math.PI * 0.5));
+        const circleRy = circleRx * 0.42;
+        const gCore = ctx.createRadialGradient(cxB, footY, 2, cxB, footY, circleRx * 1.15);
+        gCore.addColorStop(0, 'rgba(255, 255, 255, ' + (0.45 + 0.45 * chargeP).toFixed(3) + ')');
+        gCore.addColorStop(0.5, 'rgba(250, 204, 21, ' + (0.35 + 0.35 * chargeP).toFixed(3) + ')');
+        gCore.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = gCore;
         ctx.beginPath();
-        ctx.moveTo(cxB + Math.cos(ang) * (curR * 0.42), cyB + Math.sin(ang) * (curR * 0.42));
-        ctx.lineTo(cxB + Math.cos(ang) * curR, cyB + Math.sin(ang) * curR);
+        ctx.ellipse(cxB, footY, circleRx * 1.15, circleRy * 1.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 3 + chargeP * 2.5;
+        ctx.globalAlpha = 0.55 + 0.45 * chargeP;
+        ctx.setLineDash([12, 7]);
+        ctx.lineDashOffset = -nowMs * 0.08;
+        ctx.beginPath();
+        ctx.ellipse(cxB, footY, circleRx, circleRy, 0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.lineDashOffset = nowMs * 0.06;
+        ctx.beginPath();
+        ctx.ellipse(cxB, footY, circleRx * 0.68, circleRy * 0.68, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 從地面直衝天際的多層聖光柱（随 chargeP 漸強）
+        const ramp = chargeP < 0.35 ? (chargeP / 0.35) * 0.45 : (0.45 + ((chargeP - 0.35) / 0.65) * 0.55);
+        const outerW = (28 + ramp * 52) * pulse;
+        const midW = outerW * 0.56;
+        const coreW = outerW * 0.24;
+
+        const pOuter = ctx.createLinearGradient(cxB - outerW, footY, cxB + outerW, footY);
+        pOuter.addColorStop(0, 'rgba(56, 189, 248, 0)');
+        pOuter.addColorStop(0.5, 'rgba(56, 189, 248, ' + (0.25 + 0.45 * ramp).toFixed(3) + ')');
+        pOuter.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = pOuter;
+        ctx.fillRect(cxB - outerW, -20, outerW * 2, footY + 28);
+
+        const pMid = ctx.createLinearGradient(cxB - midW, footY, cxB + midW, footY);
+        pMid.addColorStop(0, 'rgba(250, 204, 21, 0)');
+        pMid.addColorStop(0.5, 'rgba(250, 204, 21, ' + (0.35 + 0.50 * ramp).toFixed(3) + ')');
+        pMid.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = pMid;
+        ctx.fillRect(cxB - midW, -20, midW * 2, footY + 24);
+
+        const pCore = ctx.createLinearGradient(cxB - coreW, footY, cxB + coreW, footY);
+        pCore.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        pCore.addColorStop(0.5, 'rgba(255, 255, 255, ' + (0.45 + 0.50 * ramp).toFixed(3) + ')');
+        pCore.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = pCore;
+        ctx.fillRect(cxB - coreW, -20, coreW * 2, footY + 22);
+
+        // 8 道從地面高速向上竄升的聖光流光束
+        for (let r = 0; r < 8; r++) {
+          const rxOff = Math.sin(r * 2.1 + chargeP * 4.5) * (circleRx * 0.85);
+          const streakPhase = (chargeP * 2.4 + r * 0.19) % 1;
+          const syBottom = footY - streakPhase * (footY + 60);
+          const syTop = syBottom - (55 + ramp * 85);
+          const sg = ctx.createLinearGradient(cxB + rxOff, syBottom, cxB + rxOff, syTop);
+          sg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          sg.addColorStop(0.5, r % 2 === 0 ? 'rgba(255, 255, 255, 0.85)' : 'rgba(250, 204, 21, 0.85)');
+          sg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = r % 2 === 0 ? 3.5 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cxB + rxOff, syBottom);
+          ctx.lineTo(cxB + rxOff, syTop);
+          ctx.stroke();
+        }
+
+        // 角色全身聖光暈與向內收縮聚氣光環
+        const auraR = DRAW_TILE * (0.72 + 0.52 * chargeP) * pulse;
+        const aura = ctx.createRadialGradient(cxB, cyB, 4, cxB, cyB, auraR);
+        aura.addColorStop(0, 'rgba(255, 255, 255, ' + (0.60 + 0.35 * chargeP).toFixed(3) + ')');
+        aura.addColorStop(0.45, 'rgba(250, 204, 21, ' + (0.48 + 0.32 * chargeP).toFixed(3) + ')');
+        aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cxB, cyB, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const ringR = DRAW_TILE * (2.4 * (1 - chargeP) + 0.25);
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 4 + chargeP * 4.5;
+        ctx.globalAlpha = 0.35 + 0.65 * chargeP;
+        ctx.beginPath();
+        ctx.arc(cxB, cyB, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 28 顆從地面盤旋向上升騰的金色/純白星芒粒子
+        for (let i = 0; i < 28; i++) {
+          const pCycle = (chargeP * 1.9 + i * 0.11) % 1;
+          const swirlAng = (i * Math.PI * 2) / 14 + pCycle * 4.2;
+          const radius = circleRx * (0.95 - pCycle * 0.45);
+          const px = cxB + Math.cos(swirlAng) * radius;
+          const py = footY - pCycle * DRAW_TILE * 3.6;
+          ctx.globalAlpha = Math.sin(pCycle * Math.PI) * (0.65 + 0.35 * chargeP);
+          ctx.fillStyle = i % 3 === 0 ? '#FFFFFF' : (i % 3 === 1 ? '#FDE68A' : '#38BDF8');
+          ctx.beginPath();
+          ctx.arc(px, py, 2.5 + (1 - pCycle) * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // 第 2～3 段：超新星衝天聖光柱 ＋ 十字星芒閃爆 ＋ 多層勇者聖光衝擊波（850ms ~ 1700ms）
+        const burstDur = Math.max(1, mb.until - mb.burstMs);
+        const burstElapsed = nowMs - mb.burstMs;
+        const progB = Math.min(1, Math.max(0, burstElapsed / burstDur));
+        const footY = cyB + DRAW_TILE * 0.30;
+
+        // 第 2 段瞬間全畫面柔白金閃光（前 120ms）
+        if (burstElapsed < 120) {
+          const flashAlpha = (1 - burstElapsed / 120) * 0.52;
+          ctx.fillStyle = 'rgba(255, 251, 235, ' + flashAlpha.toFixed(3) + ')';
+          ctx.fillRect(-20, -20, CANVAS_W + 40, CANVAS_H + 40);
+        }
+
+        // 爆發瞬間超強地面衝天光柱（前 340ms）
+        if (burstElapsed < 340) {
+          const pFade = 1 - burstElapsed / 340;
+          const bOuterW = 96 * (0.45 + 0.55 * pFade);
+          const bCoreW = 36 * pFade;
+          const bOuter = ctx.createLinearGradient(cxB - bOuterW, footY, cxB + bOuterW, footY);
+          bOuter.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          bOuter.addColorStop(0.35, 'rgba(250, 204, 21, ' + (0.75 * pFade).toFixed(3) + ')');
+          bOuter.addColorStop(0.5, 'rgba(255, 255, 255, ' + (0.95 * pFade).toFixed(3) + ')');
+          bOuter.addColorStop(0.65, 'rgba(250, 204, 21, ' + (0.75 * pFade).toFixed(3) + ')');
+          bOuter.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = bOuter;
+          ctx.fillRect(cxB - bOuterW, -20, bOuterW * 2, footY + 32);
+
+          if (bCoreW > 1) {
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.9 * pFade).toFixed(3) + ')';
+            ctx.fillRect(cxB - bCoreW, -20, bCoreW * 2, footY + 26);
+          }
+        }
+
+        // 十字高能星芒（Cross Flare，前 280ms）
+        if (burstElapsed < 280) {
+          const flareP = burstElapsed / 280;
+          const flareLen = DRAW_TILE * (2.8 - flareP * 1.5);
+          ctx.globalAlpha = 1 - flareP;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(cxB, cyB, flareLen, 9 * (1 - flareP * 0.5), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cxB, cyB, 9 * (1 - flareP * 0.5), flareLen, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 第 3 段：多層擴散衝擊波（最大 3.5 格）
+        const maxR = DRAW_TILE * 3.5;
+        const curR = Math.max(16, maxR * Math.pow(progB, 0.58));
+
+        const grad = ctx.createRadialGradient(cxB, cyB, curR * 0.18, cxB, cyB, curR);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        grad.addColorStop(0.58, 'rgba(250, 204, 21, ' + ((1 - progB) * 0.30).toFixed(3) + ')');
+        grad.addColorStop(0.84, 'rgba(56, 189, 248, ' + ((1 - progB) * 0.25).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cxB, cyB, curR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 主層金黃聖光波紋
+        ctx.globalAlpha = 1 - progB;
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 16 * (1 - progB * 0.5);
+        ctx.beginPath();
+        ctx.arc(cxB, cyB, curR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 內核純白高能氣浪環
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 6 * (1 - progB * 0.45);
+        ctx.beginPath();
+        ctx.arc(cxB, cyB, Math.max(10, curR * 0.90), 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 電光天藍內環與追蹤餘波環
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 7 * (1 - progB * 0.4);
+        ctx.beginPath();
+        ctx.arc(cxB, cyB, Math.max(8, curR * 0.78), 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = (1 - progB) * 0.55;
+        ctx.strokeStyle = '#BAE6FD';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cxB, cyB, Math.max(6, curR * 0.62), 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 12 道放射鋸齒電弧光束
+        ctx.globalAlpha = 1 - progB;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.6;
+        for (let i = 0; i < 12; i++) {
+          const ang = (i * Math.PI * 2) / 12 + progB * 0.35;
+          const midR = curR * 0.68;
+          const jitterAng = ang + ((i % 2 === 0 ? 1 : -1) * 0.08);
+          ctx.beginPath();
+          ctx.moveTo(cxB + Math.cos(ang) * (curR * 0.35), cyB + Math.sin(ang) * (curR * 0.35));
+          ctx.lineTo(cxB + Math.cos(jitterAng) * midR, cyB + Math.sin(jitterAng) * midR);
+          ctx.lineTo(cxB + Math.cos(ang) * curR, cyB + Math.sin(ang) * curR);
+          ctx.stroke();
+        }
+
+        // 24 顆高速飛散金色星塵粒子
+        for (let p = 0; p < 24; p++) {
+          const pAng = (p * Math.PI * 2) / 24 + 0.14;
+          const pDist = curR * (0.72 + (p % 3) * 0.15);
+          const px = cxB + Math.cos(pAng) * pDist;
+          const py = cyB + Math.sin(pAng) * pDist;
+          ctx.fillStyle = p % 3 === 0 ? '#FFFFFF' : (p % 3 === 1 ? '#FACC15' : '#38BDF8');
+          ctx.beginPath();
+          ctx.arc(px, py, (4.2 - progB * 2.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     }
@@ -4885,6 +5172,7 @@
       ctx.fillText(ft.text, fx, fy);
       ctx.restore();
     });
+    ctx.restore();
   }
 
   /* ---------- 創角面板與登入 ---------- */
