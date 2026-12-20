@@ -1471,7 +1471,7 @@
 
     const banner = document.getElementById('zoneBannerOverlay');
     if (banner) {
-      banner.textContent = '📍 ' + zDef.name + (zDef.subtitle ? ' — ' + zDef.subtitle : '');
+      banner.textContent = ((state.hellTier || 0) > 0 ? ('🔥【地獄級 ' + state.hellTier + '】') : '') + '📍 ' + zDef.name + (zDef.subtitle ? ' — ' + zDef.subtitle : '');
       banner.style.whiteSpace = 'normal';
       banner.style.textAlign = 'center';
       banner.style.maxWidth = '92vw';
@@ -1653,7 +1653,9 @@
     const coinPill = document.getElementById('coinPill');
     const keyPill = document.getElementById('keyPill');
     const bossPill = document.getElementById('bossProgressPill');
-    if (zonePill) zonePill.textContent = '📍 ' + zDef.name;
+    if (zonePill) {
+      zonePill.textContent = ((state.hellTier || 0) > 0 ? ('🔥地獄級' + state.hellTier + '｜') : '') + '📍 ' + zDef.name + (state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1 ? '・👑知識守護者' : '');
+    }
     if (levelPill) levelPill.textContent = 'Lv.' + state.level;
     const needExp = getExpToNext(state.level);
     const curExp = Math.max(0, Math.floor(Number(state.exp || 0)));
@@ -1693,11 +1695,8 @@
     }
     if (bossPill) {
       const fp = getFinalProgress();
-      const hellPrefix = (state.hellTier || 0) > 0 ? ('🔥地獄' + state.hellTier + ' · ') : '';
+      const hellPrefix = (state.hellTier || 0) > 0 ? ('🔥地獄級' + state.hellTier + ' · ') : '';
       bossPill.textContent = hellPrefix + '👑 ' + fp.done + '/' + fp.total + '區';
-    }
-    if (zonePill && state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1) {
-      zonePill.textContent = '📍 ' + zDef.name + '・👑知識守護者';
     }
 
     const maxHp = getMaxHp();
@@ -2798,7 +2797,7 @@
         '<td>Lv.' + (p.level || 1) + '</td>' +
         '<td>' + escapeHtml(getZoneDef(p.zone).name) + '</td>' +
         '<td>' + Object.keys(p.readLandmarks || {}).length + '</td>' +
-        '<td>' + (p.defeatedBosses || []).length + ' / ' + totalBosses + '</td>' +
+        '<td>' + (p.defeatedBosses || []).length + ' / ' + totalBosses + (Number(p.hellTier || 0) > 0 ? ('<span style="margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(249,115,22,0.28);border:1px solid #F97316;color:#FDBA74;font-size:0.72rem;font-weight:800;">🔥地獄級' + Number(p.hellTier) + '</span>') : '') + '</td>' +
         '<td>' + acc + '</td>' +
         '<td style="white-space:nowrap;" title="' + escapeHtml(lastOnline.full) + '">' + escapeHtml(lastOnline.short) + '</td></tr>';
     }).join('');
@@ -6637,10 +6636,12 @@
       const portraitSrc = (art.PORTRAITS && art.PORTRAITS[hb.heroId]) || '';
       const readCnt = Object.keys(p.readLandmarks || {}).length;
       const bossCnt = (p.defeatedBosses || []).length;
+      const totalBosses = Math.max(1, listFromCollection(getContent().BOSSES).length);
+      const hellTier = Math.max(0, Number(p.hellTier || 0));
       const coins = Number(p.coins || 0);
 
       return '<div class="slot-card is-filled">' +
-        '<div class="slot-card-top"><span class="slot-badge">紀錄檔 ' + sid + '</span><span class="slot-hero-lv">Lv.' + (p.level || 1) + '</span></div>' +
+        '<div class="slot-card-top"><span class="slot-badge">紀錄檔 ' + sid + '</span>' + (hellTier > 0 ? ('<span style="padding:2px 7px;border-radius:999px;background:rgba(249,115,22,0.3);border:1px solid #F97316;color:#FDBA74;font-size:0.7rem;font-weight:900;">🔥 地獄級 ' + hellTier + '</span>') : '') + '<span class="slot-hero-lv">Lv.' + (p.level || 1) + '</span></div>' +
         '<div class="slot-hero-row">' +
           '<div class="slot-avatar-frame">' + (portraitSrc ? '<img src="' + escapeHtml(portraitSrc) + '" alt="' + escapeHtml(heroDef.name) + '">' : '⚔️') + '</div>' +
           '<div>' +
@@ -6648,7 +6649,7 @@
             '<div style="font-size:0.74rem;color:#BAE6FD;">📍 ' + escapeHtml(zoneDef.name) + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="slot-meta-list">📖 地標 ' + readCnt + '/' + totalLandmarks + ' ・ 👑 Boss ' + bossCnt + '/5<br>🪙 金幣 ' + coins + '</div>' +
+        '<div class="slot-meta-list">📖 地標 ' + readCnt + '/' + totalLandmarks + ' ・ 👑 Boss ' + bossCnt + '/' + totalBosses + '<br>🪙 金幣 ' + coins + '</div>' +
         '<div class="slot-card-actions">' +
           '<button type="button" class="dq-btn dq-btn-primary" data-play-slot="' + sid + '">▶ 繼續冒險</button>' +
           '<button type="button" class="dq-btn slot-danger-btn" data-reset-slot="' + sid + '" aria-label="重置紀錄檔 ' + sid + '">🗑️ 重置</button>' +
