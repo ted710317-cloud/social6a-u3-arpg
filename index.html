@@ -77,7 +77,7 @@
 
         <!-- 經典 SFC 薩爾達風頂部 HUD：左上魔法聚氣＋裝備格 ／ 中上金幣鑰匙等級 ／ 右上 — LIFE — 愛心血條 -->
         <section class="zelda-hud dq-window" aria-label="勇者狀態欄">
-          <div class="zelda-hud-magic" id="hudMagicBox" role="button" tabindex="0" title="答對 4 題集滿 100% 後點擊施放「聚氣清場衝擊波」（或按 Q 鍵）">
+          <div class="zelda-hud-magic" id="hudMagicBox" role="button" tabindex="0" title="答對 5 題或擊倒小怪集滿 100% 後點擊施放「勇者聖光衝擊波」（或按 Q 鍵）">
             <div class="zelda-item-frame" id="hudSkillBox" title="目前配備武器／技能">
               <span class="zelda-item-icon" id="hudWeaponIcon">⚔️</span>
             </div>
@@ -90,7 +90,10 @@
           <div class="zelda-hud-counters">
             <span class="z-counter" title="知識金幣"><span class="z-ico">🪙</span><span id="coinPill">0</span></span>
             <span class="z-counter" title="本區地標鑰匙進度（讀滿 2 座開 Boss 門）"><span class="z-ico">🔑</span><span id="keyPill">0/2</span></span>
-            <span class="z-counter" title="目前等級與經驗"><span class="z-ico">⭐</span><span id="levelPill">Lv.1</span></span>
+            <span class="z-counter z-counter-level" id="levelCounterBox" title="目前等級與經驗">
+              <span class="z-exp-track" aria-label="升級經驗進度"><span class="z-exp-fill" id="expBarFill" style="width:0%;"></span></span>
+              <span class="z-level-row"><span class="z-ico">⭐</span><span id="levelPill">Lv.1</span><span class="z-exp-num" id="expValueText">0/80</span></span>
+            </span>
           </div>
 
           <div class="zelda-hud-life">

@@ -1327,6 +1327,15 @@
     const bossPill = document.getElementById('bossProgressPill');
     if (zonePill) zonePill.textContent = '📍 ' + zDef.name;
     if (levelPill) levelPill.textContent = 'Lv.' + state.level;
+    const needExp = getExpToNext(state.level);
+    const curExp = Math.max(0, Math.floor(Number(state.exp || 0)));
+    const expPct = Math.min(100, Math.max(0, Math.round((curExp / Math.max(1, needExp)) * 100)));
+    const expFill = document.getElementById('expBarFill');
+    const expVal = document.getElementById('expValueText');
+    const lvlBox = document.getElementById('levelCounterBox');
+    if (expFill) expFill.style.width = expPct + '%';
+    if (expVal) expVal.textContent = curExp + '/' + needExp;
+    if (lvlBox) lvlBox.title = '目前等級 Lv.' + state.level + '（升級經驗 ' + curExp + ' / ' + needExp + '，尚需 ' + Math.max(0, needExp - curExp) + ' EXP）';
     if (coinPill) coinPill.textContent = String(state.coins);
 
     const sh = getBossShieldStatus();
