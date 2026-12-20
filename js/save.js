@@ -229,6 +229,7 @@
           droppedAtMs: Number(p.droppedEquip.droppedAtMs || 0)
         } : null,
         lostBossDrops: normalizeList(p.lostBossDrops),
+        equalityGuardUsedZones: (p.equalityGuardUsedZones && typeof p.equalityGuardUsedZones === 'object') ? p.equalityGuardUsedZones : {},
         readLandmarks: (p.readLandmarks && typeof p.readLandmarks === 'object') ? p.readLandmarks : {},
         questionStats: (p.questionStats && typeof p.questionStats === 'object') ? p.questionStats : {},
         slowReadMode: !!p.slowReadMode,

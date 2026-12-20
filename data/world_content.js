@@ -86,9 +86,21 @@
       softCapLv: 15,
       requiredLandmarks: 4,
       bossId: "boss_unbalanced_scale",
-      nextZoneId: null,
+      nextZoneId: "zone_4_3_constitution",
       themeColor: "#1E40AF",
-      portalDesc: "恭喜完成第四單元第一課！道德與法律相輔相成，下一課即將登場！"
+      portalDesc: "前往第四單元 4-3「憲法校園・平等與自由」，認識憲法如何保障每個人的權利！"
+    },
+    {
+      id: "zone_4_3_constitution",
+      order: 8,
+      name: "憲法校園・平等與自由",
+      subtitle: "憲法根本大法、平等權、自由權與參政權",
+      softCapLv: 16,
+      requiredLandmarks: 4,
+      bossId: "boss_bias_shadow",
+      nextZoneId: null,
+      themeColor: "#6D28D9",
+      portalDesc: "恭喜通過憲法與民主第一試煉！下一張地圖「稅金築夢鎮」即將登場！"
     }
   ];
 
@@ -453,6 +465,21 @@
       eduConcept: "守法是底線，公德是高度：天平杖提醒我們，秩序靠法律守護，也靠自律成就。",
       skillKey: "line_order_beam"
     },
+    // --- 第四單元 4-3 魔王限定掉落【憲法平權聖盾】(商店買不到) ---
+    {
+      id: "eq_off_equality_shield",
+      slot: "offhand",
+      name: "憲法平權聖盾",
+      spriteKey: "eq_off_equality_shield",
+      tier: "魔王限定",
+      price: 0,
+      bossDropOnly: true,
+      atkBonus: 2,
+      hpBonus: 30,
+      desc: "擊敗「封口偏見影魔」限定掉落！T4 盾牌，每場戰鬥自動抵擋 1 次答錯反擊傷害，且每張地圖第一次死亡不掉裝備！",
+      eduConcept: "憲法守護平等：法律之前人人平等，憲法保障每個人不受歧視、自由表達的權利。",
+      skillKey: "equality_guard"
+    },
     // --- 第四單元 4-2 秩序補給攤販售【守序警察套裝】 ---
     {
       id: "eq_head_police_cap",
@@ -816,6 +843,62 @@
       pros: "分清相同與不同，面對情境題能正確判斷屬於道德、法律或兩者兼具。",
       cons: "法律只是道德的最低限度，只守法不守公德，社會仍可能不便又冷漠。",
       examTip: "課本 P.85 重點：比較題先找「相同目的」，再分「維持力量與違反後果」！"
+    },
+    {
+      id: "lm_constitution_monument",
+      zoneId: "zone_4_3_constitution",
+      title: "憲法紀念碑",
+      category: "憲法與根本大法",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_constitution_monument",
+      summary: "憲法是國家的根本大法，規範人民的權利與義務，也規定政府的組織與權力運作；所有法律都不能牴觸憲法。",
+      pros: "憲法保障人民基本權利，讓政府權力有依據、也受到限制，是民主法治的基礎。",
+      cons: "憲法條文較抽象，需要透過法律與實際執行，才能真正落實到生活中。",
+      examTip: "課本 P.86 重點：看到「根本大法、法律牴觸憲法無效」就是憲法的最高性！"
+    },
+    {
+      id: "lm_accessible_campus",
+      zoneId: "zone_4_3_constitution",
+      title: "友善無障礙校園",
+      category: "平等權",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_accessible_campus",
+      summary: "校園設置無障礙坡道與電梯、為新住民學生提供華語補救教學，讓不同需求的學生都能平等學習。",
+      pros: "依需求給予協助，消除參與的障礙，讓每個人都有平等的機會。",
+      cons: "平等不是每個人拿一樣多，設施與資源需要考量不同需求來規劃。",
+      examTip: "課本 P.87 重點：平等權是「機會與權利平等」，無障礙設施與補救教學都是例子！"
+    },
+    {
+      id: "lm_freedom_plaza",
+      zoneId: "zone_4_3_constitution",
+      title: "公民自由廣場",
+      category: "自由權與界線",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_freedom_plaza",
+      summary: "憲法保障言論、宗教信仰等自由權，人民可以表達意見、選擇信仰；但行使自由不得侵害他人權利與公共利益。",
+      pros: "自由讓人民能表達想法、參與公共事務，是民主社會的重要基礎。",
+      cons: "造謠中傷、散布假消息會侵害他人名譽與公益，超出自由的界線。",
+      examTip: "課本 P.88 重點：自由有界線——「不侵犯他人、不違背公益」是判斷關鍵！"
+    },
+    {
+      id: "lm_voting_plaza",
+      zoneId: "zone_4_3_constitution",
+      title: "參政權投票廣場",
+      category: "參政權",
+      wTiles: 2,
+      hTiles: 2,
+      hitboxPadPx: 0,
+      spriteKey: "lm_voting_plaza",
+      summary: "參政權包括選舉、罷免、創制、複決，以及應考試、服公職；人民透過投票參與政治、監督政府。",
+      pros: "人民能選出民意代表、罷免不適任者，也能創制與複決法案，落實民主。",
+      cons: "賄選會讓選舉結果取決於金錢而非民意，破壞民主的公平性，依法受罰。",
+      examTip: "課本 P.89 重點：參政權記住「選舉、罷免、創制、複決、應考試、服公職」！"
     }
   ];
 
@@ -1006,6 +1089,42 @@
       coins: 60,
       isBoss: false,
       desc: "把道德與法律攪在一起的混淆怪，維恩廣場的比較知識是它最大的弱點。"
+    },
+    {
+      id: "mon_rumor_imp",
+      zoneId: "zone_4_3_constitution",
+      name: "造謠喇叭精",
+      spriteKey: "mon_rumor_imp",
+      hp: 68,
+      atk: 35,
+      exp: 76,
+      coins: 64,
+      isBoss: false,
+      desc: "拿著大聲公四處散布未查證消息的精靈，唯有「言論自由有界線」的觀念能讓它閉嘴。"
+    },
+    {
+      id: "mon_bias_blocker",
+      zoneId: "zone_4_3_constitution",
+      name: "偏見路障怪",
+      spriteKey: "mon_bias_blocker",
+      hp: 70,
+      atk: 36,
+      exp: 80,
+      coins: 68,
+      isBoss: false,
+      desc: "擋在無障礙坡道前的石頭怪，總說「不一樣的人不能進來」，最怕聽到「法律之前人人平等」。"
+    },
+    {
+      id: "mon_vote_ghost",
+      zoneId: "zone_4_3_constitution",
+      name: "賄選幽靈",
+      spriteKey: "mon_vote_ghost",
+      hp: 72,
+      atk: 37,
+      exp: 84,
+      coins: 72,
+      isBoss: false,
+      desc: "拿著紅包想買票的幽靈，參政權投票廣場的公平選舉知識是它最大的剋星。"
     }
   ];
 
@@ -1094,6 +1213,18 @@
       coins: 185,
       isBoss: true,
       desc: "由「只怕罰單、不守公德」與「把兒少權益當兒戲」的失衡力量凝聚而成，讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用道德與法律知識讓天平恢復平衡！"
+    },
+    {
+      id: "boss_bias_shadow",
+      zoneId: "zone_4_3_constitution",
+      name: "封口偏見影魔",
+      spriteKey: "boss_bias_shadow",
+      hp: 1150,
+      atk: 40,
+      exp: 265,
+      coins: 205,
+      isBoss: true,
+      desc: "戴著蒙眼封口面具的影魔法師，用造謠大聲公與禁止通行路障壓制平等與自由；讀完 4 座課本知識地標並清除區域小怪解除防護罩後，用憲法知識揭開它的面具！"
     }
   ];
 
@@ -1175,6 +1306,32 @@
       lines: [
         "歡迎來到秩序補給攤！兒少守護站那座地標很重要，兒少權法是「保護＋規範」喔。",
         "挑戰失衡天平魔前，先確認愛心和裝備都準備好了嗎？"
+      ]
+    },
+    {
+      id: "npc_guard_constitution",
+      name: "憲法校園守護員阿勇",
+      roleTitle: "憲法校園把關者",
+      zoneId: "zone_4_3_constitution",
+      spriteKey: "npc_guard",
+      portraitKey: "npc_guard",
+      tipTag: "憲法與權利",
+      lines: [
+        "前方是封口偏見影魔的試煉場！先讀完 4 座知識地標、清除小怪，防護罩才會解除。",
+        "記住：憲法是根本大法，保障平等、自由與參政權；但自由有界線，不能侵害他人權利喔！"
+      ]
+    },
+    {
+      id: "npc_supplier_constitution",
+      name: "補給商阿福",
+      roleTitle: "憲法校園補給攤",
+      zoneId: "zone_4_3_constitution",
+      spriteKey: "npc_supplier",
+      portraitKey: "npc_supplier",
+      tipTag: "裝備與補血",
+      lines: [
+        "歡迎來到憲法校園補給攤！友善無障礙校園那座地標很重要，平等是機會平等，不是每個人拿一樣多喔。",
+        "挑戰封口偏見影魔前，先確認愛心和裝備都準備好了嗎？"
       ]
     },
     {
@@ -1289,7 +1446,10 @@
     { id: "qn_15", zoneId: "zone_5_future", text: "💡 考前速記：家電「1 級最省電」、冷氣 26～28 度；廢電池手機屬電子廢棄物應回收。" },
     { id: "qn_16", zoneId: "zone_4_1_customs", text: "💡 考前速記：風俗習慣受「自然環境與文化」長期流傳形成；法律才是唯一具強制力的規範。" },
     { id: "qn_17", zoneId: "zone_4_1_customs", text: "💡 考前速記：「舉頭三尺有神明」是透過宗教信仰約束行為，減少亂丟垃圾。" },
-    { id: "qn_18", zoneId: "zone_4_1_customs", text: "💡 考前速記：線上祭祖、電子喜帖、雲端祈福讓生活更便利，但面對面互動可能減少。" }
+    { id: "qn_18", zoneId: "zone_4_1_customs", text: "💡 考前速記：線上祭祖、電子喜帖、雲端祈福讓生活更便利，但面對面互動可能減少。" },
+    { id: "qn_19", zoneId: "zone_4_3_constitution", text: "💡 考前速記：憲法是根本大法，法律牴觸憲法者無效；憲法規範人民權利義務與政府組織。" },
+    { id: "qn_20", zoneId: "zone_4_3_constitution", text: "💡 考前速記：平等權是機會與權利平等；自由權有界線，不得侵害他人權利與公共利益。" },
+    { id: "qn_21", zoneId: "zone_4_3_constitution", text: "💡 考前速記：參政權包括選舉、罷免、創制、複決、應考試、服公職；賄選違法。" }
   ];
 
   // 5 區繞路隱藏寶箱（每區 1 座）
@@ -1347,6 +1507,15 @@
       healHp: 40,
       title: "🏮 開啟廟埕福德寶箱！",
       message: "在榕樹下的紅磚角落發現平安補給箱！獲得 +55 知識金幣，並回復 2 顆心！"
+    },
+    {
+      id: "chest_zone_4_3",
+      zoneId: "zone_4_3_constitution",
+      name: "憲法校園寶箱",
+      coins: 75,
+      healHp: 40,
+      title: "⚖️ 開啟憲法校園寶箱！",
+      message: "在投票廣場旁發現權利補給箱！獲得 +75 知識金幣，並回復 2 顆心！"
     }
   ];
 

@@ -16,7 +16,8 @@
     'zone_4_ai_sec',
     'zone_5_future',
     'zone_4_1_customs',
-    'zone_4_2_law'
+    'zone_4_2_law',
+    'zone_4_3_constitution'
   ];
 
   // 圖磚代號：
@@ -536,8 +537,8 @@
       portals: {
         prevZone: 'zone_4_1_customs',
         prevTrigger: { x: 1, y: 3 },
-        nextZone: null,
-        nextTrigger: null,
+        nextZone: 'zone_4_3_constitution',
+        nextTrigger: { x: 22, y: 3 },
         requiresBoss: true
       },
       landmarkPlacements: [
@@ -572,6 +573,86 @@
         { mobId: 'mon_basic_slime', x: 8, y: 8 },
         { mobId: 'mon_basic_slime', x: 12, y: 7 },
         { mobId: 'mon_goblin_archer', x: 18, y: 11 },
+        { mobId: 'mon_goblin_archer', x: 15, y: 13 }
+      ]
+    },
+    zone_4_3_constitution: {
+      id: 'zone_4_3_constitution',
+      title: '憲法校園・平等與自由',
+      palette: {
+        ground: '#4A5470',
+        groundAlt: '#525E7C',
+        path: '#D8CCBC',
+        tall: '#6B5B95',
+        water: '#16768A',
+        bridge: '#92562E',
+        wall: '#2A2140',
+        tree: '#166534',
+        portal: '#A78BFA',
+        shop: '#F5C63B'
+      },
+      grid: [
+        '########################',
+        '#TT....pppppppp....TT..#',
+        '#T.....p......p.....T..#',
+        '#P.S...p..TT..p....pppP#',
+        '#ppppppp......ppppp....#',
+        '#p.....p..........p....#',
+        '#p..,,.p...,,.....ppppp#',
+        '#p..,,.pppppppppp.....p#',
+        '#p..............p..,,.p#',
+        '#p....TT........p..,,.p#',
+        '#p..............ppppppp#',
+        '#ppppppp..........~~..p#',
+        '#T.....p......p...~~TTp#',
+        '#T.....pppppppppppp...T#',
+        '#TT...............T...T#',
+        '########################'
+      ],
+      spawn: { x: 2, y: 3 },
+      returnSpawn: { x: 2, y: 3 },
+      shopSpot: { x: 3, y: 3, label: '憲法校園補給攤' },
+      portals: {
+        prevZone: 'zone_4_2_law',
+        prevTrigger: { x: 1, y: 3 },
+        nextZone: 'zone_4_4_tax',
+        nextTrigger: { x: 22, y: 3 },
+        requiresBoss: true,
+        comingSoonTitle: '4-4 稅金築夢鎮',
+        comingSoonMsg: '🏛️ 下一張地圖「4-4 稅金築夢鎮・國民三大義務」正在籌備製作中，敬請期待！'
+      },
+      landmarkPlacements: [
+        { spriteKey: 'lm_constitution_monument', idHint: 'lm_constitution_monument', tileX: 16, tileY: 2, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_accessible_campus', idHint: 'lm_accessible_campus', tileX: 4, tileY: 8, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_freedom_plaza', idHint: 'lm_freedom_plaza', tileX: 11, tileY: 4, wTiles: 2, hTiles: 2 },
+        { spriteKey: 'lm_voting_plaza', idHint: 'lm_voting_plaza', tileX: 14, tileY: 11, wTiles: 2, hTiles: 2 }
+      ],
+      npcs: [
+        { id: 'npc_supplier_constitution', spriteKey: 'npc_supplier', x: 4, y: 3 },
+        { id: 'npc_guard_constitution', spriteKey: 'npc_guard', x: 15, y: 3 }
+      ],
+      props: [
+        { id: 'z4_3_b1', type: 'bush', x: 3, y: 6 },
+        { id: 'z4_3_b2', type: 'bush', x: 8, y: 2 },
+        { id: 'z4_3_b3', type: 'bush', x: 13, y: 9 },
+        { id: 'z4_3_b4', type: 'bush', x: 20, y: 8 },
+        { id: 'z4_3_b5', type: 'bush', x: 4, y: 13 }
+      ],
+      chests: [
+        { id: 'chest_zone_4_3', x: 21, y: 13, coins: 75 }
+      ],
+      monsterSpawns: [
+        { x: 4, y: 6, isBoss: false, slotIndex: 0 },
+        { x: 11, y: 6, isBoss: false, slotIndex: 1 },
+        { x: 19, y: 8, isBoss: false, slotIndex: 2 },
+        { x: 9, y: 13, isBoss: false, slotIndex: 0 },
+        { x: 21, y: 6, isBoss: true, slotIndex: 0 }
+      ],
+      basicMobSpawns: [
+        { mobId: 'mon_basic_slime', x: 7, y: 4 },
+        { mobId: 'mon_basic_slime', x: 8, y: 8 },
+        { mobId: 'mon_basic_slime', x: 12, y: 7 },
+        { mobId: 'mon_goblin_archer', x: 17, y: 10 },
         { mobId: 'mon_goblin_archer', x: 15, y: 13 }
       ]
     }

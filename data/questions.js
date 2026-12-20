@@ -2715,6 +2715,478 @@
     "answerHash": "45e1238c514b3cf2",
     "explanation": "知錯能改、體貼他人，就是自律與公德心的展現。",
     "landmarkId": "lm_venn_plaza"
+  },
+  {
+      "id": "u4_z8_01",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "憲法在我國法律體系中的地位是什麼？",
+      "options": [
+          "只是學校訂定的校規",
+          "國家的根本大法",
+          "地方政府發布的命令",
+          "民間社團的章程"
+      ],
+      "answerHash": "b2d9bffb1adfc9bc",
+      "explanation": "憲法是國家的根本大法，位階最高，其他法律都不能牴觸憲法。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_02",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "下列哪一項是憲法規定的內容？",
+      "options": [
+          "規定人民的權利與義務",
+          "規定每家商店的售價",
+          "規定學生的考試日期",
+          "規定公車的班次時間"
+      ],
+      "answerHash": "34c1ff76f8d37c27",
+      "explanation": "憲法主要規範人民的權利義務，以及政府的組織與權力運作。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_03",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "如果某條法律和憲法的規定互相衝突，應該如何處理？",
+      "options": [
+          "法律照樣有效",
+          "看哪一個先公布",
+          "該法律無效",
+          "由人民投票決定"
+      ],
+      "answerHash": "89328090aba31b76",
+      "explanation": "法律牴觸憲法者無效，這是憲法作為根本大法的最高性。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_04",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "憲法除了保障人民權利，還規範了什麼？",
+      "options": [
+          "每天天氣預報的發布方式",
+          "商店商品廣告的播出內容",
+          "學校營養午餐的菜單安排",
+          "政府組織與權力如何運作"
+      ],
+      "answerHash": "896e5ef1abd7a73a",
+      "explanation": "憲法同時規範政府的組織、權力分配與運作方式。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_05",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "是非題：憲法是所有法律的基礎，任何法律都不能違反憲法。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "234f6db920a48ce3",
+      "explanation": "憲法是根本大法，法律牴觸憲法者無效。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_06",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "人民的權利受到政府不當侵害時，憲法扮演什麼角色？",
+      "options": [
+          "憲法完全幫不上任何忙",
+          "保障人民的基本權利",
+          "只保護政府官員的權利",
+          "規定人民必須無條件服從"
+      ],
+      "answerHash": "410e58f5649f632b",
+      "explanation": "憲法保障人民的基本權利，是人民對抗不當侵害的依據。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_07",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "下列哪一種情況最能展現憲法保障人權的功能？",
+      "options": [
+          "法院依法保障被告的權利",
+          "商店自由決定商品價格",
+          "學校安排運動會的賽程",
+          "里長規劃社區的活動"
+      ],
+      "answerHash": "b1d29dadd5ba5458",
+      "explanation": "司法審判依法保障人民權利，是憲法人權保障的展現。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_08",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 3,
+      "stem": "憲法規定政府的組織，主要是為了什麼？",
+      "options": [
+          "讓官員可以隨意決定事情",
+          "讓政府完全不用遵守法律",
+          "讓政府權力有依據並受限制",
+          "讓人民不能監督政府施政"
+      ],
+      "answerHash": "3b03c9f6629c2691",
+      "explanation": "憲法讓政府權力有法源依據，也限制權力避免濫用。",
+      "landmarkId": "lm_constitution_monument"
+  },
+  {
+      "id": "u4_z8_09",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "憲法所說的「法律之前人人平等」是什麼意思？",
+      "options": [
+          "每個人的外表都要一模一樣",
+          "有錢的人可以享有優先權",
+          "政府官員可以不必遵守法律",
+          "不分身分都受法律平等保護"
+      ],
+      "answerHash": "2df6c1ad65b2a052",
+      "explanation": "平等權指不分性別、宗教、族群等身分，都受法律平等保護。",
+      "landmarkId": "lm_accessible_campus"
+  },
+  {
+      "id": "u4_z8_10",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "學校設置無障礙坡道和電梯，主要是為了落實哪一種權利？",
+      "options": [
+          "參政權",
+          "平等權",
+          "財產權",
+          "信仰自由"
+      ],
+      "answerHash": "9ecb3b7935e6e795",
+      "explanation": "無障礙設施讓身心障礙者也能平等使用校園，落實平等權。",
+      "landmarkId": "lm_accessible_campus"
+  },
+  {
+      "id": "u4_z8_11",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "政府為新住民學生提供華語補救教學，這屬於哪一種做法？",
+      "options": [
+          "提供機會讓每個人都能學習",
+          "只幫助特定族群並不公平",
+          "浪費教育資源的錯誤做法",
+          "強迫新住民放棄自己文化"
+      ],
+      "answerHash": "a07b36c606fecec1",
+      "explanation": "依需求給予協助，讓每個人都有平等的學習機會，正是平等權的精神。",
+      "landmarkId": "lm_accessible_campus"
+  },
+  {
+      "id": "u4_z8_12",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "下列哪一種做法最符合平等權的精神？",
+      "options": [
+          "依成績高低決定誰能用圖書館",
+          "只讓男生參加學校體育比賽",
+          "校園設施考量不同學生的需求",
+          "依家庭收入高低分配座位"
+      ],
+      "answerHash": "7787eb165df30696",
+      "explanation": "考量不同學生的需求設計設施，讓人人都能參與，符合平等權。",
+      "landmarkId": "lm_accessible_campus"
+  },
+  {
+      "id": "u4_z8_13",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "是非題：平等權的意思是每個人得到的東西都要完全一樣多。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "e79081563123f1cc",
+      "explanation": "平等是權利與機會的平等，會依需求給予協助，不是齊頭式一樣多。",
+      "landmarkId": "lm_accessible_campus"
+  },
+  {
+      "id": "u4_z8_14",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "為什麼法律要特別保障身心障礙者的權益？",
+      "options": [
+          "因為他們的人數比較眾多",
+          "為了讓他們享有特別權利",
+          "只是因為法律這樣規定而已",
+          "讓他們也能平等參與社會"
+      ],
+      "answerHash": "3e7dd40609c889ac",
+      "explanation": "特別保障是為了消除障礙，讓身心障礙者也能平等參與社會生活。",
+      "landmarkId": "lm_accessible_campus"
+  },
+  {
+      "id": "u4_z8_15",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 3,
+      "stem": "下列哪一個例子不符合平等權？",
+      "options": [
+          "公車設置低地板方便乘客上下車",
+          "依性別決定能不能參加社團",
+          "考試提供大字體試卷給弱視學生",
+          "圖書館設置無障礙專用座位"
+      ],
+      "answerHash": "80699a47834e8773",
+      "explanation": "以性別限制參加社團的資格，是不合理的差別待遇，違反平等權。",
+      "landmarkId": "lm_accessible_campus"
+  },
+  {
+      "id": "u4_z8_16",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "憲法保障人民有言論自由，下列哪一種行為符合言論自由？",
+      "options": [
+          "在網路上散布未查證的謠言",
+          "辱罵同學並公布他的個人資料",
+          "公開表達對公共政策的看法",
+          "造謠中傷競選的候選人"
+      ],
+      "answerHash": "dbbeccad05ca2e29",
+      "explanation": "對公共事務表達意見受言論自由保障；造謠與辱罵則超出界線。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_17",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "言論自由的界線是什麼？",
+      "options": [
+          "不能侵犯他人權利與公益",
+          "想說什麼都可以完全沒限制",
+          "只能說好聽的話不能批評",
+          "完全不能批評政府的政策"
+      ],
+      "answerHash": "2001ae3a963d04ee",
+      "explanation": "行使言論自由不得侵害他人權利，也不得違背公共利益。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_18",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "小華在社群網站轉傳未經查證的消息，造成同學被誤會，這違反了什麼原則？",
+      "options": [
+          "言論自由不受任何限制的原則",
+          "在網路上發言完全不用負責",
+          "轉傳消息就是幫助大家了解",
+          "行使自由不得侵害他人權利"
+      ],
+      "answerHash": "9ea86c88ab97dab1",
+      "explanation": "轉傳未查證消息侵害他人名譽，超出了言論自由的界線。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_19",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "憲法保障宗教信仰自由，下列哪一種說法正確？",
+      "options": [
+          "政府可以規定大家信同一種宗教",
+          "人民可自由選擇信仰或不信仰",
+          "信仰宗教的人可以不遵守法律",
+          "學校必須舉辦宗教儀式活動"
+      ],
+      "answerHash": "7885b9519c60abb4",
+      "explanation": "人民有選擇宗教信仰或不信仰的自由，政府不得強迫。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_20",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "是非題：有了言論自由，就可以隨意造謠中傷別人。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "c5381ec45798c833",
+      "explanation": "造謠中傷侵害他人名譽，超出了言論自由的保障範圍。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_21",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "下列哪一種行為超出了自由權的保障範圍？",
+      "options": [
+          "參加和平遊行表達自己的訴求",
+          "在圖書館裡安靜地閱讀書籍",
+          "散布假消息製造社會恐慌",
+          "選擇自己喜歡的宗教來信仰"
+      ],
+      "answerHash": "4f8d8bbfb7181b4b",
+      "explanation": "散布假消息製造恐慌侵害公益，不受自由權保障。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_22",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 3,
+      "stem": "為什麼自由權需要有界線？",
+      "options": [
+          "避免侵害他人權利與公共利益",
+          "為了限制人民的思想與想法",
+          "讓政府管理人民更加方便",
+          "因為自由一定會造成混亂"
+      ],
+      "answerHash": "5e141d928a8fc1d4",
+      "explanation": "自由以不侵害他人權利與公共利益為界線，才能讓大家都享有自由。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_23",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "人民集會遊行表達訴求時，應該注意什麼？",
+      "options": [
+          "可以任意阻擋救護車的通行",
+          "不需要申請就可以封鎖道路",
+          "可以破壞公物來表達不滿",
+          "遵守法律並維護公共秩序"
+      ],
+      "answerHash": "8a7f8f1fa44a22d4",
+      "explanation": "集會遊行受憲法保障，但須遵守法律並維護公共秩序。",
+      "landmarkId": "lm_freedom_plaza"
+  },
+  {
+      "id": "u4_z8_24",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "下列哪一項屬於憲法保障的參政權？",
+      "options": [
+          "自由選擇自己職業",
+          "投票選舉民意代表",
+          "自由信仰宗教的權利",
+          "自由表達言論的權利"
+      ],
+      "answerHash": "b8a701df3a6c9a06",
+      "explanation": "投票選舉民意代表是參政權；其餘屬於自由權。",
+      "landmarkId": "lm_voting_plaza"
+  },
+  {
+      "id": "u4_z8_25",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "人民對不適任的民意代表，可以行使哪一種權利？",
+      "options": [
+          "創制權",
+          "複決權",
+          "罷免權",
+          "應考試權"
+      ],
+      "answerHash": "90f101a1a10d6e66",
+      "explanation": "罷免權是人民投票免除不適任民意代表職務的參政權。",
+      "landmarkId": "lm_voting_plaza"
+  },
+  {
+      "id": "u4_z8_26",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "人民提出法律案或政策，交由全民投票決定，屬於哪一種權利？",
+      "options": [
+          "創制權",
+          "選舉權",
+          "罷免權",
+          "服公職權"
+      ],
+      "answerHash": "bf8f3c2b4c4cd12f",
+      "explanation": "創制權是人民主動提出法案或政策並投票決定的參政權。",
+      "landmarkId": "lm_voting_plaza"
+  },
+  {
+      "id": "u4_z8_27",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "對於立法院通過的法律，人民可以透過投票決定是否接受，這是？",
+      "options": [
+          "選舉權",
+          "罷免權",
+          "創制權",
+          "複決權"
+      ],
+      "answerHash": "a3f4c53434c4f3a8",
+      "explanation": "複決權是人民對已通過的法案投票表示接受與否的參政權。",
+      "landmarkId": "lm_voting_plaza"
+  },
+  {
+      "id": "u4_z8_28",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 1,
+      "stem": "是非題：參加國家考試、擔任公職，也是參政權的一種。",
+      "options": [
+          "○ 正確",
+          "✕ 錯誤"
+      ],
+      "answerHash": "a1252fa4806a973f",
+      "explanation": "應考試、服公職與選舉、罷免、創制、複決同屬參政權。",
+      "landmarkId": "lm_voting_plaza"
+  },
+  {
+      "id": "u4_z8_29",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 2,
+      "stem": "選舉時，下列哪一種行為是違法的？",
+      "options": [
+          "仔細比較候選人的政見內容",
+          "收受金錢把票投給特定人",
+          "準時前往投票所進行投票",
+          "圈選自己支持的候選人姓名"
+      ],
+      "answerHash": "e611ce0391ab5f27",
+      "explanation": "收受金錢投票是賄選，破壞選舉公平，依法受罰。",
+      "landmarkId": "lm_voting_plaza"
+  },
+  {
+      "id": "u4_z8_30",
+      "zoneId": "zone_4_3_constitution",
+      "source": "翰林六上課本 P.86-89",
+      "difficulty": 3,
+      "stem": "為什麼賄選會破壞民主政治？",
+      "options": [
+          "因為競選需要花很多的錢",
+          "因為候選人跑行程太累了",
+          "讓選舉結果不公平、扭曲民意",
+          "因為投票的時間拖得太長"
+      ],
+      "answerHash": "d4a4a57deebc85a3",
+      "explanation": "賄選讓選舉結果取決於金錢而非民意，破壞民主的公平性。",
+      "landmarkId": "lm_voting_plaza"
   }
 ];
 
