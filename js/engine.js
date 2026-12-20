@@ -756,8 +756,8 @@
       rec.loaded = true;
       if (onReady) onReady(img);
     };
-    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0) && src.indexOf('?') === -1;
-    img.src = needBust ? (src + '?v=20261220b') : src;
+    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/weapons/') === 0 || src.indexOf('assets/sprites/icons/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0) && src.indexOf('?') === -1;
+    img.src = needBust ? (src + '?v=20261220c') : src;
     return img;
   }
 
@@ -2363,7 +2363,7 @@
         } else if (monObj.def.id === 'boss_tax_blackhole') {
           showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定光環【公民三印守護環】！同場戰鬥連對 2 題回復 1 顆愛心、本戰金幣 +15%！');
         } else if (monObj.def.id === 'boss_drunk_speedking') {
-          showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定 T4.5 神兵【五院星輝秩序槍】！揮動可朝前方 4 格發射貫穿星光束！');
+          showToast('👑 擊敗「' + monObj.def.name + '」！獲得限定 T4.5 神兵【五院星輝秩序槌】！揮動可朝前方 4 格發射貫穿星光束！');
         } else if (monObj.def.id === FINAL_BOSS_ID) {
           showToast('👑 擊敗最終魔王「暗黑知識」！獲得限定【回歸之鑰・智慧冠冕】與通關稱號「知識守護者」！');
         } else {
@@ -3341,7 +3341,7 @@
           m.dashUntil = 0;
         }
       } else if (m.stunUntil && nowMs < m.stunUntil) {
-        // 定身中（五院星輝秩序槍）：不移動
+        // 定身中（五院星輝秩序槌）：不移動
       } else {
         m.patrolAngle += dt * (m.isBoss ? (isFinalDragon && m.enraged ? 1.25 : 0.9) : 1.3);
         const tx = m.spawnX + Math.cos(m.patrolAngle) * (m.patrolRadius * 0.55);
@@ -4312,7 +4312,7 @@
       }
     }
 
-    // 1.8 五院星輝秩序槍：第 1 段前方 6.5 格金藍貫穿星光束；第 2 段在終點爆開成象徵五院的五道雷射
+    // 1.8 五院星輝秩序槌：第 1 段前方 6.5 格金藍貫穿星光束；第 2 段在終點爆開成象徵五院的五道雷射
     if (isFiveGun) {
       if (!Array.isArray(state.fivePowerBursts)) state.fivePowerBursts = [];
       state.fivePowerBursts.push({
@@ -5646,7 +5646,7 @@
       ctx.restore();
     }
 
-    // 9.65 五院星輝秩序槍：第 1 段前方 6.5 格金藍貫穿星光束 → 第 2 段終點爆開成五道五院星輝雷射
+    // 9.65 五院星輝秩序槌：第 1 段前方 6.5 格金藍貫穿星光束 → 第 2 段終點爆開成五道五院星輝雷射
     (state.fivePowerBursts || []).forEach(function (sa5) {
       if (!sa5 || nowMs >= sa5.until) return;
       const ox5 = Math.round((sa5.originX - camX) * DRAW_TILE + DRAW_TILE / 2);
@@ -7457,7 +7457,7 @@
           grantFivePowerGunReward();
           updateHud();
           saveProgress(false);
-          showToast('🌟 已取得限定 T4.5 神兵【五院星輝秩序槍】！');
+          showToast('🌟 已取得限定 T4.5 神兵【五院星輝秩序槌】！');
         } else if (state.zoneId === 'zone_final_boss') {
           grantWisdomCrownReward();
           updateHud();
