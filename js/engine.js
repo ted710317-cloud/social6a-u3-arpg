@@ -278,6 +278,7 @@
     correctStreak: 0,
     lightningCharge: 0,
     lightningBurstAnim: null,
+    blackFlameAura: null,
     recentQIds: [],
 
     zoneMonsters: [],
@@ -981,31 +982,45 @@
     saveProgress(false);
   }
 
-  // 黑龍波：Q 聚氣衝擊波改為八條黑龍朝八方向貫穿衝出（射程 5 格、速度 9 格/秒；冷卻沿用聚氣 100%）。
+  // 黑龍波：Q 聚氣衝擊波改為八條黑龍從中央各自朝八方向大波浪游出（射程 6 格、速度 3.2 格/秒；冷卻沿用聚氣 100%）。
   function executeBlackDragonWave(now) {
     if (Array.isArray(state.enemyProjectiles)) {
       state.enemyProjectiles = state.enemyProjectiles.filter(function (pr) {
         return Math.hypot(pr.x - state.px, pr.y - state.py) > 3.8;
       });
     }
+    state.blackFlameAura = { bornMs: (state.blackFlameAura && state.blackFlameAura.bornMs) || now, until: now + 1950 };
+    state.magicBurstLockUntil = Math.max(state.magicBurstLockUntil || 0, now + 1900);
+    state.invulnUntil = Math.max(state.invulnUntil || 0, now + 2100);
     const waveState = { bossHitThisWave: false, bossWarnShown: false };
     for (let i = 0; i < 8; i += 1) {
       const ang = (i * Math.PI) / 4;
       state.projectiles.push({
-        x: state.px + Math.cos(ang) * 0.55,
-        y: state.py + Math.sin(ang) * 0.55,
-        vx: Math.cos(ang) * 9,
-        vy: Math.sin(ang) * 9,
+        x: state.px,
+        y: state.py,
+        originX: state.px,
+        originY: state.py,
+        vx: Math.cos(ang) * 3.2,
+        vy: Math.sin(ang) * 3.2,
+        baseAngle: ang,
         angle: ang,
+        speed: 3.2,
+        traveled: 0,
+        maxDist: 6.0,
+        waveAmp: 0.62,
+        waveFreq: 2.2,
+        wavePhase: (i % 2) * Math.PI,
         kind: 'black_dragon',
         color: '#A855F7',
-        distLeft: 5.0,
+        distLeft: 6.0,
         bornMs: now,
+        lastTrailMs: now,
+        trail: [],
         hitSet: [],
         waveState: waveState
       });
     }
-    showToast('🐉 黑龍波！八條黑龍向四面八方衝出！');
+    showToast('🐉 黑龍波！八條黑龍從中央蜿蜒飛出！');
   }
 
   // 光環環繞呈現：雷電球（亮度隨充能、頭頂 3 格充能點）/ 黑龍（盤旋，依方向翻轉）。
@@ -4126,10 +4141,43 @@
     // 5. 遠距光波／星光／弓箭／火球／冰晶彈飛行與碰撞判定
     for (let pi = state.projectiles.length - 1; pi >= 0; pi -= 1) {
       const pr = state.projectiles[pi];
-      const stepDist = Math.hypot(pr.vx, pr.vy) * dt;
-      pr.x += pr.vx * dt;
-      pr.y += pr.vy * dt;
-      pr.distLeft -= stepDist;
+      if (pr.kind === 'black_dragon') {
+        pr.traveled = (pr.traveled || 0) + (pr.speed || 3.2) * dt;
+        pr.distLeft = (pr.maxDist || 6.0) - pr.traveled;
+        const ux = Math.cos(pr.baseAngle || 0);
+        const uy = Math.sin(pr.baseAngle || 0);
+        const nx = -uy;
+        const ny = ux;
+        const ramp = Math.min(1, pr.traveled / 0.8);
+        const phase = pr.traveled * (pr.waveFreq || 2.2) + (pr.wavePhase || 0);
+        const lat = Math.sin(phase) * (pr.waveAmp || 0.62) * ramp;
+        pr.x = pr.originX + ux * pr.traveled + nx * lat;
+        pr.y = pr.originY + uy * pr.traveled + ny * lat;
+        const dLat = Math.cos(phase) * (pr.waveAmp || 0.62) * (pr.waveFreq || 2.2) * ramp;
+        const tx = ux + nx * dLat;
+        const ty = uy + ny * dLat;
+        pr.vx = tx * (pr.speed || 3.2);
+        pr.vy = ty * (pr.speed || 3.2);
+        pr.angle = Math.atan2(ty, tx);
+        if (!pr.trail) pr.trail = [];
+        if (nowMs - (pr.lastTrailMs || 0) >= 45) {
+          pr.lastTrailMs = nowMs;
+          pr.trail.push({ x: pr.x, y: pr.y, angle: pr.angle });
+          if (pr.trail.length > 6) pr.trail.shift();
+        }
+        if (pr.distLeft <= 0 || (pr.traveled > 0.5 && !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pr.x), Math.round(pr.y)))) {
+          for (let k = 0; k < 4; k += 1) {
+            state.particles.push({ x: pr.x, y: pr.y, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, color: k % 2 === 0 ? '#A855F7' : '#1E293B', until: nowMs + 300 });
+          }
+          state.projectiles.splice(pi, 1);
+          continue;
+        }
+      } else {
+        const stepDist = Math.hypot(pr.vx, pr.vy) * dt;
+        pr.x += pr.vx * dt;
+        pr.y += pr.vy * dt;
+        pr.distLeft -= stepDist;
+      }
 
       if (pr.kind === 'fire' && Math.random() < 0.85) {
         const fc = Math.random() < 0.5 ? '#F97316' : '#EF4444';
@@ -4146,7 +4194,7 @@
       }
 
       // 撞牆或超過射程
-      if (pr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pr.x), Math.round(pr.y))) {
+      if (pr.kind !== 'black_dragon' && (pr.distLeft <= 0 || !window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pr.x), Math.round(pr.y)))) {
         for (let k = 0; k < 3; k += 1) {
           state.particles.push({ x: pr.x, y: pr.y, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, color: pr.color, until: nowMs + 260 });
         }
@@ -4796,16 +4844,24 @@
       return;
     }
     const now = performance.now();
+    const isBlackDragon = hasBlackDragonSkill();
     state.magic = 0;
-    state.magicBurstAnim = { x: state.px, y: state.py, bornMs: now, burstMs: now + 850, until: now + 1700, impacted: false };
-    state.invulnUntil = Math.max(state.invulnUntil, now + 1900);
-    state.magicBurstLockUntil = now + 870;
+    state.magicBurstAnim = { x: state.px, y: state.py, bornMs: now, burstMs: now + 850, until: now + (isBlackDragon ? 2800 : 1700), impacted: false, isBlackDragon: isBlackDragon };
+    state.invulnUntil = Math.max(state.invulnUntil, now + (isBlackDragon ? 2900 : 1900));
+    state.magicBurstLockUntil = now + (isBlackDragon ? 2750 : 870);
+    if (isBlackDragon) {
+      state.blackFlameAura = { bornMs: now, until: now + 2800 };
+    }
 
     const maxHp = getMaxHp();
     const prevHp = state.hp;
     state.hp = Math.min(maxHp, state.hp + 20);
     const healed = state.hp - prevHp;
-    spawnFloatText(state.px, state.py - 0.85, healed > 0 ? ('✨ 聖光聚氣 +' + healed + ' ❤️') : '✨ 聖光聚氣中...', '#FDE68A');
+    if (isBlackDragon) {
+      spawnFloatText(state.px, state.py - 0.85, healed > 0 ? ('🔥 黑炎聚氣 +' + healed + ' ❤️') : '🔥 黑炎聚氣中...', '#C084FC');
+    } else {
+      spawnFloatText(state.px, state.py - 0.85, healed > 0 ? ('✨ 聖光聚氣 +' + healed + ' ❤️') : '✨ 聖光聚氣中...', '#FDE68A');
+    }
 
     AudioEngine.playMagicCharge();
     updateHud();
@@ -6117,7 +6173,7 @@
     }
 
     // 9.8 ⚡ 三段式「勇者聖光」聚氣衝擊波（發光蓄力 → 十字星芒閃爆 → 多層聖光波紋）
-    if (state.magicBurstAnim && nowMs < state.magicBurstAnim.until) {
+    if (state.magicBurstAnim && nowMs < state.magicBurstAnim.until && !state.magicBurstAnim.isBlackDragon) {
       const mb = state.magicBurstAnim;
       const cxB = Math.round((mb.x - camX) * DRAW_TILE + DRAW_TILE / 2);
       const cyB = Math.round((mb.y - camY) * DRAW_TILE + DRAW_TILE / 2);
@@ -6397,6 +6453,66 @@
       ctx.restore();
     }
 
+    // 9.85 🔥 黑龍波專屬：主角週邊黑色紫炎氣場
+    if (state.blackFlameAura && nowMs < state.blackFlameAura.until) {
+      const bfa = state.blackFlameAura;
+      const bTot = Math.max(1, bfa.until - bfa.bornMs);
+      const bProg = Math.min(1, Math.max(0, (nowMs - bfa.bornMs) / bTot));
+      const fade = bProg > 0.82 ? Math.max(0, 1 - (bProg - 0.82) / 0.18) : Math.min(1, bProg / 0.12);
+      const bxF = Math.round((state.px - camX) * DRAW_TILE + DRAW_TILE / 2);
+      const byF = Math.round((state.py - camY) * DRAW_TILE + DRAW_TILE * 0.62);
+      ctx.save();
+      ctx.globalAlpha = 0.92 * fade;
+      const poolR = DRAW_TILE * (1.45 + 0.18 * Math.sin(nowMs * 0.015));
+      const poolG = ctx.createRadialGradient(bxF, byF, DRAW_TILE * 0.15, bxF, byF, poolR);
+      poolG.addColorStop(0, 'rgba(9, 9, 11, 0.85)');
+      poolG.addColorStop(0.55, 'rgba(88, 28, 135, 0.55)');
+      poolG.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = poolG;
+      ctx.beginPath();
+      ctx.ellipse(bxF, byF + 6, poolR, poolR * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(192, 38, 211, ' + (0.65 * fade).toFixed(2) + ')';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 7]);
+      ctx.beginPath();
+      ctx.ellipse(bxF, byF + 6, poolR * 0.78, poolR * 0.42, nowMs * 0.004, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let fi = 0; fi < 16; fi += 1) {
+        const fAng = (fi * Math.PI * 2) / 16 + nowMs * 0.0032;
+        const rad = DRAW_TILE * (0.52 + 0.36 * Math.sin(nowMs * 0.012 + fi * 1.3));
+        const fxP = bxF + Math.cos(fAng) * rad;
+        const fyP = byF + Math.sin(fAng) * rad * 0.58;
+        const fH = DRAW_TILE * (0.48 + 0.28 * Math.sin(nowMs * 0.02 + fi * 2.1));
+        const fW = 10 + (fi % 3) * 3;
+        ctx.fillStyle = fi % 3 === 0 ? 'rgba(168, 85, 247, 0.85)' : 'rgba(9, 9, 11, 0.92)';
+        ctx.strokeStyle = fi % 2 === 0 ? '#E879F9' : '#7E22CE';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(fxP - fW * 0.5, fyP + 4);
+        ctx.quadraticCurveTo(fxP - fW * 0.35, fyP - fH * 0.55, fxP + Math.sin(nowMs * 0.025 + fi) * 5, fyP - fH);
+        ctx.quadraticCurveTo(fxP + fW * 0.35, fyP - fH * 0.55, fxP + fW * 0.5, fyP + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      for (let ei = 0; ei < 10; ei += 1) {
+        const ePhase = ((nowMs * 0.0018 + ei * 0.17) % 1);
+        const eAng = ei * 0.63 + nowMs * 0.004;
+        const ex = bxF + Math.cos(eAng) * DRAW_TILE * (0.38 + ePhase * 0.55);
+        const ey = byF - ePhase * DRAW_TILE * 1.35;
+        ctx.fillStyle = ei % 2 === 0 ? '#E879F9' : '#18181B';
+        ctx.beginPath();
+        ctx.arc(ex, ey, (1 - ePhase) * 4.2 + 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // 10. 遠距光波／星光／弓箭／火球／冰晶彈渲染
     state.projectiles.forEach(function (pr) {
       const px = Math.round((pr.x - camX) * DRAW_TILE + DRAW_TILE / 2);
@@ -6428,18 +6544,34 @@
         ctx.lineTo(-26, 6);
         ctx.stroke();
       } else if (pr.kind === 'black_dragon') {
+        const dImg = getLoadedImg((getArt().AURA_FX || {}).black_dragon_proj);
+        if (Array.isArray(pr.trail) && pr.trail.length && dImg) {
+          const step = Math.max(1, Math.floor(pr.trail.length / 3));
+          for (let ti = 0; ti < pr.trail.length; ti += step) {
+            const tr = pr.trail[ti];
+            const ratio = (ti + 1) / (pr.trail.length + 1);
+            const sc = 0.72 + ratio * 0.22;
+            ctx.save();
+            ctx.translate((tr.x - pr.x) * DRAW_TILE, (tr.y - pr.y) * DRAW_TILE);
+            ctx.rotate(tr.angle);
+            if (Math.cos(tr.angle) < 0) ctx.scale(1, -1);
+            ctx.globalAlpha = 0.14 + ratio * 0.22;
+            ctx.drawImage(dImg, -74 * sc, -36 * sc, 136 * sc, 72 * sc);
+            ctx.restore();
+          }
+        }
+        const pop = Math.min(1, 0.45 + ((nowMs - pr.bornMs) / 220) * 0.55);
         ctx.rotate(pr.angle);
         if (Math.cos(pr.angle) < 0) ctx.scale(1, -1);
         ctx.shadowColor = '#C026D3';
         ctx.shadowBlur = 16;
-        const dImg = getLoadedImg((getArt().AURA_FX || {}).black_dragon_proj);
         if (dImg) {
-          ctx.drawImage(dImg, -74, -36, 136, 72);
+          ctx.drawImage(dImg, -74 * pop, -36 * pop, 136 * pop, 72 * pop);
         } else {
           ctx.fillStyle = '#1E293B';
-          ctx.beginPath(); ctx.ellipse(0, 0, 48, 20, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 0, 48 * pop, 20 * pop, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#A855F7';
-          ctx.beginPath(); ctx.arc(32, 0, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(32 * pop, 0, 10 * pop, 0, Math.PI * 2); ctx.fill();
         }
       } else if (pr.kind === 'dragon_flame') {
         const pulse = 1 + Math.sin((nowMs - pr.bornMs) * 0.035) * 0.18;
@@ -7724,7 +7856,7 @@
       syncActiveHeroEquippedRef();
       state.inventory = []; state.defeatedBosses = []; state.openedChests = []; state.droppedEquip = null; state.lostBossDrops = []; state.readLandmarks = {}; state.questionStats = {};
     state.equalityGuardUsedZones = {};
-      state.slowReadMode = false; state.hellTier = 0; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.lightningCharge = 0; state.lightningBurstAnim = null; state.recentQIds = [];
+      state.slowReadMode = false; state.hellTier = 0; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.lightningCharge = 0; state.lightningBurstAnim = null; state.blackFlameAura = null; state.recentQIds = [];
       window.U3_SAVE.markLoadReady();
       enterGameWithCurrentState();
       saveProgress(true);
