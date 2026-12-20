@@ -927,8 +927,8 @@
     return '\uFEFF' + rows.join('\n');
   }
 
-  function exportClassDiagnosticHtml(students, classCode, includePin) {
-    const a = buildClassAnalytics(students, classCode, !!includePin);
+  function exportClassDiagnosticHtml(students, classCode, _includePin) {
+    const a = buildClassAnalytics(students, classCode, false);
     function toneClass(pct) {
       if (pct === null) return 'tone-none';
       if (pct >= 80) return 'tone-good';
@@ -968,7 +968,7 @@
             ? r.weakLandmarks.map(function (w) { return '<span class="weak-chip">' + escReportHtml(w.title) + ' ' + w.pct + '%</span>'; }).join(' ')
             : '<span class="ok-chip">表現穩定</span>';
           return '<tr>' +
-            '<td><strong>' + escReportHtml(r.displaySeat) + '</strong>' + (includePin && r.recoveredPin ? '<br><small>PIN:' + escReportHtml(r.recoveredPin) + '</small>' : '') + '</td>' +
+            '<td><strong>' + escReportHtml(r.displaySeat) + '</strong></td>' +
             '<td>Lv.' + r.level + '<br><small>' + escReportHtml(r.zoneLabel) + '</small></td>' +
             '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small></td>' +
             '<td class="' + toneClass(r.overallPct) + '"><strong>' + accText + '</strong></td>' +
