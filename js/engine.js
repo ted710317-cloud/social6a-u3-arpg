@@ -685,6 +685,9 @@
   function showToast(msg) {
     const box = document.getElementById('toastContainer');
     if (!box) return;
+    while (box.children.length >= 2) {
+      box.removeChild(box.firstElementChild);
+    }
     const el = document.createElement('div');
     el.className = 'toast';
     el.textContent = msg;

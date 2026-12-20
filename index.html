@@ -72,8 +72,21 @@
             <button type="button" class="top-mini-pill" id="zoneWarpBtn" title="快速傳送至已解鎖分區">🧭 傳送門</button>
             <button type="button" class="top-mini-pill" id="returnHomeTopBtn" title="安全存檔並返回個人紀錄室">🏠 返回主畫面</button>
             <span class="timer-pill" id="bossProgressPill" title="全單元 Boss 通關數">👑 0/5區</span>
+            <button type="button" class="top-mini-pill mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileMenuDrawer" title="開啟功能選單">☰ 選單</button>
           </div>
         </header>
+
+        <!-- 手機版精簡漢堡功能抽屜 -->
+        <div class="mobile-menu-drawer hidden" id="mobileMenuDrawer" role="menu" aria-label="手機版快捷功能選單">
+          <button type="button" class="mobile-menu-item" data-proxy-target="zoneWarpBtn">🧭 傳送門</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="openEquipBtn">🎒 裝備換裝</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="openCodexBtn">📖 圖鑑</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="quickHealBtn">🔋 補給 (25🪙)</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="audioToggleBtn">🔊 音效</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="bgmToggleBtn">🎵 配樂</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="openTeacherBtn">👩‍🏫 教師榜</button>
+          <button type="button" class="mobile-menu-item" data-proxy-target="returnHomeTopBtn">🏠 返回主畫面</button>
+        </div>
 
         <!-- 經典 SFC 薩爾達風頂部 HUD：左上魔法聚氣＋裝備格 ／ 中上金幣鑰匙等級 ／ 右上 — LIFE — 愛心血條 -->
         <section class="zelda-hud dq-window" aria-label="勇者狀態欄">
@@ -439,5 +452,43 @@
     <!-- 系統通知 Toast -->
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
   </div>
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('mobileMenuBtn');
+      const drawer = document.getElementById('mobileMenuDrawer');
+      if (!menuBtn || !drawer) return;
+      function syncLabels() {
+        drawer.querySelectorAll('[data-proxy-target]').forEach(function (btn) {
+          const target = document.getElementById(btn.getAttribute('data-proxy-target'));
+          if (target && target.textContent) {
+            btn.textContent = target.textContent.trim();
+          }
+        });
+      }
+      function closeDrawer() {
+        drawer.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+      menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const willOpen = drawer.classList.contains('hidden');
+        if (willOpen) syncLabels();
+        drawer.classList.toggle('hidden', !willOpen);
+        menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      drawer.addEventListener('click', function (e) {
+        const item = e.target.closest('[data-proxy-target]');
+        if (!item) return;
+        const target = document.getElementById(item.getAttribute('data-proxy-target'));
+        closeDrawer();
+        if (target) target.click();
+      });
+      document.addEventListener('click', function (e) {
+        if (!drawer.classList.contains('hidden') && !drawer.contains(e.target) && e.target !== menuBtn) {
+          closeDrawer();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
