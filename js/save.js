@@ -669,41 +669,358 @@
     });
   }
 
-  function exportClassCsv(students, classCode, includePin) {
+  const REPORT_ZONES = [
+    { id: 'zone_1_energy', label: '3-1 能源動力' },
+    { id: 'zone_2_biotech', label: '3-2 生物科技' },
+    { id: 'zone_3_media', label: '3-3 媒體識讀' },
+    { id: 'zone_4_ai_sec', label: '3-4 AI資安' },
+    { id: 'zone_5_future', label: '3-5 未來共生' },
+    { id: 'zone_4_1_customs', label: '4-1 風俗信仰' },
+    { id: 'zone_4_2_law', label: '4-2 道德法律' },
+    { id: 'zone_4_3_constitution', label: '4-3 憲法平權' },
+    { id: 'zone_4_4_tax', label: '4-4 國民義務' },
+    { id: 'zone_4_5_democracy', label: '4-5 民主五院' },
+    { id: 'zone_final_corridor', label: '試煉長廊' },
+    { id: 'zone_final_boss', label: '最終決戰' }
+  ];
+
+  function escReportHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildClassAnalytics(students, classCode) {
     const cc = resolveClassCode(classCode);
+    const qMap = {};
+    const qList = (typeof window !== 'undefined' && Array.isArray(window.U3_QUESTIONS)) ? window.U3_QUESTIONS : [];
+    qList.forEach(function (q) { if (q && q.id) qMap[q.id] = q; });
+
+    const lmMap = {};
+    const lmList = (typeof window !== 'undefined' && window.U3_CONTENT && Array.isArray(window.U3_CONTENT.LANDMARKS))
+      ? window.U3_CONTENT.LANDMARKS
+      : [];
+    lmList.forEach(function (lm) { if (lm && lm.id) lmMap[lm.id] = lm.title || lm.id; });
+
+    const zoneLabelMap = {};
+    REPORT_ZONES.forEach(function (z) { zoneLabelMap[z.id] = z.label; });
+
+    const grouped = {};
+    (students || []).forEach(function (st) {
+      if (!st) return;
+      const seat = normalizeSeatNo(st.seatNo || st.displaySeat) || String(st.displaySeat || st.seatNo || '');
+      if (!seat) return;
+      if (!grouped[seat]) grouped[seat] = [];
+      grouped[seat].push(st);
+    });
+
+    const classZoneTotals = {};
+    REPORT_ZONES.forEach(function (z) { classZoneTotals[z.id] = { seen: 0, correct: 0 }; });
+    const classQuestionTotals = {};
+
+    const mergedRows = Object.keys(grouped).sort(function (a, b) { return a.localeCompare(b, 'zh-Hant'); }).map(function (seat) {
+      const list = grouped[seat];
+      const best = list.slice().sort(function (a, b) {
+        const pa = a.progress || {};
+        const pb = b.progress || {};
+        const ba = (pa.defeatedBosses || []).length;
+        const bb = (pb.defeatedBosses || []).length;
+        if (bb !== ba) return bb - ba;
+        const ra = Object.keys(pa.readLandmarks || {}).length;
+        const rb = Object.keys(pb.readLandmarks || {}).length;
+        if (rb !== ra) return rb - ra;
+        const la = Number(pa.level || 1);
+        const lb = Number(pb.level || 1);
+        if (lb !== la) return lb - la;
+        return Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+      })[0];
+
+      const bp = best.progress || {};
+      const mergedQStats = {};
+      let fallbackAnswered = 0;
+      let fallbackCorrect = 0;
+      let latestUpdatedAt = 0;
+      let recoveredPin = '';
+
+      list.forEach(function (rec) {
+        const p = rec.progress || {};
+        if (Number(rec.updatedAt || 0) > latestUpdatedAt) latestUpdatedAt = Number(rec.updatedAt || 0);
+        if (!recoveredPin) recoveredPin = rec._recoveredPin || resolveAccountPin(rec, cc) || '';
+        const qs = p.questionStats || {};
+        const qKeys = Object.keys(qs);
+        if (qKeys.length > 0) {
+          qKeys.forEach(function (qid) {
+            const st = qs[qid];
+            if (!st) return;
+            const seen = Math.max(0, Number(st.seen || 0));
+            const wrong = Math.min(seen, Math.max(0, Number(st.wrong || 0)));
+            if (!mergedQStats[qid]) mergedQStats[qid] = { seen: 0, wrong: 0 };
+            mergedQStats[qid].seen += seen;
+            mergedQStats[qid].wrong += wrong;
+          });
+        } else {
+          fallbackAnswered += Math.max(0, Number(p.totalAnswered || 0));
+          fallbackCorrect += Math.max(0, Number(p.totalCorrect || 0));
+        }
+      });
+
+      const zoneStats = {};
+      REPORT_ZONES.forEach(function (z) { zoneStats[z.id] = { seen: 0, correct: 0, pct: null }; });
+      const lmStats = {};
+      let totalSeen = 0;
+      let totalCorrect = 0;
+
+      Object.keys(mergedQStats).forEach(function (qid) {
+        const st = mergedQStats[qid];
+        const correct = Math.max(0, st.seen - st.wrong);
+        totalSeen += st.seen;
+        totalCorrect += correct;
+        const qDef = qMap[qid];
+        if (!qDef) return;
+        if (zoneStats[qDef.zoneId]) {
+          zoneStats[qDef.zoneId].seen += st.seen;
+          zoneStats[qDef.zoneId].correct += correct;
+          classZoneTotals[qDef.zoneId].seen += st.seen;
+          classZoneTotals[qDef.zoneId].correct += correct;
+        }
+        if (qDef.landmarkId) {
+          if (!lmStats[qDef.landmarkId]) lmStats[qDef.landmarkId] = { id: qDef.landmarkId, title: lmMap[qDef.landmarkId] || qDef.landmarkId, seen: 0, wrong: 0 };
+          lmStats[qDef.landmarkId].seen += st.seen;
+          lmStats[qDef.landmarkId].wrong += st.wrong;
+        }
+        if (st.wrong > 0) {
+          if (!classQuestionTotals[qid]) {
+            classQuestionTotals[qid] = {
+              id: qid,
+              zoneLabel: zoneLabelMap[qDef.zoneId] || qDef.zoneId,
+              stem: qDef.stem || qid,
+              explanation: qDef.explanation || '',
+              seen: 0,
+              wrong: 0
+            };
+          }
+          classQuestionTotals[qid].seen += st.seen;
+          classQuestionTotals[qid].wrong += st.wrong;
+        }
+      });
+
+      if (totalSeen === 0 && fallbackAnswered > 0) {
+        totalSeen = fallbackAnswered;
+        totalCorrect = Math.min(fallbackAnswered, fallbackCorrect);
+      }
+
+      REPORT_ZONES.forEach(function (z) {
+        const zs = zoneStats[z.id];
+        zs.pct = zs.seen > 0 ? Math.round((zs.correct / zs.seen) * 100) : null;
+      });
+
+      const weakLandmarks = Object.keys(lmStats).map(function (k) {
+        const item = lmStats[k];
+        const ok = Math.max(0, item.seen - item.wrong);
+        const pct = item.seen > 0 ? Math.round((ok / item.seen) * 100) : 100;
+        return { title: item.title, seen: item.seen, wrong: item.wrong, pct: pct };
+      }).filter(function (item) {
+        return item.seen > 0 && (item.wrong > 0 || item.pct < 70);
+      }).sort(function (a, b) {
+        if (a.pct !== b.pct) return a.pct - b.pct;
+        return b.wrong - a.wrong;
+      }).slice(0, 3);
+
+      return {
+        classCode: resolveClassCode(best.classCode || cc),
+        seatNo: seat,
+        displaySeat: best.displaySeat || seat,
+        recoveredPin: recoveredPin,
+        slotCount: list.length,
+        heroId: (best.heroBuild && best.heroBuild.heroId) || 'zhen',
+        level: Number(bp.level || 1),
+        zoneId: String(bp.zone || 'zone_1_energy'),
+        zoneLabel: zoneLabelMap[bp.zone] || String(bp.zone || ''),
+        readCount: Object.keys(bp.readLandmarks || {}).length,
+        bossCount: (bp.defeatedBosses || []).length,
+        coins: Number(bp.coins || 0),
+        totalSeen: totalSeen,
+        totalCorrect: totalCorrect,
+        overallPct: totalSeen > 0 ? Math.round((totalCorrect / totalSeen) * 100) : null,
+        zoneStats: zoneStats,
+        weakLandmarks: weakLandmarks,
+        updatedAt: latestUpdatedAt
+      };
+    });
+
+    const classZoneSummary = REPORT_ZONES.map(function (z) {
+      const t = classZoneTotals[z.id];
+      return {
+        id: z.id,
+        label: z.label,
+        seen: t.seen,
+        correct: t.correct,
+        pct: t.seen > 0 ? Math.round((t.correct / t.seen) * 100) : null
+      };
+    });
+
+    const topMissedQuestions = Object.keys(classQuestionTotals).map(function (qid) {
+      const q = classQuestionTotals[qid];
+      q.errPct = q.seen > 0 ? Math.round((q.wrong / q.seen) * 100) : 0;
+      return q;
+    }).sort(function (a, b) {
+      if (b.wrong !== a.wrong) return b.wrong - a.wrong;
+      return b.errPct - a.errPct;
+    }).slice(0, 5);
+
+    const totalClassSeen = mergedRows.reduce(function (s, r) { return s + r.totalSeen; }, 0);
+    const totalClassCorrect = mergedRows.reduce(function (s, r) { return s + r.totalCorrect; }, 0);
+    const avgBosses = mergedRows.length
+      ? (mergedRows.reduce(function (s, r) { return s + r.bossCount; }, 0) / mergedRows.length).toFixed(1)
+      : '0.0';
+
+    return {
+      classCode: cc,
+      generatedAt: new Date().toLocaleString('zh-TW', { hour12: false }),
+      studentCount: mergedRows.length,
+      avgBosses: avgBosses,
+      classOverallPct: totalClassSeen > 0 ? Math.round((totalClassCorrect / totalClassSeen) * 100) : null,
+      rows: mergedRows,
+      classZoneSummary: classZoneSummary,
+      topMissedQuestions: topMissedQuestions
+    };
+  }
+
+  function exportClassCsv(students, classCode, includePin) {
+    const analytics = buildClassAnalytics(students, classCode);
     const headers = ['班級', '座號'];
     if (includePin) headers.push('PIN碼');
-    headers.push('主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '答題正確率', '最後更新時間');
+    headers.push('紀錄檔數', '最高進度主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '總答題正確率');
+    REPORT_ZONES.forEach(function (z) { headers.push(z.label + '準確率'); });
+    headers.push('需加強知識點(Top3)', '最後更新時間');
     const rows = [headers.join(',')];
-    (students || []).forEach(function (st) {
-      const p = st.progress || {};
-      const readCnt = Object.keys(p.readLandmarks || {}).length;
-      const bossCnt = (p.defeatedBosses || []).length;
-      const totalQ = Number(p.totalAnswered || 0);
-      const okQ = Number(p.totalCorrect || 0);
-      const acc = totalQ > 0 ? Math.round((okQ / totalQ) * 100) + '%' : '0%';
-      const dt = st.updatedAt ? new Date(st.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
+    analytics.rows.forEach(function (r) {
+      const acc = r.overallPct !== null ? (r.overallPct + '% (' + r.totalCorrect + '/' + r.totalSeen + ')') : '未作答';
+      const dt = r.updatedAt ? new Date(r.updatedAt).toLocaleString('zh-TW', { hour12: false }) : '';
       const cols = [
-        '"' + resolveClassCode(st.classCode || cc) + '"',
-        '"' + (st.displaySeat || st.seatNo) + '"'
+        '"' + r.classCode + '"',
+        '"' + r.displaySeat + '"'
       ];
-      if (includePin) {
-        const pinVal = st._recoveredPin || resolveAccountPin(st, cc) || '';
-        cols.push('"' + pinVal + '"');
-      }
+      if (includePin) cols.push('"' + (r.recoveredPin || '') + '"');
       cols.push(
-        '"' + (st.heroBuild ? st.heroBuild.heroId : '') + '"',
-        p.level || 1,
-        '"' + (p.zone || '') + '"',
-        readCnt,
-        bossCnt,
-        p.coins || 0,
-        '"' + acc + ' (' + okQ + '/' + totalQ + ')"',
-        '"' + dt + '"'
+        r.slotCount,
+        '"' + r.heroId + '"',
+        r.level,
+        '"' + (r.zoneLabel || r.zoneId) + '"',
+        r.readCount,
+        r.bossCount,
+        r.coins,
+        '"' + acc + '"'
       );
+      REPORT_ZONES.forEach(function (z) {
+        const zs = r.zoneStats[z.id];
+        cols.push('"' + (zs && zs.pct !== null ? (zs.pct + '% (' + zs.correct + '/' + zs.seen + ')') : '—') + '"');
+      });
+      const weakStr = r.weakLandmarks.length
+        ? r.weakLandmarks.map(function (w) { return w.title + '(' + w.pct + '%)'; }).join(' / ')
+        : '表現穩定';
+      cols.push('"' + weakStr + '"', '"' + dt + '"');
       rows.push(cols.join(','));
     });
     return '\uFEFF' + rows.join('\n');
+  }
+
+  function exportClassDiagnosticHtml(students, classCode, includePin) {
+    const a = buildClassAnalytics(students, classCode);
+    function toneClass(pct) {
+      if (pct === null) return 'tone-none';
+      if (pct >= 80) return 'tone-good';
+      if (pct >= 60) return 'tone-mid';
+      return 'tone-low';
+    }
+    const zoneBarsHtml = a.classZoneSummary.map(function (z) {
+      const pct = z.pct;
+      const cls = toneClass(pct);
+      return '<div class="bar-row">' +
+        '<div class="bar-label">' + escReportHtml(z.label) + '</div>' +
+        '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + (pct !== null ? pct : 0) + '%"></div></div>' +
+        '<div class="bar-val">' + (pct !== null ? (pct + '% (' + z.correct + '/' + z.seen + ')') : '尚無作答') + '</div>' +
+      '</div>';
+    }).join('');
+
+    const missedHtml = a.topMissedQuestions.length
+      ? a.topMissedQuestions.map(function (q, idx) {
+          return '<tr>' +
+            '<td><strong>#' + (idx + 1) + '</strong></td>' +
+            '<td>' + escReportHtml(q.zoneLabel) + '</td>' +
+            '<td><div>' + escReportHtml(q.stem) + '</div><div class="q-exp">💡 解析：' + escReportHtml(q.explanation) + '</div></td>' +
+            '<td class="tone-low"><strong>' + q.wrong + ' 次</strong>（錯誤率 ' + q.errPct + '%）</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="4" style="text-align:center;color:#475569;">目前全班尚無錯題紀錄。</td></tr>';
+
+    const studentRowsHtml = a.rows.length
+      ? a.rows.map(function (r) {
+          const accText = r.overallPct !== null ? (r.overallPct + '%<br><small>(' + r.totalCorrect + '/' + r.totalSeen + ')</small>') : '—';
+          const zoneCells = REPORT_ZONES.map(function (z) {
+            const zs = r.zoneStats[z.id];
+            const pct = zs ? zs.pct : null;
+            return '<td class="' + toneClass(pct) + '">' + (pct !== null ? (pct + '%') : '—') + '</td>';
+          }).join('');
+          const weakHtml = r.weakLandmarks.length
+            ? r.weakLandmarks.map(function (w) { return '<span class="weak-chip">' + escReportHtml(w.title) + ' ' + w.pct + '%</span>'; }).join(' ')
+            : '<span class="ok-chip">表現穩定</span>';
+          return '<tr>' +
+            '<td><strong>' + escReportHtml(r.displaySeat) + '</strong>' + (includePin && r.recoveredPin ? '<br><small>PIN:' + escReportHtml(r.recoveredPin) + '</small>' : '') + '</td>' +
+            '<td>Lv.' + r.level + '<br><small>' + escReportHtml(r.zoneLabel) + '</small></td>' +
+            '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small></td>' +
+            '<td class="' + toneClass(r.overallPct) + '"><strong>' + accText + '</strong></td>' +
+            zoneCells +
+            '<td>' + weakHtml + '</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="' + (5 + REPORT_ZONES.length) + '" style="text-align:center;color:#475569;">目前尚無學生資料。</td></tr>';
+
+    return '<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="UTF-8" />' +
+      '<title>' + escReportHtml(a.classCode) + ' 班《社會勇者傳說》學習診斷報告書</title>' +
+      '<style>' +
+      '@page{size:A4 landscape;margin:10mm;}' +
+      '*{box-sizing:border-box;}body{margin:0;padding:20px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1e293b;background:#f8fafc;line-height:1.45;}' +
+      '.wrap{max-width:1280px;margin:0 auto;background:#fff;padding:22px 24px;border-radius:12px;box-shadow:0 6px 24px rgba(15,23,42,.08);}' +
+      '.head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #0f766e;padding-bottom:12px;margin-bottom:16px;}' +
+      '.head h1{margin:0;font-size:1.35rem;color:#0b4f4a;}.head p{margin:4px 0 0;font-size:.85rem;color:#475569;}' +
+      '.print-btn{padding:8px 16px;border-radius:999px;border:none;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;}' +
+      '.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}' +
+      '.kpi{padding:10px 14px;border-radius:10px;background:#f1f5f9;border-left:4px solid #0f766e;}' +
+      '.kpi small{display:block;color:#475569;font-size:.78rem;}.kpi strong{font-size:1.25rem;color:#0f172a;}' +
+      'h2{margin:18px 0 10px;font-size:1.05rem;color:#0b4f4a;border-left:4px solid #d99b26;padding-left:8px;}' +
+      '.bars{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin-bottom:16px;}' +
+      '.bar-row{display:grid;grid-template-columns:96px 1fr 110px;align-items:center;gap:8px;font-size:.82rem;}' +
+      '.bar-track{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;}.bar-fill{height:100%;border-radius:999px;}' +
+      '.bar-fill.tone-good{background:#10b981;}.bar-fill.tone-mid{background:#f59e0b;}.bar-fill.tone-low{background:#ef4444;}.bar-fill.tone-none{background:#cbd5e1;}' +
+      'table{width:100%;border-collapse:collapse;font-size:.78rem;margin-bottom:14px;}' +
+      'th,td{border:1px solid #cbd5e1;padding:6px 7px;text-align:center;vertical-align:middle;}' +
+      'th{background:#f1f5f9;color:#0f172a;font-weight:700;}' +
+      '.missed-tbl td:nth-child(3){text-align:left;}.q-exp{margin-top:3px;font-size:.74rem;color:#475569;}' +
+      '.tone-good{background:#ecfdf5;color:#065f46;font-weight:700;}.tone-mid{background:#fffbeb;color:#92400e;font-weight:700;}.tone-low{background:#fef2f2;color:#991b1b;font-weight:700;}.tone-none{color:#94a3b8;}' +
+      '.weak-chip{display:inline-block;margin:1px;padding:1px 6px;border-radius:999px;background:#fee2e2;color:#991b1b;font-size:.72rem;font-weight:700;}' +
+      '.ok-chip{display:inline-block;padding:1px 6px;border-radius:999px;background:#dcfce7;color:#166534;font-size:.72rem;font-weight:700;}' +
+      '@media print{body{background:#fff;padding:0;}.wrap{box-shadow:none;padding:0;}.print-btn{display:none;}}' +
+      '</style></head><body><div class="wrap">' +
+      '<div class="head"><div><h1>📊 ' + escReportHtml(a.classCode) + ' 班《社會勇者傳說》學習進度與知識診斷報告書</h1>' +
+      '<p>統計方式：依座號合併多紀錄檔作答紀錄（進度取最高紀錄檔）｜產出時間：' + escReportHtml(a.generatedAt) + '</p></div>' +
+      '<button class="print-btn" onclick="window.print()">🖨️ 列印 / 另存 A4 PDF</button></div>' +
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><small>已登入學生人數</small><strong>' + a.studentCount + ' 人</strong></div>' +
+        '<div class="kpi"><small>平均擊敗魔王數</small><strong>' + a.avgBosses + ' 區</strong></div>' +
+        '<div class="kpi"><small>全班平均答題正確率</small><strong>' + (a.classOverallPct !== null ? a.classOverallPct + '%' : '—') + '</strong></div>' +
+        '<div class="kpi"><small>涵蓋知識單元</small><strong>12 大關卡（350 題）</strong></div>' +
+      '</div>' +
+      '<h2>1. 全班 12 大知識面平均準確率</h2><div class="bars">' + zoneBarsHtml + '</div>' +
+      '<h2>2. 全班高頻錯題 Top 5（考前檢討重點）</h2>' +
+      '<table class="missed-tbl"><thead><tr><th style="width:48px;">名次</th><th style="width:96px;">單元</th><th>題目與解析</th><th style="width:130px;">答錯統計</th></tr></thead><tbody>' + missedHtml + '</tbody></table>' +
+      '<h2>3. 學生個人進度與 12 大知識面準確率一覽</h2>' +
+      '<table><thead><tr><th>座號</th><th>等級／區域</th><th>進度</th><th>總正確率</th>' +
+      REPORT_ZONES.map(function (z) { return '<th>' + escReportHtml(z.label.replace(' ', '<br>')).replace('&lt;br&gt;', '<br>') + '</th>'; }).join('') +
+      '<th>需加強知識點 (Top 3)</th></tr></thead><tbody>' + studentRowsHtml + '</tbody></table>' +
+      '</div></body></html>';
   }
 
   function resetStudentSave(seatNo, classCode) {
@@ -750,6 +1067,7 @@
     loadAllStudentsOnce: loadAllStudentsOnce,
     loadActiveClassesOnce: loadActiveClassesOnce,
     exportClassCsv: exportClassCsv,
+    exportClassDiagnosticHtml: exportClassDiagnosticHtml,
     resetStudentSave: resetStudentSave
   };
 })();

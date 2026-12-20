@@ -2948,7 +2948,7 @@
       const teacherCc = (window.U3_SAVE && window.U3_SAVE.resolveClassCode(state.teacherClassCode || state.classCode)) || '607';
       state.teacherClassCode = teacherCc;
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 ' + escapeHtml(teacherCc) + ' 班教師進度儀表板</h2><div style="display:flex;gap:8px;"><button type="button" class="dq-btn dq-btn-gold" id="exportCsvBtn">📥 匯出全班 CSV</button><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">👩‍🏫 ' + escapeHtml(teacherCc) + ' 班教師進度儀表板</h2><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="dq-btn dq-btn-gold" id="exportCsvBtn">📥 匯出 CSV</button><button type="button" class="dq-btn dq-btn-primary" id="exportReportBtn">📄 下載診斷報告書</button><button type="button" class="dq-btn" id="modalCloseBtn">✕ 關閉</button></div></div>' +
         '<div class="teacher-filter-bar">' +
           '<label for="teacherClassInput" style="font-weight:800;color:var(--dq-gold-bright);">🏫 查詢班級：</label>' +
           '<input id="teacherClassInput" class="dq-input" type="text" maxlength="8" value="' + escapeHtml(teacherCc) + '" placeholder="如 607、601">' +
@@ -7666,8 +7666,17 @@
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = tc + '班_社會第三單元_勇者ARPG進度表.csv'; a.click();
+        a.href = url; a.download = tc + '班_社會勇者傳說_進度與知識準確率.csv'; a.click();
         URL.revokeObjectURL(url);
+      } else if (id === 'exportReportBtn') {
+        const tc = state.teacherClassCode || state.classCode || '607';
+        const html = window.U3_SAVE.exportClassDiagnosticHtml(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = tc + '班_社會勇者傳說_學習診斷報告書.html'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('📄 已下載學習診斷報告書，點開即可直接列印或另存 PDF！');
       } else if (id === 'dismissPortraitOverlayBtn') document.body.classList.add('allow-portrait-preview');
       else if (id === 'tryLandscapeLockBtn') {
         if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
