@@ -422,13 +422,6 @@
       const idx = state.lostBossDrops.indexOf(eqId);
       if (idx !== -1) state.lostBossDrops.splice(idx, 1);
     }
-
-  function grantEqualityShieldReward(forceRestore) {
-    const eqId = 'eq_off_equality_shield';
-    if (forceRestore && Array.isArray(state.lostBossDrops)) {
-      const idx = state.lostBossDrops.indexOf(eqId);
-      if (idx !== -1) state.lostBossDrops.splice(idx, 1);
-    }
     if (!forceRestore && isEquipProtectedFromAutoGrant(eqId)) return false;
     if (state.inventory.indexOf(eqId) === -1) {
       state.inventory.push(eqId);
@@ -436,6 +429,13 @@
     }
     return false;
   }
+
+  function grantEqualityShieldReward(forceRestore) {
+    const eqId = 'eq_off_equality_shield';
+    if (forceRestore && Array.isArray(state.lostBossDrops)) {
+      const idx = state.lostBossDrops.indexOf(eqId);
+      if (idx !== -1) state.lostBossDrops.splice(idx, 1);
+    }
     if (!forceRestore && isEquipProtectedFromAutoGrant(eqId)) return false;
     if (state.inventory.indexOf(eqId) === -1) {
       state.inventory.push(eqId);
