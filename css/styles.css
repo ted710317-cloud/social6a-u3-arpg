@@ -2052,7 +2052,8 @@ button, input, select, textarea {
   .switch-console:not(:has(.title-overlay:not(.hidden))):not(:has(.battle-overlay:not(.hidden))):not(:has(.dialog-overlay:not(.hidden))):not(:has(.landmark-overlay:not(.hidden))) .joycon-right {
     position: fixed;
     bottom: max(12px, env(safe-area-inset-bottom));
-    z-index: 42;
+    z-index: 60;
+    touch-action: none;
     width: auto;
     height: auto;
     padding: 0;
@@ -2085,6 +2086,7 @@ button, input, select, textarea {
 
   .joycon-left .analog-joystick {
     pointer-events: auto;
+    touch-action: none;
     opacity: 0.78;
     --analog-base-size: 108px;
     --analog-knob-size: 44px;
@@ -2092,6 +2094,7 @@ button, input, select, textarea {
 
   .joycon-right .switch-ab-cluster {
     pointer-events: auto;
+    touch-action: none;
     opacity: 0.86;
     --ab-btn-size: 62px;
     width: 84px;
