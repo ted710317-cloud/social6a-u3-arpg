@@ -692,7 +692,7 @@
       .replace(/"/g, '&quot;');
   }
 
-  function buildClassAnalytics(students, classCode) {
+  function buildClassAnalytics(students, classCode, includePin) {
     const cc = resolveClassCode(classCode);
     const qMap = {};
     const qList = (typeof window !== 'undefined' && Array.isArray(window.U3_QUESTIONS)) ? window.U3_QUESTIONS : [];
@@ -747,7 +747,7 @@
       list.forEach(function (rec) {
         const p = rec.progress || {};
         if (Number(rec.updatedAt || 0) > latestUpdatedAt) latestUpdatedAt = Number(rec.updatedAt || 0);
-        if (!recoveredPin) recoveredPin = rec._recoveredPin || resolveAccountPin(rec, cc) || '';
+        if (includePin && !recoveredPin) recoveredPin = rec._recoveredPin || resolveAccountPin(rec, cc) || '';
         const qs = p.questionStats || {};
         const qKeys = Object.keys(qs);
         if (qKeys.length > 0) {
@@ -831,7 +831,7 @@
       return {
         classCode: resolveClassCode(best.classCode || cc),
         seatNo: seat,
-        displaySeat: best.displaySeat || seat,
+        displaySeat: seat,
         recoveredPin: recoveredPin,
         slotCount: list.length,
         heroId: (best.heroBuild && best.heroBuild.heroId) || 'zhen',
@@ -889,7 +889,7 @@
   }
 
   function exportClassCsv(students, classCode, includePin) {
-    const analytics = buildClassAnalytics(students, classCode);
+    const analytics = buildClassAnalytics(students, classCode, !!includePin);
     const headers = ['班級', '座號'];
     if (includePin) headers.push('PIN碼');
     headers.push('紀錄檔數', '最高進度主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '總答題正確率');
@@ -928,7 +928,7 @@
   }
 
   function exportClassDiagnosticHtml(students, classCode, includePin) {
-    const a = buildClassAnalytics(students, classCode);
+    const a = buildClassAnalytics(students, classCode, !!includePin);
     function toneClass(pct) {
       if (pct === null) return 'tone-none';
       if (pct >= 80) return 'tone-good';

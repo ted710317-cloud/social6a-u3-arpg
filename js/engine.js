@@ -7661,22 +7661,41 @@
         renderTeacherDashBody(window.__U3_LAST_STUDENTS || [], tc);
         showToast('🔒 已隱藏學生 PIN 碼');
       } else if (id === 'exportCsvBtn') {
-        const tc = state.teacherClassCode || state.classCode || '607';
-        const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = tc + '班_社會勇者傳說_進度與知識準確率.csv'; a.click();
-        URL.revokeObjectURL(url);
+        try {
+          const tc = state.teacherClassCode || state.classCode || '607';
+          const csv = window.U3_SAVE.exportClassCsv(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = tc + '班_社會勇者傳說_進度與知識準確率.csv';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+          showToast('📥 已匯出全班 CSV 進度與準確率表！');
+        } catch (err) {
+          showToast('❌ 匯出失敗：' + (err && err.message ? err.message : String(err)));
+        }
       } else if (id === 'exportReportBtn') {
-        const tc = state.teacherClassCode || state.classCode || '607';
-        const html = window.U3_SAVE.exportClassDiagnosticHtml(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = tc + '班_社會勇者傳說_學習診斷報告書.html'; a.click();
-        URL.revokeObjectURL(url);
-        showToast('📄 已下載學習診斷報告書，點開即可直接列印或另存 PDF！');
+        try {
+          const tc = state.teacherClassCode || state.classCode || '607';
+          const html = window.U3_SAVE.exportClassDiagnosticHtml(window.__U3_LAST_STUDENTS || [], tc, !!state.teacherPinUnlocked);
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = tc + '班_社會勇者傳說_學習診斷報告書.html';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+          showToast('📄 已下載學習診斷報告書，點開即可直接列印或另存 PDF！');
+        } catch (err) {
+          showToast('❌ 匯出失敗：' + (err && err.message ? err.message : String(err)));
+        }
       } else if (id === 'dismissPortraitOverlayBtn') document.body.classList.add('allow-portrait-preview');
       else if (id === 'tryLandscapeLockBtn') {
         if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
