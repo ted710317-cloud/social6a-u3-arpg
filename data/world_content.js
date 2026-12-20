@@ -543,6 +543,32 @@
       eduConcept: "公德循環：受國民教育、服兵役、納稅是國民三大義務；盡義務換來學校、公園、醫療等公共建設，權利與義務彼此循環。",
       skillKey: "civic_cycle"
     },
+    // --- 商店光環【雷電球】(2026-12-20 新增) ---
+    {
+      id: "eq_aura_lightning_orb",
+      slot: "aura",
+      name: "雷電球",
+      spriteKey: "eq_aura_lightning_orb",
+      price: 1200,
+      atkBonus: 3,
+      hpBonus: 20,
+      desc: "藍色閃電球繞身環繞！每答對 1 題累積 1 點雷電充能（答錯不清零），集滿 3 點且 3 格內有敵人時自動爆發：免答題小怪受基礎攻擊×0.6 傷害、答題怪電暈 1 秒、魔王每道閃電 20 傷！",
+      eduConcept: "累積與爆發：知識一點一滴累積，關鍵時刻就能化為解決問題的力量。",
+      skillKey: "lightning_orb"
+    },
+    // --- 商店光環【黑龍波】(2026-12-20 新增) ---
+    {
+      id: "eq_aura_black_dragon",
+      slot: "aura",
+      name: "黑龍波",
+      spriteKey: "eq_aura_black_dragon",
+      price: 2500,
+      atkBonus: 6,
+      hpBonus: 30,
+      desc: "黑色小龍盤旋環繞！施放聚氣衝擊波（Q）時改為八條黑龍朝八方向貫穿衝出（射程 5 格）：秒殺免答題小怪、震退並緩速答題怪 4 秒、對魔王造成 30% 最大血量傷害（每隻限 1 次）！",
+      eduConcept: "駕馭力量：強大的力量要用在守護與解決問題，而不是失控傷害他人。",
+      skillKey: "black_dragon_wave"
+    },
     // --- 第四單元 4-5 魔王限定掉落【五院星輝秩序槌】(商店買不到) ---
     {
       id: "eq_wpn_five_power_gun",

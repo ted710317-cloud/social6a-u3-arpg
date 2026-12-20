@@ -232,6 +232,20 @@
         up: 'assets/sprites/equip/eq_aura_civic_triad-up.png',
         right: 'assets/sprites/equip/eq_aura_civic_triad-right.png',
       },
+      eq_aura_lightning_orb: {
+        slot: 'aura',
+        layer: 4,
+        down: 'assets/sprites/equip/eq_aura_lightning_orb-down.png',
+        up: 'assets/sprites/equip/eq_aura_lightning_orb-up.png',
+        right: 'assets/sprites/equip/eq_aura_lightning_orb-right.png',
+      },
+      eq_aura_black_dragon: {
+        slot: 'aura',
+        layer: 4,
+        down: 'assets/sprites/equip/eq_aura_black_dragon-down.png',
+        up: 'assets/sprites/equip/eq_aura_black_dragon-up.png',
+        right: 'assets/sprites/equip/eq_aura_black_dragon-right.png',
+      },
       eq_wpn_five_power_gun: {
         slot: 'weapon',
         layer: 3,
@@ -349,6 +363,8 @@
       eq_wpn_order_scale_staff: 'assets/sprites/icons/eq_wpn_order_scale_staff.png',
       eq_off_equality_shield: 'assets/sprites/icons/eq_off_equality_shield.png',
       eq_aura_civic_triad: 'assets/sprites/icons/eq_aura_civic_triad.png',
+      eq_aura_lightning_orb: 'assets/sprites/icons/eq_aura_lightning_orb.png',
+      eq_aura_black_dragon: 'assets/sprites/icons/eq_aura_black_dragon.png',
       eq_wpn_five_power_gun: 'assets/sprites/icons/eq_wpn_five_power_gun.png',
       eq_head_wisdom_crown: 'assets/sprites/icons/eq_head_wisdom_crown.png',
       badge_education: 'assets/sprites/icons/badge_education.png',
@@ -430,6 +446,13 @@
       badge_education: 'assets/sprites/icons/badge_education.png',
       badge_military: 'assets/sprites/icons/badge_military.png',
       badge_tax: 'assets/sprites/icons/badge_tax.png',
+    },
+
+    AURA_FX: {
+      aura_orb_lightning: 'assets/sprites/fx/aura_orb_lightning.png',
+      aura_orbit_black_dragon: 'assets/sprites/fx/aura_orbit_black_dragon.png',
+      black_dragon_proj: 'assets/sprites/fx/black_dragon_proj.png',
+      lightning_bolt: 'assets/sprites/fx/lightning_bolt.png',
     },
 
     MONSTER_SPRITES: {

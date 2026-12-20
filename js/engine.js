@@ -276,6 +276,8 @@
     totalAnswered: 0,
     totalCorrect: 0,
     correctStreak: 0,
+    lightningCharge: 0,
+    lightningBurstAnim: null,
     recentQIds: [],
 
     zoneMonsters: [],
@@ -836,6 +838,7 @@
     Object.keys(art.PROP_SPRITES || {}).forEach(function (k) { loadImageCached(art.PROP_SPRITES[k]); });
     Object.keys(art.EQUIP_ICONS || {}).forEach(function (k) { loadImageCached(art.EQUIP_ICONS[k]); });
     Object.keys(art.AURA_BADGES || {}).forEach(function (k) { loadImageCached(art.AURA_BADGES[k]); });
+    Object.keys(art.AURA_FX || {}).forEach(function (k) { loadImageCached(art.AURA_FX[k]); });
     Object.keys(art.WEAPON_SWING_SPRITES || {}).forEach(function (k) { loadImageCached(art.WEAPON_SWING_SPRITES[k]); });
     Object.keys(art.TILESETS || {}).forEach(function (zid) {
       const ts = art.TILESETS[zid] || {};
@@ -896,6 +899,175 @@
       }
       ctx.restore();
     });
+  }
+
+  // ===== 光環道具：雷電球 / 黑龍波（2026-12-20 新增）=====
+  function hasLightningOrbSkill() {
+    return hasEquippedSkill('lightning_orb') || state.equipped.aura === 'eq_aura_lightning_orb';
+  }
+  function hasBlackDragonSkill() {
+    return hasEquippedSkill('black_dragon_wave') || state.equipped.aura === 'eq_aura_black_dragon';
+  }
+
+  function hasLightningBurstTarget() {
+    return (state.zoneMonsters || []).some(function (m) {
+      if (m.defeated) return false;
+      if (Math.hypot(m.x - state.px, m.y - state.py) > 3.0) return false;
+      if (m.isBoss && getBossShieldStatus(m).shielded) return false;
+      return true;
+    });
+  }
+
+  function tryTriggerLightningBurst(nowMs) {
+    if (!hasLightningOrbSkill() || (state.lightningCharge || 0) < 3) return false;
+    if (!hasLightningBurstTarget()) return false;
+    state.lightningCharge = 0;
+    executeLightningBurst(nowMs);
+    return true;
+  }
+
+  // 雷電球充能：每答對 +1（答錯不清零、逃跑/換圖保留；充能為暫態不入存檔）。集滿 3 點且 3 格內有敵人時自動爆發。
+  function onLightningCorrectAnswer() {
+    if (!hasLightningOrbSkill()) return;
+    state.lightningCharge = Math.min(3, (state.lightningCharge || 0) + 1);
+    if (state.lightningCharge >= 3) {
+      if (!tryTriggerLightningBurst(performance.now())) {
+        spawnFloatText(state.px, state.py - 1.15, '⚡ 雷電滿能 3/3（靠近敵人爆發）', '#38BDF8');
+      }
+    } else {
+      spawnFloatText(state.px, state.py - 1.15, '⚡ 雷電充能 ' + state.lightningCharge + '/3', '#7DD3FC');
+    }
+  }
+
+  // 雷電爆發：閃電命中 3 格內敵人。免答題小怪傷害 = 基礎攻擊×0.6（四捨五入）；答題怪電暈 1 秒（不觸發戰鬥）；魔王每道閃電 20 傷（護盾中無效、最低保留 1 HP，終結一擊仍須答題）。
+  function executeLightningBurst(now) {
+    const burstRange = 3.0;
+    const mobDmg = Math.max(1, Math.round(getBaseAtk() * 0.6));
+    const targets = [];
+    let hitCount = 0;
+    (state.zoneMonsters || []).forEach(function (m) {
+      if (m.defeated) return;
+      const dist = Math.hypot(m.x - state.px, m.y - state.py);
+      if (dist > burstRange) return;
+      targets.push({ x: m.x, y: m.y });
+      if (m.isBoss) {
+        if (getBossShieldStatus(m).shielded) {
+          handleBlockedBossShield(m);
+          return;
+        }
+        const actual = Math.min(20, Math.max(0, Math.floor(m.hp) - 1));
+        if (actual > 0) {
+          applyDamageAndKnockbackToMonster(m, actual, false, '⚡ 雷電爆發');
+          hitCount += 1;
+        } else {
+          spawnFloatText(m.x, m.y - 0.85, '🛡️ 殘血 1 HP！須答題終結', '#FDE68A');
+        }
+      } else if (m.noQuiz) {
+        applyDamageAndKnockbackToMonster(m, mobDmg, false, '⚡');
+        hitCount += 1;
+      } else {
+        m.stunUntil = now + 1000;
+        spawnFloatText(m.x, m.y - 0.65, '⚡ 電暈 1s!', '#7DD3FC');
+        hitCount += 1;
+      }
+    });
+    state.lightningBurstAnim = { x: state.px, y: state.py, bornMs: now, until: now + 480, targets: targets };
+    state.screenShakeUntil = now + 220;
+    state.screenShakeAmp = 7;
+    AudioEngine.playMagicBurst();
+    showToast('⚡ 雷電球爆發！' + (hitCount > 0 ? ('閃電命中 ' + hitCount + ' 個目標！') : '閃電四射！'));
+    updateHud();
+    saveProgress(false);
+  }
+
+  // 黑龍波：Q 聚氣衝擊波改為八條黑龍朝八方向貫穿衝出（射程 5 格、速度 9 格/秒；冷卻沿用聚氣 100%）。
+  function executeBlackDragonWave(now) {
+    if (Array.isArray(state.enemyProjectiles)) {
+      state.enemyProjectiles = state.enemyProjectiles.filter(function (pr) {
+        return Math.hypot(pr.x - state.px, pr.y - state.py) > 3.8;
+      });
+    }
+    const waveState = { bossHitThisWave: false, bossWarnShown: false };
+    for (let i = 0; i < 8; i += 1) {
+      const ang = (i * Math.PI) / 4;
+      state.projectiles.push({
+        x: state.px + Math.cos(ang) * 0.55,
+        y: state.py + Math.sin(ang) * 0.55,
+        vx: Math.cos(ang) * 9,
+        vy: Math.sin(ang) * 9,
+        angle: ang,
+        kind: 'black_dragon',
+        color: '#A855F7',
+        distLeft: 5.0,
+        bornMs: now,
+        hitSet: [],
+        waveState: waveState
+      });
+    }
+    showToast('🐉 黑龍波！八條黑龍向四面八方衝出！');
+  }
+
+  // 光環環繞呈現：雷電球（亮度隨充能、頭頂 3 格充能點）/ 黑龍（盤旋，依方向翻轉）。
+  function drawAuraOrbit(ctx, cx, cy, drawSize, nowMs, frontLayer) {
+    const art = getArt();
+    const fx = art.AURA_FX || {};
+    if (hasLightningOrbSkill()) {
+      const ang = nowMs * 0.0032;
+      const sinV = Math.sin(ang);
+      if ((sinV >= 0) === frontLayer) {
+        const depth = sinV * 0.5 + 0.5;
+        const scale = 0.8 + depth * 0.35;
+        const bx = cx + Math.cos(ang) * drawSize * 0.44;
+        const by = cy + sinV * drawSize * 0.17;
+        const charge = state.lightningCharge || 0;
+        const size = 36 * scale * (1 + charge * 0.08);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (0.75 + depth * 0.25) * (0.72 + charge * 0.09));
+        const img = getLoadedImg(fx.aura_orb_lightning);
+        if (img) ctx.drawImage(img, bx - size / 2, by - size / 2, size, size);
+        else {
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath(); ctx.arc(bx, by, size * 0.32, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (frontLayer) {
+        const charge = state.lightningCharge || 0;
+        ctx.save();
+        for (let i = 0; i < 3; i += 1) {
+          const px2 = cx + (i - 1) * 14;
+          const py2 = cy - drawSize * 0.66;
+          ctx.fillStyle = i < charge ? (charge >= 3 ? '#FDE047' : '#38BDF8') : 'rgba(125,211,252,0.25)';
+          ctx.strokeStyle = charge >= 3 ? 'rgba(254,240,138,0.95)' : 'rgba(224,242,254,0.8)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(px2, py2, charge >= 3 ? 4.8 : 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    if (hasBlackDragonSkill()) {
+      const ang = nowMs * 0.0026 + 1.2;
+      const sinV = Math.sin(ang);
+      if ((sinV >= 0) === frontLayer) {
+        const depth = sinV * 0.5 + 0.5;
+        const scale = 0.8 + depth * 0.35;
+        const bx = cx + Math.cos(ang) * drawSize * 0.47;
+        const by = cy + sinV * drawSize * 0.18 - 6;
+        const w = 58 * scale;
+        const h = w * 0.46;
+        ctx.save();
+        ctx.globalAlpha = 0.78 + depth * 0.22;
+        ctx.translate(bx, by);
+        if (Math.cos(ang) < 0) ctx.scale(-1, 1);
+        const img = getLoadedImg(fx.aura_orbit_black_dragon);
+        if (img) ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        else {
+          ctx.fillStyle = '#1E293B';
+          ctx.beginPath(); ctx.ellipse(0, 0, w * 0.4, h * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
   }
 
   function composeHeroSprites() {
@@ -1716,7 +1888,7 @@
     if (mBtn) {
       mBtn.disabled = !magicReady;
       mBtn.classList.toggle('is-ready', magicReady);
-      mBtn.textContent = magicReady ? '⚡ 施放聚氣衝擊波 (Q)' : ('⚡ 聚氣必殺 ' + magicPct + '%');
+      mBtn.textContent = magicReady ? (hasBlackDragonSkill() ? '🐉 施放黑龍波 (Q)' : '⚡ 施放聚氣衝擊波 (Q)') : ('⚡ 聚氣必殺 ' + magicPct + '%');
     }
 
     const wIcon = document.getElementById('hudWeaponIcon');
@@ -2524,6 +2696,7 @@
         if (vp) { vp.classList.remove('is-shaking'); void vp.offsetWidth; vp.classList.add('is-shaking'); }
       }
       applyDamageAndKnockbackToMonster(mon, dmg, isCrit, tag);
+      onLightningCorrectAnswer();
       if (mon && mon.isBoss && mon.hp > 0) {
         showToast('⚔️ Boss 還剩 ' + Math.ceil(mon.hp) + ' HP！繼續攻擊或再進戰挑戰！');
       }
@@ -3268,6 +3441,7 @@
     syncOverlayGuards();
     if (!state.started || state.openingVideoOpen || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
     ensureHeroUnstuck();
+    tryTriggerLightningBurst(nowMs);
     if (state.magicBurstAnim && !state.magicBurstAnim.impacted && nowMs >= state.magicBurstAnim.burstMs) {
       executeMagicBurstImpact(state.magicBurstAnim, nowMs);
     }
@@ -3979,6 +4153,50 @@
         continue;
       }
 
+      // 黑龍波：貫穿投射（不因命中消失；每條龍對同一目標只判定一次；魔王走原版 30% 每隻限 1 次、答題怪震退緩速 4 秒）
+      if (pr.kind === 'black_dragon') {
+        if (Math.random() < 0.9) {
+          state.particles.push({ x: pr.x - pr.vx * 0.02, y: pr.y - pr.vy * 0.02, vx: (Math.random() - 0.5) * 1.6, vy: (Math.random() - 0.5) * 1.6, color: Math.random() < 0.5 ? '#A855F7' : '#1E293B', until: nowMs + 280 });
+        }
+        const dProp = state.zoneProps.find(function (p) { return !p.cut && Math.hypot(p.x - pr.x, p.y - pr.y) <= 0.65; });
+        if (dProp) cutPropBySlash(dProp, nowMs);
+        (state.zoneMonsters || []).forEach(function (m) {
+          if (m.defeated || pr.hitSet.indexOf(m) !== -1) return;
+          if (Math.hypot(m.x - pr.x, m.y - pr.y) > getMonsterProjRadius(m)) return;
+          pr.hitSet.push(m);
+          if (m.isBoss) {
+            if (getBossShieldStatus(m).shielded) { handleBlockedBossShield(m); return; }
+            if (!state.bossBurstUsedIds[m.def.id]) {
+              state.bossBurstUsedIds[m.def.id] = true;
+              if (pr.waveState) pr.waveState.bossHitThisWave = true;
+              const rawDmg = Math.max(1, Math.round((m.maxHp || m.def.hp || 150) * 0.30));
+              const actualDmg = Math.min(rawDmg, Math.max(0, Math.floor(m.hp) - 1));
+              if (actualDmg > 0) {
+                applyDamageAndKnockbackToMonster(m, actualDmg, true, '🐉 黑龍波');
+              } else {
+                spawnFloatText(m.x, m.y - 0.85, '🛡️ 殘血 1 HP！須答題終結', '#FDE68A');
+              }
+            } else if (pr.waveState && !pr.waveState.bossHitThisWave && !pr.waveState.bossWarnShown) {
+              pr.waveState.bossWarnShown = true;
+              spawnFloatText(m.x, m.y - 0.85, '🐉 本戰已用過聚氣必殺', '#C084FC');
+            }
+          } else if (m.noQuiz) {
+            m._killedByBurst = true;
+            hitMonsterByAttack(m, 1499);
+          } else {
+            m.slowUntil = nowMs + 4000;
+            const sp = Math.hypot(pr.vx, pr.vy) || 1;
+            const kx = m.x + (pr.vx / sp) * 0.7;
+            const ky = m.y + (pr.vy / sp) * 0.7;
+            if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(kx), Math.round(ky))) {
+              m.x = kx; m.y = ky;
+            }
+            spawnFloatText(m.x, m.y - 0.65, '🐉 黑龍震退！', '#C084FC');
+          }
+        });
+        continue;
+      }
+
       // 遠距擊中草叢／木箱
       const hitProp = state.zoneProps.find(function (p) { return !p.cut && Math.hypot(p.x - pr.x, p.y - pr.y) <= 0.65; });
       if (hitProp) {
@@ -4600,6 +4818,12 @@
     state.screenShakeUntil = now + 320;
     state.screenShakeAmp = 11;
     AudioEngine.playMagicBurst();
+    if (hasBlackDragonSkill()) {
+      executeBlackDragonWave(now);
+      updateHud();
+      saveProgress(false);
+      return;
+    }
 
     const burstRange = 3.5;
     state.zoneProps.forEach(function (p) {
@@ -5606,6 +5830,7 @@
       ctx.fill();
       ctx.restore();
       drawCivicAuraBadges(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, false);
+      drawAuraOrbit(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, false);
       ctx.save();
       ctx.translate(hx + drawSize / 2, hy + drawSize);
       if (tilt) ctx.rotate(tilt);
@@ -5613,6 +5838,7 @@
       ctx.restore();
 
       drawCivicAuraBadges(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, true);
+      drawAuraOrbit(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, true);
     }
     if (heroSprite && !(nowMs >= state.invulnUntil || Math.floor(nowMs / 90) % 2 === 0)) {
       // 無敵閃爍隱藏幀：仍畫後層徽章避免光環閃爍消失
@@ -5620,7 +5846,9 @@
       const hxB = Math.round((state.px - camX) * DRAW_TILE + (DRAW_TILE - drawSizeB) / 2);
       const hyB = Math.round((state.py - camY) * DRAW_TILE + (DRAW_TILE - drawSizeB) + 4);
       drawCivicAuraBadges(ctx, hxB + drawSizeB / 2, hyB + drawSizeB * 0.52, drawSizeB, nowMs, false);
+      drawAuraOrbit(ctx, hxB + drawSizeB / 2, hyB + drawSizeB * 0.52, drawSizeB, nowMs, false);
       drawCivicAuraBadges(ctx, hxB + drawSizeB / 2, hyB + drawSizeB * 0.52, drawSizeB, nowMs, true);
+      drawAuraOrbit(ctx, hxB + drawSizeB / 2, hyB + drawSizeB * 0.52, drawSizeB, nowMs, true);
     }
 
     // 9. 薩爾達式實體武器動態掃掠揮砍／獵鷹弓平舉瞄準 ＋ 雙層劍氣弧光
@@ -6135,6 +6363,39 @@
       ctx.restore();
     }
 
+    if (state.lightningBurstAnim && nowMs < state.lightningBurstAnim.until) {
+      const lb = state.lightningBurstAnim;
+      const lp = 1 - (lb.until - nowMs) / 480;
+      const hxL = (lb.x - camX) * DRAW_TILE + DRAW_TILE / 2;
+      const hyL = (lb.y - camY) * DRAW_TILE + DRAW_TILE / 2;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - lp * 0.85);
+      const boltImg = getLoadedImg((getArt().AURA_FX || {}).lightning_bolt);
+      const drawBolt = function (tx, ty) {
+        ctx.strokeStyle = '#7DD3FC';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(hxL, hyL);
+        const segs = 5;
+        for (let sIdx = 1; sIdx < segs; sIdx += 1) {
+          const t = sIdx / segs;
+          ctx.lineTo(hxL + (tx - hxL) * t + (Math.random() - 0.5) * 14, hyL + (ty - hyL) * t + (Math.random() - 0.5) * 14);
+        }
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        if (boltImg) ctx.drawImage(boltImg, tx - 16, ty - 34, 32, 44);
+      };
+      if (lb.targets && lb.targets.length) {
+        lb.targets.forEach(function (t) { drawBolt((t.x - camX) * DRAW_TILE + DRAW_TILE / 2, (t.y - camY) * DRAW_TILE + DRAW_TILE / 2); });
+      } else {
+        for (let bi = 0; bi < 8; bi += 1) {
+          const ba = (bi * Math.PI) / 4 + lp * 0.4;
+          drawBolt(hxL + Math.cos(ba) * DRAW_TILE * 2.6, hyL + Math.sin(ba) * DRAW_TILE * 2.6);
+        }
+      }
+      ctx.restore();
+    }
+
     // 10. 遠距光波／星光／弓箭／火球／冰晶彈渲染
     state.projectiles.forEach(function (pr) {
       const px = Math.round((pr.x - camX) * DRAW_TILE + DRAW_TILE / 2);
@@ -6165,6 +6426,17 @@
         ctx.moveTo(-18, 0);
         ctx.lineTo(-26, 6);
         ctx.stroke();
+      } else if (pr.kind === 'black_dragon') {
+        ctx.rotate(pr.angle);
+        const dImg = getLoadedImg((getArt().AURA_FX || {}).black_dragon_proj);
+        if (dImg) {
+          ctx.drawImage(dImg, -34, -16, 68, 32);
+        } else {
+          ctx.fillStyle = '#1E293B';
+          ctx.beginPath(); ctx.ellipse(0, 0, 26, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#A855F7';
+          ctx.beginPath(); ctx.arc(18, 0, 6, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (pr.kind === 'dragon_flame') {
         const pulse = 1 + Math.sin((nowMs - pr.bornMs) * 0.035) * 0.18;
         ctx.rotate(pr.angle);
@@ -7448,7 +7720,7 @@
       syncActiveHeroEquippedRef();
       state.inventory = []; state.defeatedBosses = []; state.openedChests = []; state.droppedEquip = null; state.lostBossDrops = []; state.readLandmarks = {}; state.questionStats = {};
     state.equalityGuardUsedZones = {};
-      state.slowReadMode = false; state.hellTier = 0; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.recentQIds = [];
+      state.slowReadMode = false; state.hellTier = 0; state.totalAnswered = 0; state.totalCorrect = 0; state.correctStreak = 0; state.lightningCharge = 0; state.lightningBurstAnim = null; state.recentQIds = [];
       window.U3_SAVE.markLoadReady();
       enterGameWithCurrentState();
       saveProgress(true);
