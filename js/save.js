@@ -669,6 +669,8 @@
     });
   }
 
+  const REPORT_HERO_NAMES = { zhen: '朕老師', boy: '阿凱', girl: '小蓮' };
+
   const REPORT_ZONES = [
     { id: 'zone_1_energy', label: '3-1 能源動力' },
     { id: 'zone_2_biotech', label: '3-2 生物科技' },
@@ -828,6 +830,20 @@
         return b.wrong - a.wrong;
       }).slice(0, 3);
 
+      const heroEntries = list.slice().sort(function (a, b) {
+        return Number(a.slotId || 1) - Number(b.slotId || 1);
+      }).map(function (rec) {
+        const hid = (rec.heroBuild && rec.heroBuild.heroId) || 'zhen';
+        const lv = Number((rec.progress && rec.progress.level) || 1);
+        return {
+          slotId: String(rec.slotId || '1'),
+          heroId: hid,
+          name: REPORT_HERO_NAMES[hid] || hid,
+          level: lv
+        };
+      });
+      const heroSummaryText = heroEntries.map(function (h) { return h.name + ' Lv.' + h.level; }).join(' / ');
+
       return {
         classCode: resolveClassCode(best.classCode || cc),
         seatNo: seat,
@@ -835,6 +851,8 @@
         recoveredPin: recoveredPin,
         slotCount: list.length,
         heroId: (best.heroBuild && best.heroBuild.heroId) || 'zhen',
+        heroEntries: heroEntries,
+        heroSummaryText: heroSummaryText,
         level: Number(bp.level || 1),
         zoneId: String(bp.zone || 'zone_1_energy'),
         zoneLabel: zoneLabelMap[bp.zone] || String(bp.zone || ''),
@@ -892,7 +910,7 @@
     const analytics = buildClassAnalytics(students, classCode, !!includePin);
     const headers = ['班級', '座號'];
     if (includePin) headers.push('PIN碼');
-    headers.push('紀錄檔數', '最高進度主角', '等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '總答題正確率');
+    headers.push('紀錄檔數', '角色與等級', '最高等級', '目前區域', '已讀地標數', '擊敗Boss數', '知識金幣', '總答題正確率');
     REPORT_ZONES.forEach(function (z) { headers.push(z.label + '準確率'); });
     headers.push('需加強知識點(Top3)', '最後更新時間');
     const rows = [headers.join(',')];
@@ -906,7 +924,7 @@
       if (includePin) cols.push('"' + (r.recoveredPin || '') + '"');
       cols.push(
         r.slotCount,
-        '"' + r.heroId + '"',
+        '"' + r.heroSummaryText + '"',
         r.level,
         '"' + (r.zoneLabel || r.zoneId) + '"',
         r.readCount,
@@ -967,9 +985,12 @@
           const weakHtml = r.weakLandmarks.length
             ? r.weakLandmarks.map(function (w) { return '<span class="weak-chip">' + escReportHtml(w.title) + ' ' + w.pct + '%</span>'; }).join(' ')
             : '<span class="ok-chip">表現穩定</span>';
+          const heroListHtml = (r.heroEntries && r.heroEntries.length)
+            ? r.heroEntries.map(function (h) { return escReportHtml(h.name) + ' Lv.' + h.level; }).join('<br>')
+            : ('Lv.' + r.level);
           return '<tr>' +
             '<td><strong>' + escReportHtml(r.displaySeat) + '</strong></td>' +
-            '<td>Lv.' + r.level + '<br><small>' + escReportHtml(r.zoneLabel) + '</small></td>' +
+            '<td>' + heroListHtml + '<br><small>' + escReportHtml(r.zoneLabel) + '</small></td>' +
             '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small></td>' +
             '<td class="' + toneClass(r.overallPct) + '"><strong>' + accText + '</strong></td>' +
             zoneCells +
@@ -1017,7 +1038,7 @@
       '<h2>2. 全班高頻錯題 Top 5（考前檢討重點）</h2>' +
       '<table class="missed-tbl"><thead><tr><th style="width:48px;">名次</th><th style="width:96px;">單元</th><th>題目與解析</th><th style="width:130px;">答錯統計</th></tr></thead><tbody>' + missedHtml + '</tbody></table>' +
       '<h2>3. 學生個人進度與 12 大知識面準確率一覽</h2>' +
-      '<table><thead><tr><th>座號</th><th>等級／區域</th><th>進度</th><th>總正確率</th>' +
+      '<table><thead><tr><th>座號</th><th>角色與等級／最高區域</th><th>進度</th><th>總正確率</th>' +
       REPORT_ZONES.map(function (z) { return '<th>' + escReportHtml(z.label.replace(' ', '<br>')).replace('&lt;br&gt;', '<br>') + '</th>'; }).join('') +
       '<th>需加強知識點 (Top 3)</th></tr></thead><tbody>' + studentRowsHtml + '</tbody></table>' +
       '</div></body></html>';
