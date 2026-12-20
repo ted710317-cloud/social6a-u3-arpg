@@ -4179,7 +4179,7 @@
     let bestDist = Infinity;
     state.zoneMonsters.forEach(function (m) {
       if (m.defeated) return;
-      const extraR = m.isBoss ? (isFinalDarkBoss(m) ? 2.0 : (isGiantBossMonster(m) ? 1.45 : 0.65)) : 0.35;
+      const extraR = m.isBoss ? (isFinalBossMonster(m) ? 2.0 : (isGiantBossMonster(m) ? 1.45 : 0.65)) : 0.35;
       if (inSplitFive(m.x, m.y, extraR)) {
         const d = Math.hypot(m.x - bx, m.y - by);
         if (m.noQuiz) {
@@ -4367,7 +4367,7 @@
       let bestFiveDist = Infinity;
       state.zoneMonsters.forEach(function (m) {
         if (m.defeated) return;
-        const extraR = m.isBoss ? (isFinalDarkBoss(m) ? 2.0 : (isGiantBossMonster(m) ? 1.45 : 0.65)) : 0.35;
+        const extraR = m.isBoss ? (isFinalBossMonster(m) ? 2.0 : (isGiantBossMonster(m) ? 1.45 : 0.65)) : 0.35;
         if (inFiveBeam(m.x, m.y, extraR)) {
           const d = Math.hypot(m.x - state.px, m.y - state.py);
           if (m.noQuiz) {
