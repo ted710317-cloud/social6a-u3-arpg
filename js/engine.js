@@ -756,8 +756,8 @@
       rec.loaded = true;
       if (onReady) onReady(img);
     };
-    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/weapons/') === 0 || src.indexOf('assets/sprites/icons/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0) && src.indexOf('?') === -1;
-    img.src = needBust ? (src + '?v=20261220c') : src;
+    const needBust = (src.indexOf('assets/sprites/equip/') === 0 || src.indexOf('assets/sprites/weapons/') === 0 || src.indexOf('assets/sprites/icons/') === 0 || src.indexOf('assets/sprites/heroes/zhen_nocape') === 0 || src.indexOf('assets/sprites/monsters/boss_') === 0 || src.indexOf('assets/portraits/boss_') === 0) && src.indexOf('?') === -1;
+    img.src = needBust ? (src + '?v=20261220d') : src;
     return img;
   }
 
