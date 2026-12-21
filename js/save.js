@@ -1097,6 +1097,40 @@
     return db.ref(getRtdbStudentsPath(cc) + '/' + s).remove().then(function () { return true; }).catch(function () { return false; });
   }
 
+  function updateStudentPin(seatNo, newPin4, classCode) {
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    const p4 = String(newPin4 || '').trim();
+    if (!s || !/^\d{4}$/.test(p4)) {
+      return Promise.resolve({ ok: false, error: 'PIN 碼須為 4 位數字' });
+    }
+    const newHash = hashPin(s, p4, cc);
+    const now = Date.now();
+    const localRec = readLocalSave(s, cc);
+    if (localRec) {
+      localRec.pinHash = newHash;
+      localRec.pinCode = p4;
+      localRec.updatedAt = now;
+      writeLocalSave(localRec);
+    }
+    if (window.U3_TEST_MODE) {
+      return Promise.resolve({ ok: true, pinCode: p4, pinHash: newHash, localOnly: true });
+    }
+    const db = ensureRtdb();
+    if (!db) {
+      return Promise.resolve({ ok: true, pinCode: p4, pinHash: newHash, localOnly: true });
+    }
+    return db.ref(getRtdbStudentsPath(cc) + '/' + s).update({
+      pinHash: newHash,
+      pinCode: p4,
+      updatedAt: now
+    }).then(function () {
+      return { ok: true, pinCode: p4, pinHash: newHash };
+    }).catch(function (err) {
+      return { ok: false, error: (err && err.message) ? err.message : '雲端更新失敗' };
+    });
+  }
+
   function summarizeGuestAccount(acc) {
     if (!acc || !acc.seatNo) return null;
     const activeSlots = [];
@@ -1419,6 +1453,7 @@
     loadLeaderboardOnce: loadLeaderboardOnce,
     exportClassCsv: exportClassCsv,
     exportClassDiagnosticHtml: exportClassDiagnosticHtml,
-    resetStudentSave: resetStudentSave
+    resetStudentSave: resetStudentSave,
+    updateStudentPin: updateStudentPin
   };
 })();

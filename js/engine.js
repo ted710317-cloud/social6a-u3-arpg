@@ -3010,7 +3010,7 @@
       const pinVal = showPin ? (getTeacherRowPin(st, teacherCc) || '未設定') : '';
       const lastOnline = fmtLastOnline(st.updatedAt);
       return '<tr><td><strong>' + escapeHtml(st.displaySeat || st.seatNo) + '</strong></td>' +
-        (showPin ? '<td class="teacher-pin-cell"><code>' + escapeHtml(pinVal) + '</code></td>' : '') +
+        (showPin ? '<td class="teacher-pin-cell" style="white-space:nowrap;"><code>' + escapeHtml(pinVal) + '</code> <button type="button" class="dq-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;margin-left:4px;" data-change-pin-seat="' + escapeHtml(st.seatNo) + '" data-change-pin-class="' + escapeHtml(teacherCc) + '">✏️ 更換</button></td>' : '') +
         '<td>' + escapeHtml(getHeroDef(st.heroBuild.heroId).name) + '</td>' +
         '<td>Lv.' + (p.level || 1) + '</td>' +
         '<td>' + escapeHtml(getZoneDef(p.zone).name) + '</td>' +
@@ -8549,6 +8549,41 @@
         renderModal();
       } else if (id === 'teacherUnlockPinBtn') {
         handleTeacherPinUnlockAttempt();
+      } else if (target.hasAttribute('data-change-pin-seat')) {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師管理密碼解鎖！'); return; }
+        const seat = target.getAttribute('data-change-pin-seat');
+        const tc = target.getAttribute('data-change-pin-class') || state.teacherClassCode || state.classCode || '607';
+        if (!seat || !window.U3_SAVE || typeof window.U3_SAVE.updateStudentPin !== 'function') return;
+        const raw = window.prompt('請為 ' + tc + ' 班座號 ' + seat + ' 輸入新的 4 位數 PIN 碼（例：1234）：', '');
+        if (raw === null) return;
+        const newPin = String(raw).trim();
+        if (!/^\d{4}$/.test(newPin)) {
+          showToast('❌ PIN 碼須為 4 位數字（例：1234）！');
+          return;
+        }
+        window.U3_SAVE.updateStudentPin(seat, newPin, tc).then(function (res) {
+          if (res && res.ok) {
+            (window.__U3_LAST_STUDENTS || []).forEach(function (row) {
+              if (row && row.seatNo === seat) {
+                row.pinCode = newPin;
+                row.pinHash = res.pinHash;
+                row._recoveredPin = newPin;
+              }
+            });
+            if (state.seatNo === seat && (state.classCode || '607') === tc) {
+              state.pinHash = res.pinHash;
+              state.pinCode = newPin;
+              if (state.accountRecord) {
+                state.accountRecord.pinHash = res.pinHash;
+                state.accountRecord.pinCode = newPin;
+              }
+            }
+            renderTeacherDashBody(window.__U3_LAST_STUDENTS || [], tc);
+            showToast('✅ 已將 ' + tc + ' 班座號 ' + seat + ' 的 PIN 碼更新為 ' + newPin + '！');
+          } else {
+            showToast('❌ 更換 PIN 碼失敗：' + ((res && res.error) ? res.error : '請檢查網路後重試'));
+          }
+        });
       } else if (id === 'teacherHidePinBtn') {
         state.teacherPinUnlocked = false;
         state.teacherPinError = '';
