@@ -3281,7 +3281,7 @@
         const prevBoss = idx === 0 ? true : (zList[idx - 1] === 'zone_final_corridor'
           ? (allFinalPhantomsDefeated() || state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1)
           : state.defeatedBosses.indexOf(getZoneDef(zList[idx - 1]).bossId) !== -1);
-        const unlocked = !!window.U3_TEST_MODE || idx === 0 || prevBoss || zid === state.zoneId;
+        const unlocked = !!window.U3_TEST_MODE || (state.hellTier || 0) > 0 || idx === 0 || prevBoss || zid === state.zoneId;
         return '<div class="equip-card ' + (zid === state.zoneId ? 'is-equipped' : '') + '">' +
           '<div style="font-weight:800;color:var(--dq-gold-bright);">' + (idx + 1) + '. ' + escapeHtml(zDef.name) + '</div>' +
           '<div style="font-size:0.8rem;">建議等級上限 Lv.' + (zDef.softCapLv || 10) + '｜已讀地標 ' + getZoneReadCount(zid) + '/' + buildZoneLandmarks(zid).length + '</div>' +
@@ -8022,7 +8022,7 @@
     if (state.zoneId !== 'zone_5_future') return false;
     const zDef = getZoneDef('zone_5_future');
     const bossId = zDef ? zDef.bossId : 'boss_tech_dragon';
-    return state.defeatedBosses.indexOf(bossId) !== -1;
+    return (state.hellTier || 0) > 0 || state.defeatedBosses.indexOf(bossId) !== -1;
   }
 
   function openWorldIntro() {
