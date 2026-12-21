@@ -116,7 +116,10 @@
   }
 
   function getMapContactDamage(m) {
-    const hellMul = (m && m.isBoss && (state.hellTier || 0) > 0) ? (1 + Math.min(1.5, Number(state.hellTier || 0) * 0.2)) : 1;
+    const hellTier = Number(state.hellTier || 0);
+    const hellMul = hellTier > 0
+      ? ((m && m.isBoss) ? (1 + Math.min(1.5, hellTier * 0.2)) : ((m && m.noQuiz) ? (1 + Math.min(1.5, hellTier * 0.15)) : 1))
+      : 1;
     if (m && m.def && m.def.atk) return Math.max(8, Math.round(Number(m.def.atk) * 0.6 * hellMul));
     return Math.round(((m && m.isBoss) ? 20 : 12) * hellMul);
   }
@@ -808,7 +811,7 @@
       src.indexOf('assets/sprites/monsters/boss_') === 0 ||
       src.indexOf('assets/portraits/boss_') === 0
     ) && src.indexOf('?') === -1;
-    return needBust ? (src + '?v=20261221h') : src;
+    return needBust ? (src + '?v=20261221j') : src;
   }
 
   function loadImageCached(src, onReady) {
@@ -1673,15 +1676,15 @@
     }).filter(Boolean);
 
     const nowMs = performance.now();
-    const basicList = (zMap.basicMobSpawns || []).map(function (sp, idx) {
-      const def = basicDefs.find(function (b) { return b.id === sp.mobId; }) || basicDefs[0];
-      if (!def) return null;
-      const mHp = Number(def.hp || 45);
+    const hellTier = Math.max(0, Number(state.hellTier || 0));
+    const hellMobHpScale = hellTier > 0 ? (1 + Math.min(1.5, hellTier * 0.3)) : 1;
+    function buildBasicMobObj(def, x, y, idxTag) {
+      const mHp = Math.max(10, Math.round(Number(def.hp || 45) * hellMobHpScale));
       return {
-        uid: zoneId + '_bm_' + idx,
+        uid: zoneId + '_bm_' + idxTag,
         def: def,
-        x: sp.x, y: sp.y,
-        spawnX: sp.x, spawnY: sp.y,
+        x: x, y: y,
+        spawnX: x, spawnY: y,
         hp: mHp,
         maxHp: mHp,
         isBoss: false,
@@ -1689,16 +1692,56 @@
         isRanged: !!def.isRanged,
         defeated: false,
         isWanted: false,
-        segment: (typeof sp.segment === 'number') ? sp.segment : null,
+        segment: null,
         patrolRadius: 1.8,
-        patrolAngle: idx * 2.1,
+        patrolAngle: (typeof idxTag === 'number' ? idxTag : 1) * 2.1,
         pauseUntil: 0,
         knockVx: 0, knockVy: 0, knockUntil: 0, flashUntil: 0, slowUntil: 0, stunUntil: 0, dashUntil: 0, dashVx: 0, dashVy: 0, drunkAtkCycle: 0, drunkAtk: 0,
-        shootCooldownUntil: nowMs + 1400 + idx * 550,
+        shootCooldownUntil: nowMs + 1400 + ((typeof idxTag === 'number' ? idxTag : 1) % 6) * 450,
         aimWarnUntil: 0,
         aimAngle: 0
       };
+    }
+
+    const basicList = (zMap.basicMobSpawns || []).map(function (sp, idx) {
+      const def = basicDefs.find(function (b) { return b.id === sp.mobId; }) || basicDefs[0];
+      if (!def) return null;
+      const obj = buildBasicMobObj(def, sp.x, sp.y, idx);
+      obj.segment = (typeof sp.segment === 'number') ? sp.segment : null;
+      return obj;
     }).filter(Boolean);
+
+    if (hellTier > 0 && zoneId !== 'zone_final_boss') {
+      const HELL_POOL_BY_ZONE = {
+        zone_1_energy: ['mon_hell_electric_slime', 'mon_hell_smog_wisp', 'mon_hell_iron_goblin'],
+        zone_2_biotech: ['mon_hell_smog_wisp', 'mon_hell_iron_goblin', 'mon_hell_bomb_drone'],
+        zone_3_media: ['mon_hell_dual_gunner', 'mon_hell_electric_slime', 'mon_hell_iron_goblin'],
+        zone_4_ai_sec: ['mon_hell_bomb_drone', 'mon_hell_dual_gunner', 'mon_hell_electric_slime']
+      };
+      const poolIds = HELL_POOL_BY_ZONE[zoneId] || ['mon_hell_electric_slime', 'mon_hell_iron_goblin', 'mon_hell_smog_wisp', 'mon_hell_dual_gunner', 'mon_hell_bomb_drone'];
+      const extraCount = Math.min(12, hellTier * 2);
+      const anchors = (zMap.basicMobSpawns || []).concat((zMap.monsterSpawns || []).filter(function (sp) { return !sp.isBoss; }));
+      const fallbackAnchor = (zMap.spawnPoints && zMap.spawnPoints.spawn) || { x: 10, y: 7 };
+      const offsets = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 1], [-2, -1], [1, -2], [-1, 2], [2, -1], [-2, 1]];
+      for (let ei = 0; ei < extraCount; ei += 1) {
+        const mobId = poolIds[ei % poolIds.length];
+        const def = basicDefs.find(function (b) { return b.id === mobId; });
+        if (!def) continue;
+        const anc = anchors.length ? anchors[(ei * 3 + 1) % anchors.length] : fallbackAnchor;
+        let sx = anc.x;
+        let sy = anc.y;
+        for (let oi = 0; oi < offsets.length; oi += 1) {
+          const off = offsets[(ei + oi) % offsets.length];
+          const tx = Math.round(anc.x + off[0]);
+          const ty = Math.round(anc.y + off[1]);
+          if (window.U3_MAPS.isTileWalkable(zoneId, tx, ty) && !isLandmarkTile(tx, ty) && !isClosedGateTile(tx, ty)) {
+            const dSpawn = Math.hypot(tx - fallbackAnchor.x, ty - fallbackAnchor.y);
+            if (dSpawn >= 2.8) { sx = tx; sy = ty; break; }
+          }
+        }
+        basicList.push(buildBasicMobObj(def, sx, sy, 100 + ei));
+      }
+    }
 
     return quizList.concat(basicList);
   }
@@ -2636,7 +2679,8 @@
       AudioEngine.playVictory();
       const zDef = getZoneDef(state.zoneId);
       const softCap = Number(zDef.softCapLv || 10);
-      let expGain = Number(monObj.def.exp || (monObj.noQuiz ? 5 : 30));
+      const hellRewardMul = (monObj.noQuiz && (state.hellTier || 0) > 0) ? (1 + Math.min(1.5, Number(state.hellTier || 0) * 0.2)) : 1;
+      let expGain = Math.round(Number(monObj.def.exp || (monObj.noQuiz ? 5 : 30)) * hellRewardMul);
       if (monObj.noQuiz) {
         if (state.level >= softCap) expGain = 1;
         if (!monObj._killedByBurst) {
@@ -2651,7 +2695,7 @@
       } else if (!monObj.isBoss && state.level >= softCap) {
         expGain = Math.max(1, Math.round(expGain * 0.15));
       }
-      const coinBase = Number(monObj.def.coins || (monObj.noQuiz ? 4 : 18)) * (monObj.isWanted ? 2 : 1);
+      const coinBase = Math.round(Number(monObj.def.coins || (monObj.noQuiz ? 4 : 18)) * hellRewardMul) * (monObj.isWanted ? 2 : 1);
       const coinGain = getCivicCoinGain(coinBase, monObj);
 
       state.exp += expGain;
@@ -3849,7 +3893,8 @@
       ix /= Math.max(1, mag);
       iy /= Math.max(1, mag);
       state.dir = Math.abs(ix) > Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'down' : 'up');
-      const step = getHeroMoveSpeed() * dt;
+      const heroSlowMul = (state.heroSlowUntil && nowMs < state.heroSlowUntil) ? 0.72 : 1.0;
+      const step = getHeroMoveSpeed() * heroSlowMul * dt;
       const curBlocked = countBlockedCorners(state.px, state.py);
       let moved = false;
 
@@ -3966,8 +4011,9 @@
         showToast('🔥 失衡科技巨龍進入狂暴狀態！龍焰噴射加速！');
       }
       if (nowMs < m.knockUntil) {
-        const nx = m.x + m.knockVx * dt;
-        const ny = m.y + m.knockVy * dt;
+        const kbResist = (m.def && m.def.hellBehavior === 'tank') ? 0.35 : 1.0;
+        const nx = m.x + m.knockVx * kbResist * dt;
+        const ny = m.y + m.knockVy * kbResist * dt;
         if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(nx), Math.round(ny)) && !isLandmarkTile(Math.round(nx), Math.round(ny)) && !isClosedGateTile(Math.round(nx), Math.round(ny))) { m.x = nx; m.y = ny; }
       } else if (m.dashUntil && nowMs < m.dashUntil) {
         // 狂飆酒駕失控王・紅燈衝刺：沿鎖定方向直線衝刺（撞牆/地標格即停）
@@ -3982,9 +4028,18 @@
       } else if (m.stunUntil && nowMs < m.stunUntil) {
         // 定身中（五院星輝秩序槌）：不移動
       } else {
-        m.patrolAngle += dt * (m.isBoss ? (isFinalDragon && m.enraged ? 1.25 : 0.9) : 1.3);
-        const tx = m.spawnX + Math.cos(m.patrolAngle) * (m.patrolRadius * 0.55);
-        const ty = m.spawnY + Math.sin(m.patrolAngle * 0.8) * (m.patrolRadius * 0.45);
+        const hellBh = m.def && m.def.hellBehavior;
+        const dHero = Math.hypot(state.px - m.x, state.py - m.y);
+        let tx;
+        let ty;
+        if (hellBh === 'bomb' && dHero <= 5.5 && !(m.aimWarnUntil && nowMs < m.aimWarnUntil)) {
+          tx = state.px;
+          ty = state.py;
+        } else {
+          m.patrolAngle += dt * (m.isBoss ? (isFinalDragon && m.enraged ? 1.25 : 0.9) : 1.3);
+          tx = m.spawnX + Math.cos(m.patrolAngle) * (m.patrolRadius * 0.55);
+          ty = m.spawnY + Math.sin(m.patrolAngle * 0.8) * (m.patrolRadius * 0.45);
+        }
         const dx = tx - m.x;
         const dy = ty - m.y;
         const d = Math.hypot(dx, dy);
@@ -3993,7 +4048,8 @@
           const chronoMul = (hasHellChronoSkill() && Math.hypot(m.x - state.px, m.y - state.py) <= 3.2) ? 0.6 : 1.0;
           const rageMul = (isFinalDragon && m.enraged) ? 1.35 : 1.0;
           const bossBaseSpd = (m.def && (m.def.id === 'boss_tax_blackhole' || m.def.baseBossId === 'boss_tax_blackhole')) ? 0.65 : ((m.def && (m.def.id === 'boss_drunk_speedking' || m.def.baseBossId === 'boss_drunk_speedking')) ? 1.05 : (isFinalBossMonster(m) ? 0.7 : 0.9)); // 逃稅黑洞巨怪較慢；狂飆酒駕失控王巡邏較快；暗黑知識沉穩移動
-          const spd = (m.isBoss ? bossBaseSpd : 1.45) * rageMul * slowMul * chronoMul * dt;
+          const mobBaseSpd = hellBh === 'dash' ? 1.85 : (hellBh === 'tank' ? 1.15 : (hellBh === 'bomb' ? 1.75 : 1.45));
+          const spd = (m.isBoss ? bossBaseSpd : mobBaseSpd) * rageMul * slowMul * chronoMul * dt;
           const candX = m.x + (dx / d) * spd;
           const candY = m.y + (dy / d) * spd;
           if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(candX), Math.round(candY)) && !isLandmarkTile(Math.round(candX), Math.round(candY)) && !isClosedGateTile(Math.round(candX), Math.round(candY))) {
@@ -4003,31 +4059,96 @@
         }
       }
 
-      // 弓箭哥布林遠距射箭 AI（0.5s 預警 + 3.0s 冷卻 + 遮蔽偵測）
+      // 弓箭哥布林／假訊息雙矢砲手 遠距射擊 AI（0.5s 預警 + 3.0s 冷卻 + 遮蔽偵測）
       if (m.noQuiz && m.isRanged && nowMs >= m.knockUntil && !(m.stunUntil && nowMs < m.stunUntil)) {
+        const isDualShot = m.def && m.def.hellBehavior === 'dual_shot';
         if (m.aimWarnUntil > 0) {
           if (nowMs >= m.aimWarnUntil) {
             m.aimWarnUntil = 0;
+            m.aimType = null;
             m.shootCooldownUntil = nowMs + 3000;
-            state.enemyProjectiles.push({
-              kind: 'arrow',
-              ownerName: (m.def && m.def.name) || '箭手小哥布林',
-              isBoss: false,
-              dmg: getMapContactDamage(m),
-              x: m.x + Math.cos(m.aimAngle) * 0.45,
-              y: m.y + Math.sin(m.aimAngle) * 0.45,
-              vx: Math.cos(m.aimAngle) * 5.8,
-              vy: Math.sin(m.aimAngle) * 5.8,
-              angle: m.aimAngle,
-              distLeft: 6.5,
-              bornMs: nowMs
+            const angles = isDualShot ? [m.aimAngle - 0.16, m.aimAngle + 0.16] : [m.aimAngle];
+            angles.forEach(function (ang) {
+              state.enemyProjectiles.push({
+                kind: isDualShot ? 'magenta_bolt' : 'arrow',
+                ownerName: (m.def && m.def.name) || '箭手小哥布林',
+                isBoss: false,
+                dmg: getMapContactDamage(m),
+                x: m.x + Math.cos(ang) * 0.45,
+                y: m.y + Math.sin(ang) * 0.45,
+                vx: Math.cos(ang) * (isDualShot ? 6.2 : 5.8),
+                vy: Math.sin(ang) * (isDualShot ? 6.2 : 5.8),
+                angle: ang,
+                distLeft: 6.5,
+                bornMs: nowMs
+              });
             });
           }
         } else if (nowMs >= (m.shootCooldownUntil || 0)) {
           const dToHero = Math.hypot(state.px - m.x, state.py - m.y);
           if (dToHero <= 6.5 && dToHero >= 1.1 && hasLineOfSight(m.x, m.y, state.px, state.py)) {
             m.aimWarnUntil = nowMs + 500;
+            m.aimType = isDualShot ? 'dual_shot' : 'arrow';
             m.aimAngle = Math.atan2(state.py - m.y, state.px - m.x);
+          }
+        }
+      }
+
+      // 地獄級免答題小怪特殊 AI：電弧史萊姆短衝刺 / 過載無人機自爆
+      if (m.noQuiz && !m.isRanged && nowMs >= m.knockUntil && !(m.stunUntil && nowMs < m.stunUntil)) {
+        const hellBh = m.def && m.def.hellBehavior;
+        if (hellBh === 'dash') {
+          if (m.aimWarnUntil > 0 && m.aimType === 'hell_dash') {
+            if (nowMs >= m.aimWarnUntil) {
+              m.aimWarnUntil = 0;
+              m.aimType = null;
+              m.dashUntil = nowMs + 320;
+              m.dashVx = Math.cos(m.aimAngle) * 6.5;
+              m.dashVy = Math.sin(m.aimAngle) * 6.5;
+              m.shootCooldownUntil = nowMs + 3200;
+            }
+          } else if (!(m.dashUntil && nowMs < m.dashUntil) && nowMs >= (m.shootCooldownUntil || 0)) {
+            const dToHero = Math.hypot(state.px - m.x, state.py - m.y);
+            if (dToHero >= 1.15 && dToHero <= 4.2 && hasLineOfSight(m.x, m.y, state.px, state.py)) {
+              m.aimWarnUntil = nowMs + 450;
+              m.aimType = 'hell_dash';
+              m.aimAngle = Math.atan2(state.py - m.y, state.px - m.x);
+            }
+          }
+        } else if (hellBh === 'bomb') {
+          if (m.aimWarnUntil > 0 && m.aimType === 'hell_bomb') {
+            if (nowMs >= m.aimWarnUntil) {
+              m.aimWarnUntil = 0;
+              m.aimType = null;
+              m.defeated = true;
+              for (let pi = 0; pi < 14; pi += 1) {
+                const a = (pi / 14) * Math.PI * 2;
+                state.particles.push({ x: m.x, y: m.y, vx: Math.cos(a) * 3.8, vy: Math.sin(a) * 3.8, color: pi % 2 === 0 ? '#EF4444' : '#F97316', until: nowMs + 420 });
+              }
+              if (Math.hypot(state.px - m.x, state.py - m.y) <= 1.75 && nowMs > state.invulnUntil) {
+                let bDmg = getMapContactDamage(m);
+                if (hasEquippedSkill('patrol_guard') || state.equipped.cape === 'eq_cape_police_uniform') bDmg = Math.round(bDmg * 0.7);
+                if (hasPoliceSet()) bDmg = Math.round(bDmg * 0.8);
+                bDmg = Math.max(1, bDmg);
+                state.invulnUntil = nowMs + 1600;
+                state.hp = Math.max(0, state.hp - bDmg);
+                AudioEngine.playHurt();
+                spawnFloatText(state.px, state.py - 0.6, '💥 -' + bDmg + ' ❤️', '#EF4444');
+                updateHud();
+                if (state.hp <= 0) {
+                  state.battle = { monObj: m, phase: 'defeat', defeatPenalty: buildDefeatPenaltyPreview() };
+                  renderBattleOverlay();
+                }
+              }
+            }
+          } else {
+            const dToHero = Math.hypot(state.px - m.x, state.py - m.y);
+            if (dToHero <= 1.65) {
+              m.aimWarnUntil = nowMs + 1000;
+              m.aimType = 'hell_bomb';
+              m.lockX = m.x;
+              m.lockY = m.y;
+            }
           }
         }
       }
@@ -4433,6 +4554,10 @@
         state.hp = Math.max(0, state.hp - contactDmg);
         AudioEngine.playHurt();
         spawnFloatText(state.px, state.py - 0.6, '-' + contactDmg + ' ❤️', '#EF4444');
+        if (m.def && m.def.hellBehavior === 'smog') {
+          state.heroSlowUntil = nowMs + 1500;
+          spawnFloatText(state.px, state.py - 1.0, '🌫️ 毒霧減速', '#C084FC');
+        }
         const kx = state.px - m.x;
         const ky = state.py - m.y;
         const kd = Math.hypot(kx, ky) || 1;
@@ -6225,6 +6350,22 @@
       ctx.restore();
 
       const isAiming = (m.noQuiz || m.isBoss) && m.aimWarnUntil && nowMs < m.aimWarnUntil;
+      if (m.noQuiz && isAiming && m.aimType === 'hell_bomb') {
+        const sx = (m.x - camX) * DRAW_TILE + DRAW_TILE / 2;
+        const sy = (m.y - camY) * DRAW_TILE + DRAW_TILE / 2;
+        const pulseA = 0.5 + 0.45 * Math.sin(nowMs * 0.04);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(239, 68, 68, ' + pulseA + ')';
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, DRAW_TILE * 1.65, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
       if (m.isBoss && isAiming) {
         const sx = (m.x - camX) * DRAW_TILE + DRAW_TILE / 2;
         const sy = (m.y - camY) * DRAW_TILE + DRAW_TILE / 2;
@@ -6385,7 +6526,12 @@
           boss_tax_blackhole: { icon: '🕳️!', color: '#D97706' },
           boss_drunk_speedking: { icon: '🚗!', color: '#DC2626' }
         };
-        const wMeta = (m.isBoss && warnMap[m.aimType || (m.def && m.def.id)]) || { icon: '🏹!', color: '#FB923C' };
+        const hellMobWarn = {
+          hell_bomb: { icon: '💣!', color: '#EF4444' },
+          hell_dash: { icon: '⚡!', color: '#38BDF8' },
+          dual_shot: { icon: '📡!', color: '#E879F9' }
+        };
+        const wMeta = (m.isBoss && warnMap[m.aimType || (m.def && m.def.id)]) || hellMobWarn[m.aimType] || { icon: '🏹!', color: '#FB923C' };
         ctx.fillStyle = wMeta.color;
         ctx.fillText(wMeta.icon, mx + DRAW_TILE / 2, oy - 6);
       } else if (m.noQuiz) {
@@ -7560,6 +7706,15 @@
         ctx.beginPath(); ctx.arc(0, 0, 13 * pulse, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FEF08A';
         ctx.beginPath(); ctx.arc(4, 0, 6 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (epr.kind === 'magenta_bolt') {
+        const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.04) * 0.14;
+        ctx.rotate(epr.angle);
+        ctx.fillStyle = 'rgba(232, 121, 249, 0.45)';
+        ctx.beginPath(); ctx.ellipse(-2, 0, 18 * pulse, 9 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#E879F9';
+        ctx.beginPath(); ctx.ellipse(2, 0, 12 * pulse, 5.5 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FDF4FF';
+        ctx.beginPath(); ctx.arc(6, 0, 3.5 * pulse, 0, Math.PI * 2); ctx.fill();
       } else if (epr.kind === 'dragon_flame') {
         const pulse = 1 + Math.sin((nowMs - epr.bornMs) * 0.035) * 0.18;
         ctx.rotate(epr.angle);

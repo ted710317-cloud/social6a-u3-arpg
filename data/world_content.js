@@ -2211,6 +2211,71 @@
       noQuiz: true,
       isRanged: true,
       desc: "會發射木箭的免答題小怪，考驗走位閃躲！"
+    },
+    {
+      id: "mon_hell_electric_slime",
+      name: "⚡ 狂暴電弧史萊姆",
+      spriteKey: "mon_hell_electric_slime",
+      hp: 50,
+      atk: 22,
+      exp: 8,
+      coins: 7,
+      noQuiz: true,
+      isRanged: false,
+      hellBehavior: "dash",
+      desc: "地獄級限定！高速移動並在靠近時蓄力電弧衝刺。"
+    },
+    {
+      id: "mon_hell_iron_goblin",
+      name: "🛡️ 鐵甲守衛哥布林",
+      spriteKey: "mon_hell_iron_goblin",
+      hp: 110,
+      atk: 22,
+      exp: 12,
+      coins: 11,
+      noQuiz: true,
+      isRanged: false,
+      hellBehavior: "tank",
+      desc: "地獄級限定！厚甲高血量前排戰士，抗擊退能力強。"
+    },
+    {
+      id: "mon_hell_smog_wisp",
+      name: "🔥 廢氣毒霧幽靈",
+      spriteKey: "mon_hell_smog_wisp",
+      hp: 70,
+      atk: 20,
+      exp: 10,
+      coins: 9,
+      noQuiz: true,
+      isRanged: false,
+      hellBehavior: "smog",
+      desc: "地獄級限定！命中玩家會附加 1.5 秒毒霧減速效果。"
+    },
+    {
+      id: "mon_hell_dual_gunner",
+      name: "📡 假訊息雙矢砲手",
+      spriteKey: "mon_hell_dual_gunner",
+      hp: 65,
+      atk: 22,
+      exp: 11,
+      coins: 10,
+      noQuiz: true,
+      isRanged: true,
+      hellBehavior: "dual_shot",
+      desc: "地獄級限定！發射雙發扇形能量彈幕，考驗閃躲走位。"
+    },
+    {
+      id: "mon_hell_bomb_drone",
+      name: "💣 自爆過載無人機",
+      spriteKey: "mon_hell_bomb_drone",
+      hp: 55,
+      atk: 28,
+      exp: 13,
+      coins: 12,
+      noQuiz: true,
+      isRanged: false,
+      hellBehavior: "bomb",
+      desc: "地獄級限定！接近後發出紅圈警告並倒數 1 秒自爆，可遠距提前擊毀。"
     }
   ];
 
