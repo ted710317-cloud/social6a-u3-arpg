@@ -72,7 +72,10 @@
 
   function getMonsterScale(m) {
     if (!m) return 1.0;
-    if (m.noQuiz) return m.isRanged ? 0.95 : 0.82;
+    if (m.noQuiz) {
+      if (m.def && m.def.hellBehavior) return m.def.hellBehavior === 'tank' ? 1.28 : 1.18;
+      return m.isRanged ? 0.95 : 0.82;
+    }
     if (isFinalBossMonster(m)) return 2.0;
     if (isGiantBossMonster(m)) return 1.48;
     return m.isBoss ? 1.9 : 1.2;
@@ -2754,14 +2757,20 @@
       if (monObj.isBoss && (state.hellTier || 0) >= 1 && HELL1_BOSS_DROP_MAP[monObj.def.id]) {
         const hellEqId = HELL1_BOSS_DROP_MAP[monObj.def.id];
         const hellEq = getEquipDef(hellEqId);
-        const alreadyHasHell = state.inventory.indexOf(hellEqId) !== -1 || !!findEquipHolder(hellEqId);
+        const alreadyHasHell = state.inventory.indexOf(hellEqId) !== -1 || !!getEquipHolder(hellEqId);
         if (!alreadyHasHell && hellEq) {
           state.inventory.push(hellEqId);
           AudioEngine.playVictory();
-          showToast('🔥 地獄級 1 魔王限定掉落！獲得【' + hellEq.name + '】！');
+          showToast('🔥 地獄級限定掉落！獲得【' + hellEq.name + '】！');
         } else {
           state.coins += 80;
-          addExp(60);
+          state.exp += 60;
+          while (state.exp >= getExpToNext(state.level)) {
+            state.exp -= getExpToNext(state.level);
+            state.level += 1;
+            state.hp = getMaxHp();
+            showToast('🎉 升級 Lv.' + state.level + '！（愛心全滿）');
+          }
           showToast('🔥 再度擊敗地獄魔王！額外獲得 +80 🪙 ＋ 60 EXP！');
         }
       }
@@ -3224,7 +3233,7 @@
             ? ('🔒 ' + escapeHtml(holderName) + ' 裝備中（須先卸下）')
             : (owned
               ? (state.inventory.indexOf(eq.id) !== -1 ? '✅ 已擁有' : '🧪 測試版全開放')
-              : (eq.bossDropOnly ? ((eq.hellDropOnly ? '🔥 僅限地獄級 1 擊敗「' : '🔒 僅限擊敗「') + escapeHtml((listFromCollection(getContent().BOSSES).find(function (b) { return b.id === getBossForExclusiveEquip(eq.id); }) || {}).name || '守護魔王') + '」掉落（商店買不到）') : ('🪙 ' + eq.price + ' 金幣'))));
+              : (eq.bossDropOnly ? ((eq.hellDropOnly ? '🔥 僅限地獄級 1 以上擊敗「' : '🔒 僅限擊敗「') + escapeHtml((listFromCollection(getContent().BOSSES).find(function (b) { return b.id === getBossForExclusiveEquip(eq.id); }) || {}).name || '守護魔王') + '」掉落（商店買不到）') : ('🪙 ' + eq.price + ' 金幣'))));
         const actionBtn = equipped
           ? '<button type="button" class="dq-btn" style="min-height:36px;padding:4px 10px;font-size:0.82rem;" data-unequip-id="' + escapeHtml(eq.id) + '" data-unequip-slot="' + escapeHtml(eq.slot) + '">卸下</button>'
           : (lockedByOther
