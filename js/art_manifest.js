@@ -246,6 +246,41 @@
         up: 'assets/sprites/equip/eq_aura_black_dragon-up.png',
         right: 'assets/sprites/equip/eq_aura_black_dragon-right.png',
       },
+      eq_wpn_hell_boomerang: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_hell_boomerang-down.png',
+        up: 'assets/sprites/equip/eq_wpn_hell_boomerang-up.png',
+        right: 'assets/sprites/equip/eq_wpn_hell_boomerang-right.png',
+      },
+      eq_wpn_hell_grenade: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_hell_grenade-down.png',
+        up: 'assets/sprites/equip/eq_wpn_hell_grenade-up.png',
+        right: 'assets/sprites/equip/eq_wpn_hell_grenade-right.png',
+      },
+      eq_wpn_hell_chain_staff: {
+        slot: 'weapon',
+        layer: 3,
+        down: 'assets/sprites/equip/eq_wpn_hell_chain_staff-down.png',
+        up: 'assets/sprites/equip/eq_wpn_hell_chain_staff-up.png',
+        right: 'assets/sprites/equip/eq_wpn_hell_chain_staff-right.png',
+      },
+      eq_aura_hell_chrono: {
+        slot: 'aura',
+        layer: 4,
+        down: 'assets/sprites/equip/eq_aura_hell_chrono-down.png',
+        up: 'assets/sprites/equip/eq_aura_hell_chrono-up.png',
+        right: 'assets/sprites/equip/eq_aura_hell_chrono-right.png',
+      },
+      eq_aura_hell_flame: {
+        slot: 'aura',
+        layer: 4,
+        down: 'assets/sprites/equip/eq_aura_hell_flame-down.png',
+        up: 'assets/sprites/equip/eq_aura_hell_flame-up.png',
+        right: 'assets/sprites/equip/eq_aura_hell_flame-right.png',
+      },
       eq_wpn_five_power_gun: {
         slot: 'weapon',
         layer: 3,
@@ -365,6 +400,11 @@
       eq_aura_civic_triad: 'assets/sprites/icons/eq_aura_civic_triad.png',
       eq_aura_lightning_orb: 'assets/sprites/icons/eq_aura_lightning_orb.png',
       eq_aura_black_dragon: 'assets/sprites/icons/eq_aura_black_dragon.png',
+      eq_wpn_hell_boomerang: 'assets/sprites/icons/eq_wpn_hell_boomerang.png',
+      eq_wpn_hell_grenade: 'assets/sprites/icons/eq_wpn_hell_grenade.png',
+      eq_wpn_hell_chain_staff: 'assets/sprites/icons/eq_wpn_hell_chain_staff.png',
+      eq_aura_hell_chrono: 'assets/sprites/icons/eq_aura_hell_chrono.png',
+      eq_aura_hell_flame: 'assets/sprites/icons/eq_aura_hell_flame.png',
       eq_wpn_five_power_gun: 'assets/sprites/icons/eq_wpn_five_power_gun.png',
       eq_head_wisdom_crown: 'assets/sprites/icons/eq_head_wisdom_crown.png',
       badge_education: 'assets/sprites/icons/badge_education.png',
@@ -453,6 +493,8 @@
       aura_orbit_black_dragon: 'assets/sprites/fx/aura_orbit_black_dragon.png',
       black_dragon_proj: 'assets/sprites/fx/black_dragon_proj.png',
       lightning_bolt: 'assets/sprites/fx/lightning_bolt.png',
+      aura_hell_chrono: 'assets/sprites/fx/aura_hell_chrono.png',
+      aura_hell_flame: 'assets/sprites/fx/aura_hell_flame.png',
     },
 
     MONSTER_SPRITES: {
@@ -579,6 +621,9 @@
       eq_wpn_order_scale_staff: 'assets/sprites/weapons/wpn_order_scale_staff.png',
       eq_wpn_police_baton: 'assets/sprites/weapons/wpn_police_baton.png',
       eq_wpn_five_power_gun: 'assets/sprites/weapons/wpn_five_power_gun.png',
+      eq_wpn_hell_boomerang: 'assets/sprites/weapons/wpn_hell_boomerang.png',
+      eq_wpn_hell_grenade: 'assets/sprites/weapons/wpn_hell_grenade.png',
+      eq_wpn_hell_chain_staff: 'assets/sprites/weapons/wpn_hell_chain_staff.png',
     },
   };
 })();
