@@ -808,7 +808,7 @@
       src.indexOf('assets/sprites/monsters/boss_') === 0 ||
       src.indexOf('assets/portraits/boss_') === 0
     ) && src.indexOf('?') === -1;
-    return needBust ? (src + '?v=20261221g') : src;
+    return needBust ? (src + '?v=20261221h') : src;
   }
 
   function loadImageCached(src, onReady) {
