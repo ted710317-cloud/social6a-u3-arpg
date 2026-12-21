@@ -225,6 +225,7 @@
     guestAdminList: [],
     guestAdminLoading: false,
     leaderboardTab: 'all',
+    leaderboardClassCode: '',
     leaderboardList: [],
     leaderboardLoading: false,
     accountRecord: null,
@@ -2927,6 +2928,9 @@
     }
     if (type === 'leaderboard') {
       state.leaderboardTab = 'all';
+      state.leaderboardClassCode = (window.U3_SAVE && !window.U3_SAVE.isGuestClass(state.classCode) && state.classCode)
+        ? state.classCode
+        : (state.teacherClassCode || '607');
     }
     const bd = document.getElementById('modalBackdrop');
     if (bd) bd.classList.remove('hidden');
@@ -3387,12 +3391,30 @@
     const myCc = (window.U3_SAVE && !window.U3_SAVE.isGuestClass(state.classCode) && state.classCode)
       ? state.classCode
       : (state.teacherClassCode || '607');
+    const classCounts = {};
+    allList.forEach(function (row) {
+      if (!row.isGuest && row.classCode) {
+        classCounts[row.classCode] = (classCounts[row.classCode] || 0) + 1;
+      }
+    });
+    if (myCc && !classCounts[myCc]) classCounts[myCc] = 0;
+    const classList = Object.keys(classCounts).sort(function (a, b) { return String(a).localeCompare(String(b)); });
+    let activeClass = state.leaderboardClassCode || myCc;
+    if (classList.length && classList.indexOf(activeClass) === -1) activeClass = classList[0];
     const tab = state.leaderboardTab || 'all';
     const filtered = allList.filter(function (row) {
-      if (tab === 'class') return !row.isGuest && row.classCode === myCc;
+      if (tab === 'class') return !row.isGuest && row.classCode === activeClass;
       if (tab === 'guest') return !!row.isGuest;
       return true;
     });
+    const classChipsBarHtml = (tab === 'class' && classList.length > 0)
+      ? ('<div class="teacher-class-chips-bar" style="margin-bottom:10px;"><span class="teacher-chips-label">🏫 選擇班級：</span>' +
+          classList.map(function (cc) {
+            const isAct = cc === activeClass;
+            return '<button type="button" class="teacher-class-chip' + (isAct ? ' is-active' : '') + '" data-lb-class="' + escapeHtml(cc) + '">' + escapeHtml(cc) + ' 班 (' + (classCounts[cc] || 0) + '人)</button>';
+          }).join('') +
+        '</div>')
+      : '';
 
     let myBannerHtml = '';
     if (state.seatNo) {
@@ -3460,9 +3482,10 @@
       '</div>' +
       '<div class="lb-tabs" role="tablist" aria-label="排行榜分頁">' +
         '<button type="button" class="lb-tab ' + (tab === 'all' ? 'is-active' : '') + '" data-lb-tab="all">🌍 跨班＋訪客總榜</button>' +
-        '<button type="button" class="lb-tab ' + (tab === 'class' ? 'is-active' : '') + '" data-lb-tab="class">🏫 本班排行（' + escapeHtml(myCc) + ' 班）</button>' +
+        '<button type="button" class="lb-tab ' + (tab === 'class' ? 'is-active' : '') + '" data-lb-tab="class">🏫 各班排行（' + classList.length + ' 班）</button>' +
         '<button type="button" class="lb-tab ' + (tab === 'guest' ? 'is-active' : '') + '" data-lb-tab="guest">☁️ 訪客榜</button>' +
       '</div>' +
+      classChipsBarHtml +
       myBannerHtml +
       (state.leaderboardLoading && allList.length === 0
         ? '<div style="padding:18px;text-align:center;">⏳ 正在從 Firebase 載入英雄排行榜…</div>'
@@ -8192,6 +8215,10 @@
       else if (id === 'lbRefreshBtn') refreshLeaderboardList();
       else if (target.hasAttribute('data-lb-tab')) {
         state.leaderboardTab = target.getAttribute('data-lb-tab') || 'all';
+        renderModal();
+      } else if (target.hasAttribute('data-lb-class')) {
+        state.leaderboardClassCode = target.getAttribute('data-lb-class') || '607';
+        state.leaderboardTab = 'class';
         renderModal();
       }
       else if (id === 'openGuestAdminBtn') openModal('guestAdmin');
