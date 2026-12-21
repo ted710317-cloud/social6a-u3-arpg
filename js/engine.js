@@ -4688,7 +4688,7 @@
       return { shape: 'circle', range: 1.35, color: '#34D399', accent: '#EAB308' };
     }
     if (hasEquippedSkill('line_order_beam') || wId === 'eq_wpn_order_scale_staff') {
-      return { shape: 'ray', range: 2.35, color: '#F59E0B', accent: '#38BDF8' };
+      return { shape: 'cone', range: 3.0, halfArc: Math.PI / 6, color: '#F59E0B', accent: '#38BDF8' };
     }
     if (hasEquippedSkill('five_power_beam') || wId === 'eq_wpn_five_power_gun') {
       return { shape: 'ray', range: 6.5, color: '#FACC15', accent: '#38BDF8' };
@@ -4902,19 +4902,23 @@
       }
     }
 
-    // 1.6 守序天平杖：前方 2 格直線金藍秩序光束，貫穿直線上的小怪與草叢木箱
+    // 1.6 守序天平杖：前方 3 格 60 度扇形三道金藍秩序光束，貫穿扇形內的小怪與草叢木箱
     if (isOrderStaff) {
-      const beamRange = 2.35;
-      const beamHalfWidth = 0.65;
-      function inOrderBeam(tx, ty) {
+      const coneRange = 3.0;
+      const halfArc = Math.PI / 6;
+      const aimAngle = dirVec.angle;
+      function inOrderCone(tx, ty, extraR) {
         const rx = tx - state.px;
         const ry = ty - state.py;
-        const along = rx * dirVec.dx + ry * dirVec.dy;
-        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
-        return along > 0.2 && along <= beamRange && perp <= beamHalfWidth;
+        const dist = Math.hypot(rx, ry);
+        if (dist < 0.15 || dist > coneRange + (extraR || 0)) return false;
+        let diff = Math.atan2(ry, rx) - aimAngle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        return Math.abs(diff) <= halfArc + 0.06;
       }
       state.zoneProps.forEach(function (p) {
-        if (!p.cut && inOrderBeam(p.x, p.y)) {
+        if (!p.cut && inOrderCone(p.x, p.y, 0.25)) {
           cutPropBySlash(p, now);
         }
       });
@@ -4922,7 +4926,8 @@
       let bestBeamDist = Infinity;
       state.zoneMonsters.forEach(function (m) {
         if (m.defeated) return;
-        if (inOrderBeam(m.x, m.y) || (m.isBoss && inOrderBeam(m.x, m.y))) {
+        const pad = m.isBoss ? 0.65 : 0.35;
+        if (inOrderCone(m.x, m.y, pad)) {
           const d = Math.hypot(m.x - state.px, m.y - state.py);
           if (m.noQuiz) {
             hitMonsterByAttack(m, 0);
@@ -6256,37 +6261,62 @@
       ctx.restore();
     }
 
-    // 9.6 守序天平杖前方 2 格金藍秩序光束
+    // 9.6 守序天平杖前方 3 格 60 度扇形三道金藍秩序光束
     if (state.slashAnim && state.slashAnim.isOrderBeam && nowMs < state.slashAnim.until) {
       const sa3 = state.slashAnim;
       const prog3 = Math.min(1, Math.max(0, (nowMs - sa3.bornMs) / (sa3.until - sa3.bornMs)));
       const cx3 = Math.round((state.px - camX) * DRAW_TILE + DRAW_TILE / 2);
       const cy3 = Math.round((state.py - camY) * DRAW_TILE + DRAW_TILE / 2);
-      const beamLen = DRAW_TILE * 2.35 * Math.min(1, prog3 * 2.2);
-      const ex3 = cx3 + sa3.dx * beamLen;
-      const ey3 = cy3 + sa3.dy * beamLen;
+      const baseAng = Math.atan2(sa3.dy, sa3.dx);
+      const halfArc3 = Math.PI / 6;
+      const curR = DRAW_TILE * 3.0 * Math.min(1, prog3 * 2.2);
+      const fade3 = 1 - prog3;
       ctx.save();
-      ctx.globalAlpha = (1 - prog3) * 0.35;
+
+      // 扇形金藍漸層光幕
+      const grad3 = ctx.createRadialGradient(cx3, cy3, 8, cx3, cy3, Math.max(12, curR));
+      grad3.addColorStop(0, 'rgba(250, 204, 21, 0.36)');
+      grad3.addColorStop(0.65, 'rgba(56, 189, 248, 0.24)');
+      grad3.addColorStop(1, 'rgba(56, 189, 248, 0.04)');
+      ctx.globalAlpha = fade3;
+      ctx.fillStyle = grad3;
+      ctx.beginPath();
+      ctx.moveTo(cx3, cy3);
+      ctx.arc(cx3, cy3, curR, baseAng - halfArc3, baseAng + halfArc3);
+      ctx.closePath();
+      ctx.fill();
+
+      // 兩道秩序弧形光紋
       ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 20;
-      ctx.lineCap = 'round';
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = fade3 * 0.65;
       ctx.beginPath();
-      ctx.moveTo(cx3, cy3);
-      ctx.lineTo(ex3, ey3);
+      ctx.arc(cx3, cy3, curR * 0.62, baseAng - halfArc3, baseAng + halfArc3);
       ctx.stroke();
-      ctx.globalAlpha = 1 - prog3;
-      ctx.strokeStyle = '#F59E0B';
-      ctx.lineWidth = 9;
-      ctx.beginPath();
-      ctx.moveTo(cx3, cy3);
-      ctx.lineTo(ex3, ey3);
-      ctx.stroke();
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = '#FACC15';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(cx3, cy3);
-      ctx.lineTo(ex3, ey3);
+      ctx.arc(cx3, cy3, curR, baseAng - halfArc3, baseAng + halfArc3);
       ctx.stroke();
+
+      // 三道金藍秩序光束（-30° / 0° / +30°）
+      ctx.lineCap = 'round';
+      [-halfArc3, 0, halfArc3].forEach(function (off) {
+        const ang = baseAng + off;
+        const ex3 = cx3 + Math.cos(ang) * curR;
+        const ey3 = cy3 + Math.sin(ang) * curR;
+        ctx.globalAlpha = fade3 * 0.35;
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 18;
+        ctx.beginPath(); ctx.moveTo(cx3, cy3); ctx.lineTo(ex3, ey3); ctx.stroke();
+        ctx.globalAlpha = fade3;
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(cx3, cy3); ctx.lineTo(ex3, ey3); ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(cx3, cy3); ctx.lineTo(ex3, ey3); ctx.stroke();
+      });
       ctx.restore();
     }
 
