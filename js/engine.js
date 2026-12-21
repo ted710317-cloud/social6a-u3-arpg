@@ -305,6 +305,12 @@
     totalCorrect: 0,
     correctStreak: 0,
     lightningCharge: 0,
+    flameStacks: 0,
+    rockShield: false,
+    rockShieldReadyMs: 0,
+    rockQCooldownUntil: 0,
+    natureAuraTickMs: 0,
+    lastActiveSetId: null,
     lightningBurstAnim: null,
     blackFlameAura: null,
     recentQIds: [],
@@ -434,7 +440,9 @@
       const eq = state.equipped[slot] ? getEquipDef(state.equipped[slot]) : null;
       if (eq && eq.atkBonus) eqAtk += Number(eq.atkBonus);
     });
-    return 15 + pAtk * 2 + (state.level - 1) * 3 + eqAtk;
+    let totalAtk = 15 + pAtk * 2 + (state.level - 1) * 3 + eqAtk;
+    if (getActiveSetId() === 'rock' && state.rockShield) totalAtk = Math.round(totalAtk * 1.1);
+    return totalAtk;
   }
 
   function getFocusBonusMs() {
@@ -814,7 +822,7 @@
       src.indexOf('assets/sprites/monsters/boss_') === 0 ||
       src.indexOf('assets/portraits/boss_') === 0
     ) && src.indexOf('?') === -1;
-    return needBust ? (src + '?v=20261221j') : src;
+    return needBust ? (src + '?v=20261221l') : src;
   }
 
   function loadImageCached(src, onReady) {
@@ -857,6 +865,15 @@
       const dirs = art.HERO_DRAGON_BODIES[hk] || {};
       ['down', 'up', 'right'].forEach(function (d) {
         if (dirs[d]) loadImageCached(dirs[d], function () { composeHeroSprites(); });
+      });
+    });
+    Object.keys(art.HERO_SET_BODIES || {}).forEach(function (setId) {
+      const heroes = art.HERO_SET_BODIES[setId] || {};
+      Object.keys(heroes).forEach(function (hk) {
+        const dirs = heroes[hk] || {};
+        ['down', 'up', 'right'].forEach(function (d) {
+          if (dirs[d]) loadImageCached(dirs[d], function () { composeHeroSprites(); });
+        });
       });
     });
     Object.keys(art.EQUIP_LAYERS || {}).forEach(function (eqId) {
@@ -940,6 +957,217 @@
   }
   function hasBlackDragonSkill() {
     return hasEquippedSkill('black_dragon_wave') || state.equipped.aura === 'eq_aura_black_dragon';
+  }
+
+  // ===== 四元素傳說套裝（2026-12-21 新增）：烈焰/森羅/滄瀾/磐石 =====
+  const SET_DEFS = {
+    flame: { name: '烈焰套裝', weapon: 'eq_wpn_flame_sword', cape: 'eq_cape_flame_armor', head: 'eq_head_flame_crown', aura: 'eq_aura_flame' },
+    nature: { name: '森羅套裝', weapon: 'eq_wpn_vine_chain', cape: 'eq_cape_nature_armor', head: 'eq_head_nature_crown', aura: 'eq_aura_nature' },
+    water: { name: '滄瀾套裝', weapon: 'eq_wpn_tide_spear', cape: 'eq_cape_water_armor', head: 'eq_head_water_crown', aura: 'eq_aura_water' },
+    rock: { name: '磐石套裝', weapon: 'eq_wpn_rock_guandao', cape: 'eq_cape_rock_armor', head: 'eq_head_rock_crown', aura: 'eq_aura_rock' }
+  };
+
+  function getActiveSetId() {
+    const ids = Object.keys(SET_DEFS);
+    for (let i = 0; i < ids.length; i += 1) {
+      const sd = SET_DEFS[ids[i]];
+      if (state.equipped.weapon === sd.weapon && state.equipped.cape === sd.cape && state.equipped.head === sd.head && state.equipped.aura === sd.aura) return ids[i];
+    }
+    return null;
+  }
+
+  function hasFlameSwordSkill() { return hasEquippedSkill('flame_sword') || state.equipped.weapon === 'eq_wpn_flame_sword'; }
+  function hasVineChainSkill() { return hasEquippedSkill('vine_chain') || state.equipped.weapon === 'eq_wpn_vine_chain'; }
+  function hasTideSpearSkill() { return hasEquippedSkill('tide_spear') || state.equipped.weapon === 'eq_wpn_tide_spear'; }
+  function hasRockGuandaoSkill() { return hasEquippedSkill('rock_guandao') || state.equipped.weapon === 'eq_wpn_rock_guandao'; }
+  function hasFlameAuraSkill() { return hasEquippedSkill('flame_aura') || state.equipped.aura === 'eq_aura_flame'; }
+  function hasNatureAuraSkill() { return hasEquippedSkill('nature_aura') || state.equipped.aura === 'eq_aura_nature'; }
+  function hasWaterAuraSkill() { return hasEquippedSkill('water_aura') || state.equipped.aura === 'eq_aura_water'; }
+  function hasRockAuraSkill() { return hasEquippedSkill('rock_aura') || state.equipped.aura === 'eq_aura_rock'; }
+  function hasNatureCrownSkill() { return hasEquippedSkill('nature_crown_heal') || state.equipped.head === 'eq_head_nature_crown'; }
+
+  function getFlameStackCap() { return getActiveSetId() === 'flame' ? 8 : 5; }
+  function getVineStunMs() { return getActiveSetId() === 'nature' ? 2000 : 1000; }
+
+  // 套裝完成/解除提示（裝備變更後呼叫）
+  function maybeToastSetChange() {
+    const cur = getActiveSetId();
+    if (cur !== state.lastActiveSetId) {
+      if (cur) showToast('✨ 【' + SET_DEFS[cur].name + '】四件穿滿！套裝加成與專屬外觀已啟動！');
+      else if (state.lastActiveSetId) showToast('套裝已解除：' + SET_DEFS[state.lastActiveSetId].name + '加成與外觀回復。');
+      state.lastActiveSetId = cur;
+    }
+  }
+
+  // 岩石護盾：吸收一次傷害（回傳 true 表示已吸收；魔王傷害需磐石套裝加成）
+  function tryConsumeRockShield(isBossHit) {
+    if (!hasRockAuraSkill() || !state.rockShield) return false;
+    if (isBossHit && getActiveSetId() !== 'rock') return false;
+    state.rockShield = false;
+    state.rockShieldReadyMs = performance.now() + 12000;
+    AudioEngine.playShieldBlock();
+    spawnFloatText(state.px, state.py - 0.85, '🪨 岩石護盾吸收！', '#FDE68A');
+    return true;
+  }
+
+  // 套裝光環定期效果：岩石護盾生成（12 秒）、藤蔓纏繞（4 秒）
+  function tickSetAuras(nowMs) {
+    if (hasRockAuraSkill()) {
+      if (!state.rockShield) {
+        if (!state.rockShieldReadyMs) state.rockShieldReadyMs = nowMs + 3000;
+        if (nowMs >= state.rockShieldReadyMs) {
+          state.rockShield = true;
+          spawnFloatText(state.px, state.py - 0.85, '🪨 岩石護盾生成！', '#FDE68A');
+          AudioEngine.playShieldBlock();
+        }
+      }
+    } else if (state.rockShield) {
+      state.rockShield = false;
+      state.rockShieldReadyMs = 0;
+    }
+    if (hasNatureAuraSkill() && nowMs - (state.natureAuraTickMs || 0) >= 4000) {
+      state.natureAuraTickMs = nowMs;
+      let nearest = null;
+      let bestD = Infinity;
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        const d = Math.hypot(m.x - state.px, m.y - state.py);
+        if (d <= 2.2 && d < bestD) { bestD = d; nearest = m; }
+      });
+      if (nearest) {
+        if (nearest.isBoss) {
+          nearest.slowUntil = nowMs + 1000;
+          spawnFloatText(nearest.x, nearest.y - 0.65, '🌿 藤蔓緩速!', '#86EFAC');
+        } else {
+          nearest.stunUntil = nowMs + getVineStunMs();
+          spawnFloatText(nearest.x, nearest.y - 0.65, '🌿 藤蔓纏繞定身!', '#86EFAC');
+        }
+      }
+    }
+  }
+
+  // 烈焰光環：答對時火焰爆發（2.5 格內免答題小怪受傷、答題怪震懾；魔王不吃此爆發）
+  function onFlameAuraCorrectAnswer(nowMs) {
+    if (!hasFlameAuraSkill()) return;
+    const mobDmg = Math.max(1, Math.round(getBaseAtk() * 0.4));
+    let hitCount = 0;
+    (state.zoneMonsters || []).forEach(function (m) {
+      if (m.defeated || m.isBoss) return;
+      const dist = Math.hypot(m.x - state.px, m.y - state.py);
+      if (dist > 2.5) return;
+      if (m.noQuiz) {
+        applyDamageAndKnockbackToMonster(m, mobDmg, false, '🔥');
+        hitCount += 1;
+      } else {
+        m.stunUntil = nowMs + 800;
+        spawnFloatText(m.x, m.y - 0.65, '🔥 火焰震懾!', '#FDBA74');
+        hitCount += 1;
+      }
+    });
+    if (hitCount > 0) spawnFloatText(state.px, state.py - 1.15, '🔥 烈焰爆發！', '#FB923C');
+  }
+
+  // 套裝武器聚氣必殺（Q）：回傳武器種類或 null
+  function getSetWeaponQKind() {
+    if (hasFlameSwordSkill()) return 'flame';
+    if (hasVineChainSkill()) return 'nature';
+    if (hasTideSpearSkill()) return 'water';
+    if (hasRockGuandaoSkill()) return 'rock';
+    return null;
+  }
+
+  // 套裝 Q 對魔王的傷害：沿用「每隻魔王限 1 次聚氣重創＋保留 1 HP＋護盾中無效」規則
+  function applySetQBossDamage(m, dmg, label) {
+    if (getBossShieldStatus(m).shielded) { handleBlockedBossShield(m); return; }
+    if (state.bossBurstUsedIds[m.def.id]) {
+      spawnFloatText(m.x, m.y - 0.85, '⚡ 本戰已用過聚氣必殺', '#38BDF8');
+      return;
+    }
+    state.bossBurstUsedIds[m.def.id] = true;
+    const actual = Math.min(dmg, Math.max(0, Math.floor(m.hp) - 1));
+    if (actual > 0) applyDamageAndKnockbackToMonster(m, actual, true, label);
+    else spawnFloatText(m.x, m.y - 0.85, '🛡️ 殘血 1 HP！須答題終結', '#FDE68A');
+  }
+
+  function executeSetWeaponQ(kind, now) {
+    const dirVec = {
+      up: { dx: 0, dy: -1 }, down: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 }
+    }[state.dir] || { dx: 0, dy: 1 };
+    const baseAtk = getBaseAtk();
+    if (Array.isArray(state.enemyProjectiles)) {
+      state.enemyProjectiles = state.enemyProjectiles.filter(function (pr) {
+        return Math.hypot(pr.x - state.px, pr.y - state.py) > 3.8;
+      });
+    }
+    function inFront(m, range, halfW) {
+      const rx = m.x - state.px; const ry = m.y - state.py;
+      const along = rx * dirVec.dx + ry * dirVec.dy;
+      const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+      const pad = m.isBoss ? 0.65 : 0.35;
+      return along > 0.2 && along <= range + pad && perp <= halfW + pad;
+    }
+    function pushMonster(m, dist) {
+      const pushX = m.x + dirVec.dx * dist;
+      const pushY = m.y + dirVec.dy * dist;
+      if (window.U3_MAPS && window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(pushX), Math.round(pushY))) { m.x = pushX; m.y = pushY; }
+    }
+    if (kind === 'flame') {
+      const range = 6.0;
+      state.zoneProps.forEach(function (p) {
+        if (p.cut) return;
+        const rx = p.x - state.px; const ry = p.y - state.py;
+        const along = rx * dirVec.dx + ry * dirVec.dy;
+        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+        if (along > 0.2 && along <= range && perp <= 0.9) cutPropBySlash(p, now);
+      });
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated || !inFront(m, range, 0.7)) return;
+        if (m.isBoss) applySetQBossDamage(m, 40, '🔥 火焰劍氣');
+        else if (m.noQuiz) applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 1.2)), true, '🔥');
+        else { m.stunUntil = now + 1000; spawnFloatText(m.x, m.y - 0.65, '🔥 火焰震懾!', '#FDBA74'); }
+      });
+      showToast('🔥 焚天劍・火焰劍氣！');
+    } else if (kind === 'nature') {
+      const stunMs = getActiveSetId() === 'nature' ? 3000 : 2000;
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        const dist = Math.hypot(m.x - state.px, m.y - state.py);
+        if (dist > 3.5) return;
+        if (m.isBoss) { applySetQBossDamage(m, 30, '🌿 藤蔓鎖鏈'); if (!m.defeated) m.slowUntil = now + 2000; }
+        else if (m.noQuiz) applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 0.8)), false, '🌿');
+        else { m.stunUntil = now + stunMs; spawnFloatText(m.x, m.y - 0.65, '🌿 藤蔓纏繞定身!', '#86EFAC'); }
+      });
+      showToast('🌿 森羅鎖鏈・藤蔓纏繞！');
+    } else if (kind === 'water') {
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated || !inFront(m, 4.0, 1.0)) return;
+        if (m.isBoss) applySetQBossDamage(m, 30, '💧 水流衝擊');
+        else if (m.noQuiz) {
+          applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 1.0)), false, '💧');
+          if (!m.defeated) pushMonster(m, 1.2);
+        } else {
+          m.slowUntil = now + 2500;
+          pushMonster(m, 1.0);
+          spawnFloatText(m.x, m.y - 0.65, '💧 水流擊退!', '#7DD3FC');
+        }
+      });
+      showToast('💧 滄瀾槍・水流衝擊！');
+    } else if (kind === 'rock') {
+      state.rockQCooldownUntil = now + 6000;
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        const dist = Math.hypot(m.x - state.px, m.y - state.py);
+        if (dist > 3.5) return;
+        if (m.isBoss) applySetQBossDamage(m, 50, '🪨 裂地衝擊波');
+        else if (m.noQuiz) applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 1.0)), true, '🪨');
+        else { m.stunUntil = now + 1500; spawnFloatText(m.x, m.y - 0.65, '🪨 裂地震懾!', '#FDE68A'); }
+      });
+      if (hasRockAuraSkill()) {
+        state.rockShield = true;
+        spawnFloatText(state.px, state.py - 0.85, '🪨 岩石護盾生成！', '#FDE68A');
+      }
+      showToast('🪨 磐石關刀・裂地衝擊波！');
+    }
   }
   function hasHellChronoSkill() {
     return hasEquippedSkill('hell_chrono_aura') || state.equipped.aura === 'eq_aura_hell_chrono';
@@ -1153,6 +1381,56 @@
         ctx.restore();
       }
     }
+    // 四元素套裝光環環繞
+    const setAuraDefs = [
+      { has: hasFlameAuraSkill(), fxKey: 'aura_orbit_flame', color: '#F97316', count: 3, radius: 0.5, speed: 0.0048, size: 34 },
+      { has: hasNatureAuraSkill(), fxKey: 'aura_orbit_vine', color: '#22C55E', count: 3, radius: 0.48, speed: 0.0026, size: 32 },
+      { has: hasWaterAuraSkill(), fxKey: 'aura_orbit_water', color: '#38BDF8', count: 3, radius: 0.48, speed: 0.0034, size: 32 },
+      { has: hasRockAuraSkill(), fxKey: 'aura_orbit_rock', color: '#D97706', count: 3, radius: 0.5, speed: 0.0022, size: 30 }
+    ];
+    setAuraDefs.forEach(function (ad) {
+      if (!ad.has) return;
+      for (let ai = 0; ai < ad.count; ai += 1) {
+        const ang = nowMs * ad.speed + (ai * Math.PI * 2) / ad.count;
+        const sinV = Math.sin(ang);
+        if ((sinV >= 0) !== frontLayer) continue;
+        const depth = sinV * 0.5 + 0.5;
+        const scale = 0.8 + depth * 0.32;
+        const bx = cx + Math.cos(ang) * drawSize * ad.radius;
+        const by = cy + sinV * drawSize * 0.18 - 4;
+        const size = ad.size * scale;
+        ctx.save();
+        ctx.globalAlpha = 0.85 + depth * 0.15;
+        ctx.shadowColor = ad.color;
+        ctx.shadowBlur = 10;
+        ctx.translate(bx, by);
+        const img = getLoadedImg(fx[ad.fxKey]);
+        if (img) ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        else { ctx.fillStyle = ad.color; ctx.beginPath(); ctx.arc(0, 0, size * 0.35, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      }
+      if (ad.fxKey === 'aura_orbit_flame' && frontLayer && (state.flameStacks || 0) > 0) {
+        ctx.save();
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FDBA74';
+        ctx.strokeStyle = 'rgba(124,45,18,0.9)';
+        ctx.lineWidth = 3;
+        const label = '🔥×' + state.flameStacks;
+        ctx.strokeText(label, cx, cy - drawSize * 0.62);
+        ctx.fillText(label, cx, cy - drawSize * 0.62);
+        ctx.restore();
+      }
+      if (ad.fxKey === 'aura_orbit_rock' && frontLayer && state.rockShield) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253,230,138,0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + drawSize * 0.05, drawSize * 0.42, drawSize * 0.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
     if (hasHellFlameSkill()) {
       for (let fi = 0; fi < 2; fi += 1) {
         const ang = nowMs * 0.0042 + fi * Math.PI;
@@ -1182,7 +1460,9 @@
     const art = getArt();
     const size = Number(art.SPRITE_SIZE || 192);
     const heroId = state.started ? state.heroBuild.heroId : state.draftHeroId;
-    const useDragonSkin = state.equipped.cape === 'eq_cape_dragon_armor';
+    const activeSetId = getActiveSetId();
+    const setBodyDirs = (activeSetId && art.HERO_SET_BODIES && art.HERO_SET_BODIES[activeSetId] && art.HERO_SET_BODIES[activeSetId][heroId]) || null;
+    const useDragonSkin = !setBodyDirs && state.equipped.cape === 'eq_cape_dragon_armor';
     const bodyDirs = (art.HERO_BODIES && art.HERO_BODIES[heroId]) || {};
     const useNoCapeBody = !useDragonSkin && !!state.equipped.cape && !!(art.HERO_NOCAPE_BODIES && art.HERO_NOCAPE_BODIES[heroId]);
     const noCapeBodyDirs = useNoCapeBody ? art.HERO_NOCAPE_BODIES[heroId] : null;
@@ -1196,20 +1476,21 @@
       const ctx = cvs.getContext('2d');
       ctx.clearRect(0, 0, size, size);
 
-      const capeCfg = (!useDragonSkin && state.equipped.cape) ? eqLayers[state.equipped.cape] : null;
+      const setBodyImg = setBodyDirs ? getLoadedImg(setBodyDirs[dir]) : null;
+      const capeCfg = (!setBodyImg && !useDragonSkin && state.equipped.cape) ? eqLayers[state.equipped.cape] : null;
       const capeImg = capeCfg ? getLoadedImg(capeCfg[dir]) : null;
       const capeFrontKey = dir === 'down' ? 'frontDown' : (dir === 'right' ? 'frontRight' : '');
       const capeFrontImg = (capeCfg && capeFrontKey && capeCfg[capeFrontKey]) ? getLoadedImg(capeCfg[capeFrontKey]) : null;
       const dragonBodyImg = dragonBodyDirs ? getLoadedImg(dragonBodyDirs[dir]) : null;
       const noCapeBodyImg = noCapeBodyDirs ? getLoadedImg(noCapeBodyDirs[dir]) : null;
-      const bodyImg = dragonBodyImg || noCapeBodyImg || getLoadedImg(bodyDirs[dir]);
+      const bodyImg = setBodyImg || dragonBodyImg || noCapeBodyImg || getLoadedImg(bodyDirs[dir]);
       const headLayerKey = (state.equipped.head === 'eq_head_dragon_helm' && heroId === 'girl' && eqLayers.eq_head_dragon_helm_pink)
         ? 'eq_head_dragon_helm_pink'
         : state.equipped.head;
-      const headImg = headLayerKey && eqLayers[headLayerKey] ? getLoadedImg(eqLayers[headLayerKey][dir]) : null;
-      const wpnImg = state.equipped.weapon && eqLayers[state.equipped.weapon] ? getLoadedImg(eqLayers[state.equipped.weapon][dir]) : null;
+      const headImg = (!setBodyImg && headLayerKey && eqLayers[headLayerKey]) ? getLoadedImg(eqLayers[headLayerKey][dir]) : null;
+      const wpnImg = (!setBodyImg && state.equipped.weapon && eqLayers[state.equipped.weapon]) ? getLoadedImg(eqLayers[state.equipped.weapon][dir]) : null;
       const offImg = state.equipped.offhand && eqLayers[state.equipped.offhand] ? getLoadedImg(eqLayers[state.equipped.offhand][dir]) : null;
-      const auraImg = state.equipped.aura && eqLayers[state.equipped.aura] ? getLoadedImg(eqLayers[state.equipped.aura][dir]) : null;
+      const auraImg = (!setBodyImg && state.equipped.aura && eqLayers[state.equipped.aura]) ? getLoadedImg(eqLayers[state.equipped.aura][dir]) : null;
 
       if (dir !== 'up' && capeImg) ctx.drawImage(capeImg, 0, 0, size, size);
       if (bodyImg) ctx.drawImage(bodyImg, 0, 0, size, size);
@@ -1489,9 +1770,15 @@
     state.magic = 0;
     state.bossBurstUsedIds = {};
     state.correctStreak = 0;
+    state.flameStacks = 0;
+    state.rockShield = false;
+    state.rockShieldReadyMs = 0;
+    state.rockQCooldownUntil = 0;
+    state.natureAuraTickMs = 0;
     state.recentQIds = [];
     state.heroEquipped = normalizeHeroEquippedMap(p.heroEquipped, p.equipped, state.heroBuild.heroId);
     syncActiveHeroEquippedRef();
+    state.lastActiveSetId = getActiveSetId();
     state.hp = Math.min(getMaxHp(), Math.max(10, Number(p.hp || getMaxHp())));
     state.coins = Math.max(0, Number(p.coins || 0));
     state.zoneId = (window.U3_MAPS && window.U3_MAPS.ZONES[p.zone]) ? p.zone : 'zone_1_energy';
@@ -2850,6 +3137,22 @@
       if (hasEquippedSkill('wisdom_crown') || state.equipped.head === 'eq_head_wisdom_crown') {
         dmg = Math.round(dmg * 1.1);
       }
+      // 焚天劍：連續答對累積火焰層數，每層答對傷害 +5%（答錯火焰熄滅）
+      if (hasFlameSwordSkill()) {
+        state.flameStacks = Math.min(getFlameStackCap(), (state.flameStacks || 0) + 1);
+        dmg = Math.round(dmg * (1 + 0.05 * state.flameStacks));
+        spawnFloatText(state.px, state.py - 1.15, '🔥 火焰 ' + state.flameStacks + '/' + getFlameStackCap() + ' 層', '#FB923C');
+      }
+      // 森羅冠：答對 20% 機率回復 10 HP
+      if (hasNatureCrownSkill() && Math.random() < 0.2) {
+        state.hp = Math.min(getMaxHp(), state.hp + 10);
+        spawnFloatText(state.px, state.py - 0.85, '🌿 森羅冠回復 +10 ❤️', '#86EFAC');
+      }
+      // 森羅套裝加成：連續答對 3 題回復 1 顆愛心
+      if (getActiveSetId() === 'nature' && state.correctStreak > 0 && state.correctStreak % 3 === 0) {
+        state.hp = Math.min(getMaxHp(), state.hp + 20);
+        showToast('🌿 【森羅套裝】連對 3 題，回復 1 顆愛心！');
+      }
 
       if ((hasEquippedSkill('streak_heal') || state.equipped.aura === 'eq_aura_drone') && state.correctStreak > 0 && state.correctStreak % 5 === 0) {
         state.hp = Math.min(getMaxHp(), state.hp + 20);
@@ -2867,6 +3170,21 @@
         if (vp) { vp.classList.remove('is-shaking'); void vp.offsetWidth; vp.classList.add('is-shaking'); }
       }
       applyDamageAndKnockbackToMonster(mon, dmg, isCrit, tag);
+      // 森羅鎖鏈：命中使怪物定身（套裝加成延長）
+      if (hasVineChainSkill() && mon && !mon.defeated && !mon.isBoss) {
+        mon.stunUntil = performance.now() + getVineStunMs();
+        spawnFloatText(mon.x, mon.y - 0.65, '🌿 藤蔓纏繞定身!', '#86EFAC');
+      }
+      // 烈焰套裝加成：火焰滿層答對觸發火焰爆發重創魔王（保留 1 HP，終結仍須答題）
+      if (getActiveSetId() === 'flame' && mon && mon.isBoss && !mon.defeated && (state.flameStacks || 0) >= getFlameStackCap()) {
+        const burstDmg = Math.min(Math.max(1, Math.round(getBaseAtk() * 0.6)), Math.max(0, Math.floor(mon.hp) - 1));
+        if (burstDmg > 0) {
+          applyDamageAndKnockbackToMonster(mon, burstDmg, true, '🔥 火焰爆發');
+          showToast('🔥 【烈焰套裝】火焰滿層爆發！重創魔王 -' + burstDmg + ' HP！');
+        }
+        state.flameStacks = 0;
+      }
+      onFlameAuraCorrectAnswer(performance.now());
       onLightningCorrectAnswer();
       if (mon && mon.isBoss && mon.hp > 0) {
         showToast('⚔️ Boss 還剩 ' + Math.ceil(mon.hp) + ' HP！繼續攻擊或再進戰挑戰！');
@@ -2881,13 +3199,25 @@
       state.questionStats[q.id] = st;
       AudioEngine.playWrong();
 
+      state.flameStacks = 0;
       let monDmg = getWrongAnswerDamage(b.monObj);
       let shieldMsg = '';
       if (b.shieldReady) {
         b.shieldReady = false;
         monDmg = 0;
         shieldMsg = (hasEquippedSkill('equality_guard') || state.equipped.offhand === 'eq_off_equality_shield') ? '🛡️ 【憲法平權聖盾・平等守護】成功擋下反擊！' : '🛡️ 【雙重驗證六角護盾】成功擋下反擊！';
+      } else if (tryConsumeRockShield(!!(b.monObj && b.monObj.isBoss))) {
+        monDmg = 0;
+        shieldMsg = '🪨 【岩石護盾】成功吸收反擊傷害！';
       } else {
+        // 水流光環：答錯水幕減傷 25%；滄瀾套裝加成：魔王反擊減半
+        if (getActiveSetId() === 'water' && b.monObj && b.monObj.isBoss) {
+          monDmg = Math.max(1, Math.round(monDmg * 0.5));
+          shieldMsg = '💧 【滄瀾套裝・水幕守護】魔王反擊傷害減半！';
+        } else if (hasWaterAuraSkill()) {
+          monDmg = Math.max(1, Math.round(monDmg * 0.75));
+          shieldMsg = '💧 【水流光環・水幕守護】反擊傷害減少 25%！';
+        }
         state.hp = Math.max(0, state.hp - monDmg);
       }
 
@@ -3207,6 +3537,22 @@
     }
   }
 
+  function buildSetStatusHtml() {
+    const active = getActiveSetId();
+    if (active) {
+      return '<div style="font-size:0.8rem;color:#FDE68A;margin-top:4px;">✨ 【' + SET_DEFS[active].name + '】套裝加成啟動中！</div>';
+    }
+    const parts = [];
+    Object.keys(SET_DEFS).forEach(function (sid) {
+      const sd = SET_DEFS[sid];
+      let n = 0;
+      ['weapon', 'cape', 'head', 'aura'].forEach(function (slot) { if (state.equipped[slot] === sd[slot]) n += 1; });
+      if (n > 0) parts.push(sd.name + ' ' + n + '/4');
+    });
+    if (!parts.length) return '';
+    return '<div style="font-size:0.8rem;color:#BAE6FD;margin-top:4px;">🧩 套裝進度：' + parts.join('、') + '（四件穿滿啟動加成與專屬外觀）</div>';
+  }
+
   function renderModal() {
     const content = document.getElementById('modalContent');
     if (!content || !state.modalType) return;
@@ -3272,6 +3618,7 @@
             '<canvas id="shopPreviewCanvas" class="paperdoll-preview-canvas" width="192" height="192"></canvas>' +
             '<div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(getHeroDef(activeHeroId).name) + ' · Lv.' + state.level + '</div>' +
             '<div style="font-size:0.82rem;">🪙 金幣：<strong>' + state.coins + '</strong><br>⚔️ 基礎攻擊：<strong>' + getBaseAtk() + '</strong></div>' +
+            buildSetStatusHtml() +
           '</div>' +
           '<div class="equip-grid">' + cardsHtml + '</div>' +
         '</div>';
@@ -3804,6 +4151,11 @@
     if (hasEquippedSkill('patrol_guard') || state.equipped.cape === 'eq_cape_police_uniform') hitDmg = Math.round(hitDmg * 0.7);
     if (hasPoliceSet()) hitDmg = Math.round(hitDmg * 0.8);
     hitDmg = Math.max(1, hitDmg);
+    if (tryConsumeRockShield(!!isBoss)) {
+      state.invulnUntil = nowMs + 1500;
+      updateHud();
+      return true;
+    }
     state.invulnUntil = nowMs + 1500;
     state.hp = Math.max(0, state.hp - hitDmg);
     AudioEngine.playHurt();
@@ -3865,6 +4217,7 @@
     if (!state.started || state.openingVideoOpen || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
     ensureHeroUnstuck();
     tryTriggerLightningBurst(nowMs);
+    tickSetAuras(nowMs);
     if (state.magicBurstAnim && !state.magicBurstAnim.impacted && nowMs >= state.magicBurstAnim.burstMs) {
       executeMagicBurstImpact(state.magicBurstAnim, nowMs);
     }
@@ -5270,8 +5623,16 @@
     const isHellBoomerang = hasEquippedSkill('hell_boomerang') || wId === 'eq_wpn_hell_boomerang';
     const isHellGrenade = hasEquippedSkill('hell_grenade') || wId === 'eq_wpn_hell_grenade';
     const isHellChainStaff = hasEquippedSkill('hell_chain_lightning') || wId === 'eq_wpn_hell_chain_staff';
+    const isFlameSword = hasFlameSwordSkill();
+    const isVineChain = hasVineChainSkill();
+    const isTideSpear = hasTideSpearSkill();
+    const isRockGuandao = hasRockGuandaoSkill();
+    if (isRockGuandao) {
+      if (now - (state.rockSlashMs || 0) < 380) return;
+      state.rockSlashMs = now;
+    }
     const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
-    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff' || wId === 'eq_wpn_order_scale_staff' || wId === 'eq_wpn_police_baton' || wId === 'eq_wpn_five_power_gun' || wId === 'eq_wpn_hell_boomerang' || wId === 'eq_wpn_hell_grenade' || wId === 'eq_wpn_hell_chain_staff') ? wId : 'starter');
+    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff' || wId === 'eq_wpn_order_scale_staff' || wId === 'eq_wpn_police_baton' || wId === 'eq_wpn_five_power_gun' || wId === 'eq_wpn_hell_boomerang' || wId === 'eq_wpn_hell_grenade' || wId === 'eq_wpn_hell_chain_staff' || wId === 'eq_wpn_flame_sword' || wId === 'eq_wpn_vine_chain' || wId === 'eq_wpn_tide_spear' || wId === 'eq_wpn_rock_guandao') ? wId : 'starter');
     const colorMap = {
       eq_wpn_ai_saber: '#38BDF8',
       eq_wpn_wave_blade: '#10B981',
@@ -5291,6 +5652,10 @@
       eq_wpn_hell_boomerang: '#10B981',
       eq_wpn_hell_grenade: '#22C55E',
       eq_wpn_hell_chain_staff: '#FACC15',
+      eq_wpn_flame_sword: '#F97316',
+      eq_wpn_vine_chain: '#22C55E',
+      eq_wpn_tide_spear: '#38BDF8',
+      eq_wpn_rock_guandao: '#D97706',
       starter: '#FACC15'
     };
     const color = colorMap[weaponKey] || '#FACC15';
@@ -5475,8 +5840,95 @@
       }
     }
 
+    // 1.9 森羅鎖鏈：前方 3.5 格藤蔓鎖鏈，命中定身
+    if (isVineChain) {
+      const chainRange = 3.5;
+      function inChainLine(tx, ty, extraR) {
+        const rx = tx - state.px; const ry = ty - state.py;
+        const along = rx * dirVec.dx + ry * dirVec.dy;
+        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+        return along > 0.15 && along <= chainRange + (extraR || 0) && perp <= 0.55 + (extraR || 0);
+      }
+      state.zoneProps.forEach(function (p) {
+        if (!p.cut && inChainLine(p.x, p.y, 0.2)) cutPropBySlash(p, now);
+      });
+      let chainHitQuiz = null;
+      let bestChainDist = Infinity;
+      state.zoneMonsters.forEach(function (m) {
+        if (m.defeated) return;
+        const pad = m.isBoss ? 0.65 : 0.35;
+        if (!inChainLine(m.x, m.y, pad)) return;
+        const d = Math.hypot(m.x - state.px, m.y - state.py);
+        if (m.noQuiz) {
+          hitMonsterByAttack(m, 2);
+          if (!m.defeated) { m.stunUntil = performance.now() + getVineStunMs(); spawnFloatText(m.x, m.y - 0.65, '🌿 藤蔓纏繞定身!', '#86EFAC'); }
+        } else if (d < bestChainDist) { bestChainDist = d; chainHitQuiz = m; }
+      });
+      if (chainHitQuiz && !state.battle) {
+        hitMonsterByAttack(chainHitQuiz, 0);
+        if (state.battle) return;
+      }
+    }
+
+    // 1.10 滄瀾槍：前方直線水流貫穿（套裝加成射程增加）
+    if (isTideSpear) {
+      const spearRange = getActiveSetId() === 'water' ? 6.5 : 5.0;
+      function inSpearBeam(tx, ty, extraR) {
+        const rx = tx - state.px; const ry = ty - state.py;
+        const along = rx * dirVec.dx + ry * dirVec.dy;
+        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+        return along > 0.15 && along <= spearRange + (extraR || 0) && perp <= 0.6 + (extraR || 0);
+      }
+      state.zoneProps.forEach(function (p) {
+        if (!p.cut && inSpearBeam(p.x, p.y, 0.2)) cutPropBySlash(p, now);
+      });
+      let spearHitQuiz = null;
+      let bestSpearDist = Infinity;
+      state.zoneMonsters.forEach(function (m) {
+        if (m.defeated) return;
+        const pad = m.isBoss ? 0.65 : 0.35;
+        if (!inSpearBeam(m.x, m.y, pad)) return;
+        const d = Math.hypot(m.x - state.px, m.y - state.py);
+        if (m.noQuiz) hitMonsterByAttack(m, 2);
+        else if (d < bestSpearDist) { bestSpearDist = d; spearHitQuiz = m; }
+      });
+      if (spearHitQuiz && !state.battle) {
+        hitMonsterByAttack(spearHitQuiz, 0);
+        if (state.battle) return;
+      }
+    }
+
+    // 1.11 磐石關刀：前方大範圍橫掃（揮砍間隔較長）
+    if (isRockGuandao) {
+      const sweepRange = 1.7;
+      const sweepHalfWidth = 1.15;
+      function inSweep(tx, ty, extraR) {
+        const rx = tx - state.px; const ry = ty - state.py;
+        const along = rx * dirVec.dx + ry * dirVec.dy;
+        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+        return along > 0.1 && along <= sweepRange + (extraR || 0) && perp <= sweepHalfWidth + (extraR || 0);
+      }
+      state.zoneProps.forEach(function (p) {
+        if (!p.cut && inSweep(p.x, p.y, 0.2)) cutPropBySlash(p, now);
+      });
+      let sweepHitQuiz = null;
+      let bestSweepDist = Infinity;
+      state.zoneMonsters.forEach(function (m) {
+        if (m.defeated) return;
+        const pad = m.isBoss ? 0.65 : 0.35;
+        if (!inSweep(m.x, m.y, pad)) return;
+        const d = Math.hypot(m.x - state.px, m.y - state.py);
+        if (m.noQuiz) hitMonsterByAttack(m, 4);
+        else if (d < bestSweepDist) { bestSweepDist = d; sweepHitQuiz = m; }
+      });
+      if (sweepHitQuiz && !state.battle) {
+        hitMonsterByAttack(sweepHitQuiz, 4);
+        if (state.battle) return;
+      }
+    }
+
     // 2. 近戰砍中巡邏怪物／Boss（免答題怪直接揮砍扣血＋擊退；答題怪觸發 QUIZ_FREEZE）
-    if (!isEarthStaff && !isOrderStaff && !isFiveGun && !isPoliceBaton && !isHellBoomerang && !isHellGrenade && !isHellChainStaff) {
+    if (!isEarthStaff && !isOrderStaff && !isFiveGun && !isPoliceBaton && !isHellBoomerang && !isHellGrenade && !isHellChainStaff && !isVineChain && !isTideSpear && !isRockGuandao) {
       const hitMon = state.zoneMonsters.find(function (m) {
         if (m.defeated) return false;
         return Math.hypot(m.x - slashX, m.y - slashY) <= getMonsterMeleeRadius(m);
@@ -5606,6 +6058,18 @@
           bornMs: now
         });
       });
+    } else if (isFlameSword) {
+      state.projectiles.push({
+        x: state.px + dirVec.dx * 0.65,
+        y: state.py + dirVec.dy * 0.65,
+        vx: dirVec.dx * 11.0,
+        vy: dirVec.dy * 11.0,
+        angle: dirVec.angle,
+        kind: 'fire',
+        color: '#F97316',
+        distLeft: 4.5,
+        bornMs: now
+      });
     } else if (isDragonSword || isBow || isFireWand || isIceWand || isWaveBlade || isStarWand || isBambooBrush) {
       let projCfg = null;
       if (isDragonSword) projCfg = { kind: 'dragon_flame', speed: 11.5, dist: 6.0, color: '#EF4444' };
@@ -5647,6 +6111,10 @@
 
   function triggerMagicBurst() {
     if (!state.started || state.battle || state.modalType || state.dialog || state.activeLandmark || state.worldIntroActive || state.unit4PortalOpen) return;
+    if (hasRockGuandaoSkill() && performance.now() < (state.rockQCooldownUntil || 0)) {
+      showToast('🪨 磐石關刀必殺冷卻中（裂地衝擊波威力大，冷卻較長）…');
+      return;
+    }
     if ((state.magic || 0) < 100) {
       showToast('⚡ 聚氣尚在累積中（目前 ' + Math.floor(state.magic || 0) + '%），答對 5 題或擊倒小怪（3 隻＝1 題）集滿 100% 即可施放！');
       return;
@@ -5685,6 +6153,13 @@
     AudioEngine.playMagicBurst();
     if (hasBlackDragonSkill()) {
       executeBlackDragonWave(now);
+      updateHud();
+      saveProgress(false);
+      return;
+    }
+    const setQKind = getSetWeaponQKind();
+    if (setQKind) {
+      executeSetWeaponQ(setQKind, now);
       updateHud();
       saveProgress(false);
       return;
@@ -9283,6 +9758,7 @@
             state.hp = Math.min(getMaxHp(), state.hp + Number(eq.hpBonus || 0));
           }
           composeHeroSprites();
+          maybeToastSetChange();
           AudioEngine.playVictory();
           updateHud();
           saveProgress(true);
@@ -9318,6 +9794,7 @@
           state.equipped[eq.slot] = eq.id;
           state.hp = Math.min(getMaxHp(), state.hp);
           composeHeroSprites();
+          maybeToastSetChange();
           AudioEngine.playCursor();
           updateHud();
           saveProgress(true);
@@ -9333,8 +9810,10 @@
         const eq = uId ? getEquipDef(uId) : null;
         if (eq && state.equipped[eq.slot] === eq.id) {
           state.equipped[eq.slot] = null;
+          if (eq.slot === 'aura') { state.rockShield = false; state.rockShieldReadyMs = 0; }
           state.hp = Math.min(getMaxHp(), state.hp);
           composeHeroSprites();
+          maybeToastSetChange();
           AudioEngine.playCursor();
           updateHud();
           saveProgress(true);
