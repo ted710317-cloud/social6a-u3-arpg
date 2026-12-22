@@ -35,14 +35,24 @@
     eq_wpn_hell_grenade: 'boss_biotech_golem',
     eq_wpn_hell_chain_staff: 'boss_clickfarm_hydra',
     eq_aura_hell_chrono: 'boss_ai_core',
-    eq_aura_hell_flame: 'boss_tech_dragon'
+    eq_aura_hell_flame: 'boss_tech_dragon',
+    eq_wpn_hell_incense_sword: 'boss_dark_tudigong',
+    eq_wpn_hell_judgment_staff: 'boss_unbalanced_scale',
+    eq_wpn_hell_rights_sword: 'boss_bias_shadow',
+    eq_wpn_hell_abacus: 'boss_tax_blackhole',
+    eq_wpn_hell_gavel: 'boss_drunk_speedking'
   };
   const HELL1_BOSS_DROP_MAP = {
     boss_energy_golem: 'eq_wpn_hell_boomerang',
     boss_biotech_golem: 'eq_wpn_hell_grenade',
     boss_clickfarm_hydra: 'eq_wpn_hell_chain_staff',
     boss_ai_core: 'eq_aura_hell_chrono',
-    boss_tech_dragon: 'eq_aura_hell_flame'
+    boss_tech_dragon: 'eq_aura_hell_flame',
+    boss_dark_tudigong: 'eq_wpn_hell_incense_sword',
+    boss_unbalanced_scale: 'eq_wpn_hell_judgment_staff',
+    boss_bias_shadow: 'eq_wpn_hell_rights_sword',
+    boss_tax_blackhole: 'eq_wpn_hell_abacus',
+    boss_drunk_speedking: 'eq_wpn_hell_gavel'
   };
   function getBossForExclusiveEquip(eqId) { return BOSS_EXCLUSIVE_MAP[eqId] || null; }
   function bossNeedsDropRecovery(bossId) {
@@ -311,6 +321,11 @@
     rockQCooldownUntil: 0,
     natureAuraTickMs: 0,
     lastActiveSetId: null,
+    hellIncenseCdMap: {},
+    hellGavelCdMap: {},
+    hellGavelQCooldownUntil: 0,
+    hellFxAnims: [],
+    waterWaves: [],
     lightningBurstAnim: null,
     blackFlameAura: null,
     recentQIds: [],
@@ -450,6 +465,7 @@
     let bonus = Math.max(0, pFocus - 3) * 400;
     if (hasEquippedSkill('extend_quick_ms') || state.equipped.weapon === 'eq_wpn_ai_saber') bonus += 1500;
     if (hasEquippedSkill('range_star_wave') || state.equipped.weapon === 'eq_wpn_star_wand') bonus += 1000;
+    if (hasEquippedSkill('hell_judgment_staff') || state.equipped.weapon === 'eq_wpn_hell_judgment_staff') bonus += 1000;
     if (state.slowReadMode) bonus += 2000;
     return bonus;
   }
@@ -460,6 +476,7 @@
     if (hasEquippedSkill('coin_boost_25') || state.equipped.cape === 'eq_cape_ethics') mul += 0.25;
     if (hasEquippedSkill('pink_cape_boost') || state.equipped.cape === 'eq_cape_pink_ribbon') mul += 0.20;
     if (hasEquippedSkill('beret_luck') || state.equipped.head === 'eq_head_star_beret') mul += 0.15;
+    if (hasEquippedSkill('hell_abacus') || state.equipped.weapon === 'eq_wpn_hell_abacus') mul += 0.30;
     return mul;
   }
 
@@ -822,7 +839,7 @@
       src.indexOf('assets/sprites/monsters/boss_') === 0 ||
       src.indexOf('assets/portraits/boss_') === 0
     ) && src.indexOf('?') === -1;
-    return needBust ? (src + '?v=20261221l') : src;
+    return needBust ? (src + '?v=20261221n') : src;
   }
 
   function loadImageCached(src, onReady) {
@@ -1139,6 +1156,7 @@
       });
       showToast('🌿 森羅鎖鏈・藤蔓纏繞！');
     } else if (kind === 'water') {
+      spawnWaterWave(state.px, state.py, dirVec, 4.2, 1.18, true, now);
       (state.zoneMonsters || []).forEach(function (m) {
         if (m.defeated || !inFront(m, 4.0, 1.0)) return;
         if (m.isBoss) applySetQBossDamage(m, 30, '💧 水流衝擊');
@@ -1174,6 +1192,194 @@
   }
   function hasHellFlameSkill() {
     return hasEquippedSkill('hell_flame_aura') || state.equipped.aura === 'eq_aura_hell_flame';
+  }
+
+  // ===== 地獄級 1 第四單元 5 把限定武器技能 =====
+  function hasHellIncenseSwordSkill() { return hasEquippedSkill('hell_incense_sword') || state.equipped.weapon === 'eq_wpn_hell_incense_sword'; }
+  function hasHellJudgmentStaffSkill() { return hasEquippedSkill('hell_judgment_staff') || state.equipped.weapon === 'eq_wpn_hell_judgment_staff'; }
+  function hasHellRightsSwordSkill() { return hasEquippedSkill('hell_rights_sword') || state.equipped.weapon === 'eq_wpn_hell_rights_sword'; }
+  function hasHellAbacusSkill() { return hasEquippedSkill('hell_abacus') || state.equipped.weapon === 'eq_wpn_hell_abacus'; }
+  function hasHellGavelSkill() { return hasEquippedSkill('hell_gavel') || state.equipped.weapon === 'eq_wpn_hell_gavel'; }
+
+  function getHellUnit4WeaponQKind() {
+    if (hasHellIncenseSwordSkill()) return 'incense';
+    if (hasHellJudgmentStaffSkill()) return 'judgment';
+    if (hasHellRightsSwordSkill()) return 'rights';
+    if (hasHellAbacusSkill()) return 'abacus';
+    if (hasHellGavelSkill()) return 'gavel';
+    return null;
+  }
+
+  function spawnWaterWave(originX, originY, dirVec, rangeTiles, halfWTiles, isTsunami, now) {
+    if (!Array.isArray(state.waterWaves)) state.waterWaves = [];
+    const ang = (typeof dirVec.angle === 'number') ? dirVec.angle : Math.atan2(dirVec.dy, dirVec.dx);
+    const dur = isTsunami ? 560 : (rangeTiles > 5.5 ? 440 : 380);
+    state.waterWaves.push({
+      x: originX,
+      y: originY,
+      dx: dirVec.dx,
+      dy: dirVec.dy,
+      angle: ang,
+      range: rangeTiles,
+      halfW: halfWTiles,
+      isTsunami: !!isTsunami,
+      bornMs: now,
+      until: now + dur
+    });
+    const sprayCount = isTsunami ? 16 : 8;
+    for (let i = 0; i < sprayCount; i += 1) {
+      const spread = (Math.random() - 0.5) * halfWTiles * 1.8;
+      const px = originX + dirVec.dx * 0.55 - dirVec.dy * spread;
+      const py = originY + dirVec.dy * 0.55 + dirVec.dx * spread;
+      const spd = 2.6 + Math.random() * 3.8;
+      state.particles.push({
+        x: px,
+        y: py,
+        vx: dirVec.dx * spd - dirVec.dy * (Math.random() - 0.5) * 1.6,
+        vy: dirVec.dy * spd + dirVec.dx * (Math.random() - 0.5) * 1.6,
+        color: i % 3 === 0 ? '#FFFFFF' : (i % 3 === 1 ? '#E0F2FE' : '#38BDF8'),
+        until: now + 320 + Math.random() * 180
+      });
+    }
+  }
+
+  function spawnHellFxAnim(fxKey, x, y, radiusTiles, durationMs, angle) {
+    if (!Array.isArray(state.hellFxAnims)) state.hellFxAnims = [];
+    const now = performance.now();
+    state.hellFxAnims.push({
+      fxKey: fxKey,
+      x: x,
+      y: y,
+      radiusTiles: radiusTiles || 2.0,
+      angle: angle || 0,
+      bornMs: now,
+      until: now + (durationMs || 520)
+    });
+  }
+
+  function executeHellUnit4WeaponQ(kind, now) {
+    const dirVec = {
+      up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
+      down: { dx: 0, dy: 1, angle: Math.PI / 2 },
+      left: { dx: -1, dy: 0, angle: Math.PI },
+      right: { dx: 1, dy: 0, angle: 0 }
+    }[state.dir] || { dx: 0, dy: 1, angle: Math.PI / 2 };
+    const baseAtk = getBaseAtk();
+    if (Array.isArray(state.enemyProjectiles)) {
+      state.enemyProjectiles = state.enemyProjectiles.filter(function (pr) {
+        return Math.hypot(pr.x - state.px, pr.y - state.py) > 3.5;
+      });
+    }
+    if (kind === 'incense') {
+      const range = 3.5;
+      const halfW = 0.6;
+      spawnHellFxAnim('fx_hell_incense_wave', state.px + dirVec.dx * 1.75, state.py + dirVec.dy * 1.75, 2.0, 480, dirVec.angle);
+      state.zoneProps.forEach(function (p) {
+        if (p.cut) return;
+        const rx = p.x - state.px; const ry = p.y - state.py;
+        const along = rx * dirVec.dx + ry * dirVec.dy;
+        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+        if (along > 0.1 && along <= range && perp <= halfW + 0.3) cutPropBySlash(p, now);
+      });
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        const rx = m.x - state.px; const ry = m.y - state.py;
+        const along = rx * dirVec.dx + ry * dirVec.dy;
+        const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
+        const pad = m.isBoss ? 0.65 : 0.35;
+        if (along <= 0.1 || along > range + pad || perp > halfW + pad) return;
+        if (m.isBoss) applySetQBossDamage(m, 25, '🕯️ 香火劍氣');
+        else if (m.noQuiz) {
+          applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 0.8)), true, '🕯️');
+          if (!m.defeated) {
+            const px2 = m.x + dirVec.dx * 1.0;
+            const py2 = m.y + dirVec.dy * 1.0;
+            if (window.U3_MAPS && window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(px2), Math.round(py2))) { m.x = px2; m.y = py2; }
+          }
+        }
+      });
+      showToast('🕯️ 香火鎮煞劍・香火劍氣！');
+    } else if (kind === 'judgment') {
+      let targetMon = null;
+      let bestD = Infinity;
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        const d = Math.hypot(m.x - state.px, m.y - state.py);
+        if (d <= 6.5 && d < bestD) { bestD = d; targetMon = m; }
+      });
+      const tx = targetMon ? targetMon.x : (state.px + dirVec.dx * 2.5);
+      const ty = targetMon ? targetMon.y : (state.py + dirVec.dy * 2.5);
+      spawnHellFxAnim('fx_hell_judgment_beam', tx, ty, 1.8, 560, 0);
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        if (Math.hypot(m.x - tx, m.y - ty) > 1.6 + (m.isBoss ? 0.5 : 0.25)) return;
+        if (m.isBoss) applySetQBossDamage(m, 30, '⚖️ 天平審判');
+        else if (m.noQuiz) applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 1.0)), true, '⚖️');
+      });
+      showToast('⚖️ 審判天平杖・天平審判！');
+    } else if (kind === 'rights') {
+      spawnHellFxAnim('fx_hell_rights_burst', state.px, state.py, 2.3, 540, 0);
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        const dist = Math.hypot(m.x - state.px, m.y - state.py);
+        if (dist > 2.2 + (m.isBoss ? 0.55 : 0.2)) return;
+        if (m.isBoss) {
+          // 宣言之光 Q 穿透護盾（每場 1 次、30 傷、保留 1 HP）
+          if (state.bossBurstUsedIds[m.def.id]) {
+            spawnFloatText(m.x, m.y - 0.85, '⚡ 本戰已用過聚氣必殺', '#38BDF8');
+            return;
+          }
+          state.bossBurstUsedIds[m.def.id] = true;
+          const actual = Math.min(30, Math.max(0, Math.floor(m.hp) - 1));
+          if (actual > 0) applyDamageAndKnockbackToMonster(m, actual, true, '📜 宣言穿透');
+          else spawnFloatText(m.x, m.y - 0.85, '🛡️ 殘血 1 HP！須答題終結', '#FDE68A');
+        } else if (m.noQuiz) {
+          applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 0.9)), true, '📜');
+          if (!m.defeated) { m.stunUntil = now + 1000; spawnFloatText(m.x, m.y - 0.65, '📜 致盲停滯!', '#7DD3FC'); }
+        } else {
+          m.stunUntil = now + 1000;
+          spawnFloatText(m.x, m.y - 0.65, '📜 致盲停滯!', '#7DD3FC');
+        }
+      });
+      showToast('📜 人權宣言劍・宣言之光！');
+    } else if (kind === 'abacus') {
+      spawnHellFxAnim('fx_hell_coin_rain', state.px, state.py, 2.5, 620, 0);
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        if (Math.hypot(m.x - state.px, m.y - state.py) > 2.5 + (m.isBoss ? 0.55 : 0.2)) return;
+        if (m.isBoss) applySetQBossDamage(m, 25, '🧮 金幣雨');
+        else if (m.noQuiz) applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 0.7)), false, '🪙');
+      });
+      let pulled = 0;
+      (state.drops || []).forEach(function (dr) {
+        if (Math.hypot(dr.x - state.px, dr.y - state.py) <= 4.0) {
+          dr.magnetUntil = now + 900;
+          pulled += 1;
+        }
+      });
+      showToast(pulled > 0 ? ('🧮 築夢金算盤・金幣雨！（吸回 ' + pulled + ' 個掉落物）') : '🧮 築夢金算盤・金幣雨！');
+    } else if (kind === 'gavel') {
+      state.hellGavelQCooldownUntil = now + 8000;
+      spawnHellFxAnim('fx_hell_gavel_shockwave', state.px, state.py, 2.2, 540, 0);
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        if (Math.hypot(m.x - state.px, m.y - state.py) > 2.2 + (m.isBoss ? 0.55 : 0.2)) return;
+        if (m.isBoss) {
+          applySetQBossDamage(m, 30, '🔨 議事重擊');
+          if (!m.defeated && !getBossShieldStatus(m).shielded) {
+            m.stunUntil = now + 2500;
+            spawnFloatText(m.x, m.y - 1.15, '🔨 議事眩暈 2.5s!', '#38BDF8');
+          }
+        } else if (m.noQuiz) {
+          applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 0.9)), true, '🔨');
+          if (!m.defeated) { m.stunUntil = now + 2000; spawnFloatText(m.x, m.y - 0.65, '🔨 眩暈!', '#38BDF8'); }
+        } else {
+          m.stunUntil = now + 2000;
+          spawnFloatText(m.x, m.y - 0.65, '🔨 眩暈!', '#38BDF8');
+        }
+      });
+      showToast('🔨 民主議事槌・議事重擊！');
+    }
   }
 
   function hasLightningBurstTarget() {
@@ -1775,6 +1981,11 @@
     state.rockShieldReadyMs = 0;
     state.rockQCooldownUntil = 0;
     state.natureAuraTickMs = 0;
+    state.hellIncenseCdMap = {};
+    state.hellGavelCdMap = {};
+    state.hellGavelQCooldownUntil = 0;
+    state.hellFxAnims = [];
+    state.waterWaves = [];
     state.recentQIds = [];
     state.heroEquipped = normalizeHeroEquippedMap(p.heroEquipped, p.equipped, state.heroBuild.heroId);
     syncActiveHeroEquippedRef();
@@ -2042,6 +2253,7 @@
     state.zoneId = zMap.id;
     state.endingGateLatch = false;
     state.fivePowerBursts = [];
+    state.waterWaves = [];
     delete state.bossShieldUnlockedZone[zMap.id];
     // 通關後重進長廊：自由複習模式（幻影重生、獎勵不重複發放）
     if (zMap.id === 'zone_final_corridor' && state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1 && spawnMode !== 'return') {
@@ -3130,8 +3342,9 @@
       let mul = 1.2;
       let isCrit = false;
       let tag = '⚔️ 沉穩斬';
-      if (elapsed <= critLimit) { mul = 2.2; isCrit = true; tag = '⚡ 魔法斬!'; }
-      else if (elapsed <= fastLimit) { mul = 1.4; tag = '⚔️ 流暢斬!'; }
+      const isJudg = hasHellJudgmentStaffSkill();
+      if (elapsed <= critLimit) { mul = isJudg ? 2.4 : 2.2; isCrit = true; tag = '⚡ 魔法斬!'; }
+      else if (elapsed <= fastLimit) { mul = isJudg ? 1.55 : 1.4; tag = '⚔️ 流暢斬!'; }
 
       let dmg = Math.round(getBaseAtk() * mul);
       if (hasEquippedSkill('wisdom_crown') || state.equipped.head === 'eq_head_wisdom_crown') {
@@ -3170,6 +3383,38 @@
         if (vp) { vp.classList.remove('is-shaking'); void vp.offsetWidth; vp.classList.add('is-shaking'); }
       }
       applyDamageAndKnockbackToMonster(mon, dmg, isCrit, tag);
+      // 人權宣言劍：答對 25% 機率額外 15% 穿透傷害（Boss 保留 1 HP）
+      if (hasHellRightsSwordSkill() && mon && !mon.defeated && Math.random() < 0.25) {
+        const rawPen = Math.max(1, Math.round(dmg * 0.15));
+        const penDmg = mon.isBoss ? Math.min(rawPen, Math.max(0, Math.floor(mon.hp) - 1)) : rawPen;
+        if (penDmg > 0) applyDamageAndKnockbackToMonster(mon, penDmg, true, '📜 宣言穿透');
+      }
+      // 香火鎮煞劍：答對 25% 機率延遲攻擊 1.5 秒（同目標冷卻 4 秒）
+      if (hasHellIncenseSwordSkill() && mon && !mon.defeated && Math.random() < 0.25) {
+        const nowQ = performance.now();
+        const tid = mon.uid || (mon.def && mon.def.id) || 'q';
+        if (!state.hellIncenseCdMap) state.hellIncenseCdMap = {};
+        if (nowQ >= (state.hellIncenseCdMap[tid] || 0)) {
+          state.hellIncenseCdMap[tid] = nowQ + 4000;
+          mon.shootCooldownUntil = Math.max(mon.shootCooldownUntil || nowQ, nowQ) + 1500;
+          mon.dashUntil = 0;
+          mon.aimWarnUntil = 0;
+          spawnFloatText(mon.x, mon.y - 0.85, '🕯️ 鎮煞延遲攻擊!', '#F59E0B');
+        }
+      }
+      // 民主議事槌：答對 20% 機率眩暈 2 秒（同目標冷卻 10 秒）
+      if (hasHellGavelSkill() && mon && !mon.defeated && Math.random() < 0.20) {
+        const nowQ = performance.now();
+        const tid = mon.uid || (mon.def && mon.def.id) || 'q';
+        if (!state.hellGavelCdMap) state.hellGavelCdMap = {};
+        if (nowQ >= (state.hellGavelCdMap[tid] || 0)) {
+          state.hellGavelCdMap[tid] = nowQ + 10000;
+          mon.stunUntil = nowQ + 2000;
+          mon.aimWarnUntil = 0;
+          mon.dashUntil = 0;
+          spawnFloatText(mon.x, mon.y - 0.85, '🔨 議事肅靜眩暈!', '#38BDF8');
+        }
+      }
       // 森羅鎖鏈：命中使怪物定身（套裝加成延長）
       if (hasVineChainSkill() && mon && !mon.defeated && !mon.isBoss) {
         mon.stunUntil = performance.now() + getVineStunMs();
@@ -4207,6 +4452,29 @@
     if (monObj.noQuiz) {
       const dmg = getBaseAtk() + Number(extraDmg || 0);
       applyDamageAndKnockbackToMonster(monObj, dmg, false, '⚔️');
+      if (!monObj.defeated) {
+        const nowM = performance.now();
+        const tid = monObj.uid || (monObj.def && monObj.def.id) || 'm';
+        if (hasHellIncenseSwordSkill() && Math.random() < 0.40) {
+          if (!state.hellIncenseCdMap) state.hellIncenseCdMap = {};
+          if (nowM >= (state.hellIncenseCdMap[tid] || 0)) {
+            state.hellIncenseCdMap[tid] = nowM + 4000;
+            monObj.stunUntil = nowM + 800;
+            spawnFloatText(monObj.x, monObj.y - 0.65, '🕯️ 鎮煞停滯!', '#F59E0B');
+          }
+        }
+        if (hasHellGavelSkill() && Math.random() < 0.20) {
+          if (!state.hellGavelCdMap) state.hellGavelCdMap = {};
+          if (nowM >= (state.hellGavelCdMap[tid] || 0)) {
+            state.hellGavelCdMap[tid] = nowM + 10000;
+            monObj.stunUntil = nowM + 1200;
+            spawnFloatText(monObj.x, monObj.y - 0.65, '🔨 眩暈!', '#38BDF8');
+          }
+        }
+        if (hasHellAbacusSkill() && Math.random() < 0.10) {
+          spawnDrop(monObj.x, monObj.y, 'coin', 1);
+        }
+      }
       return;
     }
     triggerQuizFreezeForMonster(monObj);
@@ -4516,7 +4784,7 @@
       }
 
       // 前四關守關魔王「酷霸式」全圖專屬主動干擾攻擊（魔王存活且玩家離開左側安全區 state.px > 4）
-      if (m.isBoss && !isFinalDragon && nowMs >= m.knockUntil) {
+      if (m.isBoss && !isFinalDragon && nowMs >= m.knockUntil && !(m.stunUntil && nowMs < m.stunUntil)) {
         const bossId = m.def && (m.def.baseBossId || m.def.id);
         const safeLeftX = (typeof m.safeLeftX === 'number') ? m.safeLeftX : 4;
         const wrongSegment = (typeof m.segment === 'number') && getPlayerSegment() !== m.segment;
@@ -4955,7 +5223,7 @@
       const dr = state.drops[i];
       if (nowMs > dr.expiresAt) { state.drops.splice(i, 1); continue; }
       const d = Math.hypot(dr.x - state.px, dr.y - state.py);
-      if (d < 1.35) {
+      if ((dr.magnetUntil && nowMs < dr.magnetUntil) || d < 1.35) {
         dr.x += (state.px - dr.x) * Math.min(1, dt * 8);
         dr.y += (state.py - dr.y) * Math.min(1, dt * 8);
       }
@@ -5632,7 +5900,7 @@
       state.rockSlashMs = now;
     }
     const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
-    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff' || wId === 'eq_wpn_order_scale_staff' || wId === 'eq_wpn_police_baton' || wId === 'eq_wpn_five_power_gun' || wId === 'eq_wpn_hell_boomerang' || wId === 'eq_wpn_hell_grenade' || wId === 'eq_wpn_hell_chain_staff' || wId === 'eq_wpn_flame_sword' || wId === 'eq_wpn_vine_chain' || wId === 'eq_wpn_tide_spear' || wId === 'eq_wpn_rock_guandao') ? wId : 'starter');
+    const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff' || wId === 'eq_wpn_order_scale_staff' || wId === 'eq_wpn_police_baton' || wId === 'eq_wpn_five_power_gun' || wId === 'eq_wpn_hell_boomerang' || wId === 'eq_wpn_hell_grenade' || wId === 'eq_wpn_hell_chain_staff' || wId === 'eq_wpn_flame_sword' || wId === 'eq_wpn_vine_chain' || wId === 'eq_wpn_tide_spear' || wId === 'eq_wpn_rock_guandao' || wId === 'eq_wpn_hell_incense_sword' || wId === 'eq_wpn_hell_judgment_staff' || wId === 'eq_wpn_hell_rights_sword' || wId === 'eq_wpn_hell_abacus' || wId === 'eq_wpn_hell_gavel') ? wId : 'starter');
     const colorMap = {
       eq_wpn_ai_saber: '#38BDF8',
       eq_wpn_wave_blade: '#10B981',
@@ -5656,6 +5924,11 @@
       eq_wpn_vine_chain: '#22C55E',
       eq_wpn_tide_spear: '#38BDF8',
       eq_wpn_rock_guandao: '#D97706',
+      eq_wpn_hell_incense_sword: '#F59E0B',
+      eq_wpn_hell_judgment_staff: '#FDE68A',
+      eq_wpn_hell_rights_sword: '#7DD3FC',
+      eq_wpn_hell_abacus: '#FACC15',
+      eq_wpn_hell_gavel: '#38BDF8',
       starter: '#FACC15'
     };
     const color = colorMap[weaponKey] || '#FACC15';
@@ -5870,9 +6143,10 @@
       }
     }
 
-    // 1.10 滄瀾槍：前方直線水流貫穿（套裝加成射程增加）
+    // 1.10 滄瀾槍：前方直線水流貫穿（套裝加成射程增加）＋ A+C 奔騰海浪特效
     if (isTideSpear) {
       const spearRange = getActiveSetId() === 'water' ? 6.5 : 5.0;
+      spawnWaterWave(state.px, state.py, dirVec, spearRange, 0.68, false, now);
       function inSpearBeam(tx, ty, extraR) {
         const rx = tx - state.px; const ry = ty - state.py;
         const along = rx * dirVec.dx + ry * dirVec.dy;
@@ -6115,6 +6389,11 @@
       showToast('🪨 磐石關刀必殺冷卻中（裂地衝擊波威力大，冷卻較長）…');
       return;
     }
+    if (hasHellGavelSkill() && performance.now() < (state.hellGavelQCooldownUntil || 0)) {
+      const remSec = Math.ceil((state.hellGavelQCooldownUntil - performance.now()) / 1000);
+      showToast('🔨 民主議事槌「議事重擊」冷卻中（剩餘 ' + remSec + ' 秒）…');
+      return;
+    }
     if ((state.magic || 0) < 100) {
       showToast('⚡ 聚氣尚在累積中（目前 ' + Math.floor(state.magic || 0) + '%），答對 5 題或擊倒小怪（3 隻＝1 題）集滿 100% 即可施放！');
       return;
@@ -6153,6 +6432,13 @@
     AudioEngine.playMagicBurst();
     if (hasBlackDragonSkill()) {
       executeBlackDragonWave(now);
+      updateHud();
+      saveProgress(false);
+      return;
+    }
+    const hellU4QKind = getHellUnit4WeaponQKind();
+    if (hellU4QKind) {
+      executeHellUnit4WeaponQ(hellU4QKind, now);
       updateHud();
       saveProgress(false);
       return;
@@ -7780,6 +8066,138 @@
         }
       }
       ctx.restore();
+    }
+    if (Array.isArray(state.hellFxAnims) && state.hellFxAnims.length > 0) {
+      const auraFxMap = getArt().AURA_FX || {};
+      for (let hi = state.hellFxAnims.length - 1; hi >= 0; hi -= 1) {
+        const hf = state.hellFxAnims[hi];
+        if (nowMs >= hf.until) { state.hellFxAnims.splice(hi, 1); continue; }
+        const dur = Math.max(1, hf.until - hf.bornMs);
+        const prog = Math.min(1, Math.max(0, (nowMs - hf.bornMs) / dur));
+        const fxImg = getLoadedImg(auraFxMap[hf.fxKey]);
+        const cxF = (hf.x - camX) * DRAW_TILE + DRAW_TILE / 2;
+        const cyF = (hf.y - camY) * DRAW_TILE + DRAW_TILE / 2;
+        const drawR = hf.radiusTiles * DRAW_TILE * (0.75 + prog * 0.35);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - prog * 0.85);
+        ctx.translate(cxF, cyF);
+        if (hf.angle) ctx.rotate(hf.angle);
+        if (fxImg) ctx.drawImage(fxImg, -drawR, -drawR, drawR * 2, drawR * 2);
+        ctx.restore();
+      }
+    }
+    if (Array.isArray(state.waterWaves) && state.waterWaves.length > 0) {
+      for (let wi = state.waterWaves.length - 1; wi >= 0; wi -= 1) {
+        const wv = state.waterWaves[wi];
+        if (nowMs >= wv.until) { state.waterWaves.splice(wi, 1); continue; }
+        const dur = Math.max(1, wv.until - wv.bornMs);
+        const prog = Math.min(1, Math.max(0, (nowMs - wv.bornMs) / dur));
+        const ease = 1 - Math.pow(1 - prog, 2.2);
+        const fade = prog < 0.72 ? 1 : Math.max(0, 1 - (prog - 0.72) / 0.28);
+        const headDistPx = (0.35 + wv.range * ease) * DRAW_TILE;
+        const halfWPx = wv.halfW * DRAW_TILE * (wv.isTsunami ? (0.85 + ease * 0.25) : (0.78 + ease * 0.22));
+        const oxW = (wv.x - camX) * DRAW_TILE + DRAW_TILE / 2;
+        const oyW = (wv.y - camY) * DRAW_TILE + DRAW_TILE / 2;
+
+        ctx.save();
+        ctx.translate(oxW, oyW);
+        ctx.rotate(wv.angle);
+        ctx.globalAlpha = fade;
+
+        // 1. 水流尾跡帶（顯示實際攻擊範圍）
+        const wakeGrad = ctx.createLinearGradient(0, 0, headDistPx, 0);
+        wakeGrad.addColorStop(0, 'rgba(2, 132, 199, 0.04)');
+        wakeGrad.addColorStop(0.45, wv.isTsunami ? 'rgba(14, 165, 233, 0.36)' : 'rgba(14, 165, 233, 0.26)');
+        wakeGrad.addColorStop(0.88, wv.isTsunami ? 'rgba(56, 189, 248, 0.62)' : 'rgba(56, 189, 248, 0.50)');
+        wakeGrad.addColorStop(1, 'rgba(224, 242, 254, 0.78)');
+        ctx.fillStyle = wakeGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -halfWPx * 0.42);
+        ctx.quadraticCurveTo(headDistPx * 0.55, -halfWPx * 0.85, headDistPx, -halfWPx * 0.92);
+        ctx.quadraticCurveTo(headDistPx + halfWPx * 0.34, 0, headDistPx, halfWPx * 0.92);
+        ctx.quadraticCurveTo(headDistPx * 0.55, halfWPx * 0.85, 0, halfWPx * 0.42);
+        ctx.closePath();
+        ctx.fill();
+
+        // 尾跡動態水流紋（3 條波光絲帶）
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.58)';
+        ctx.lineWidth = wv.isTsunami ? 3.2 : 2.1;
+        for (let ri = -1; ri <= 1; ri += 1) {
+          const laneY = ri * halfWPx * 0.42;
+          ctx.beginPath();
+          for (let sx = 0; sx <= headDistPx * 0.94; sx += 18) {
+            const waveOff = Math.sin(sx * 0.065 - nowMs * 0.022 + ri * 1.4) * (wv.isTsunami ? 6.5 : 4.2);
+            const tScale = 0.48 + (sx / Math.max(1, headDistPx)) * 0.46;
+            if (sx === 0) ctx.moveTo(sx, laneY * tScale + waveOff);
+            else ctx.lineTo(sx, laneY * tScale + waveOff);
+          }
+          ctx.stroke();
+        }
+
+        // 2. A+C 奔騰立體弧形浪頭（深藍底 → 天藍浪身 → 亮青光暈）
+        const drawCrest = function (offsetX, widthScale, alphaMul) {
+          const cxC = headDistPx + offsetX;
+          const hwC = halfWPx * widthScale;
+          const depthC = wv.isTsunami ? 32 : 20;
+          ctx.save();
+          ctx.globalAlpha = fade * alphaMul;
+          ctx.shadowColor = '#38BDF8';
+          ctx.shadowBlur = wv.isTsunami ? 16 : 11;
+
+          // 深海藍浪壁
+          const crestGrad = ctx.createLinearGradient(cxC - depthC, 0, cxC + depthC * 0.75, 0);
+          crestGrad.addColorStop(0, '#0369A1');
+          crestGrad.addColorStop(0.55, '#0EA5E9');
+          crestGrad.addColorStop(0.85, '#7DD3FC');
+          crestGrad.addColorStop(1, '#FFFFFF');
+          ctx.fillStyle = crestGrad;
+          ctx.beginPath();
+          ctx.moveTo(cxC - depthC * 0.95, -hwC);
+          ctx.quadraticCurveTo(cxC + depthC * 0.85, -hwC * 0.55, cxC + depthC * 0.95, 0);
+          ctx.quadraticCurveTo(cxC + depthC * 0.85, hwC * 0.55, cxC - depthC * 0.95, hwC);
+          ctx.quadraticCurveTo(cxC + depthC * 0.12, hwC * 0.4, cxC + depthC * 0.18, 0);
+          ctx.quadraticCurveTo(cxC + depthC * 0.12, -hwC * 0.4, cxC - depthC * 0.95, -hwC);
+          ctx.closePath();
+          ctx.fill();
+
+          // C 風格捲曲白色浪尖爪（浮世繪 / 動漫水之呼吸感）
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = wv.isTsunami ? 4.2 : 2.8;
+          ctx.lineCap = 'round';
+          [-1, 1].forEach(function (side) {
+            ctx.beginPath();
+            ctx.moveTo(cxC - depthC * 0.3, side * hwC * 0.65);
+            ctx.bezierCurveTo(
+              cxC + depthC * 0.75, side * hwC * 1.05,
+              cxC + depthC * 1.15, side * hwC * 0.52,
+              cxC + depthC * 0.62, side * hwC * 0.25
+            );
+            ctx.stroke();
+          });
+
+          // 浪頭前端白色翻騰泡沫顆粒
+          const foamN = wv.isTsunami ? 9 : 6;
+          for (let fi = 0; fi < foamN; fi += 1) {
+            const frac = (fi / (foamN - 1)) * 2 - 1;
+            const fy = frac * hwC * 0.92;
+            const bulge = Math.cos(frac * Math.PI * 0.48) * depthC * 0.82;
+            const jitter = Math.sin(nowMs * 0.03 + fi * 2.1) * 3.5;
+            const fr = (wv.isTsunami ? 6.5 : 4.2) + (fi % 2) * 2.2;
+            ctx.fillStyle = fi % 2 === 0 ? '#FFFFFF' : '#E0F2FE';
+            ctx.beginPath();
+            ctx.arc(cxC + bulge + jitter, fy, fr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+
+        if (wv.isTsunami) {
+          drawCrest(-28, 1.06, 0.72);
+        }
+        drawCrest(0, 1.0, 0.98);
+
+        ctx.restore();
+      }
     }
 
     // 9.85 🔥 黑龍波專屬：主角週邊黑色紫炎氣場
