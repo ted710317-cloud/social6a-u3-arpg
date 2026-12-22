@@ -357,6 +357,7 @@
     battle: null,
     modalType: null,
     modalTab: 'landmarks',
+    shopTab: 'weapon',
     openingVideoOpen: false,
     activeVideoKind: 'intro',
     endingGateLatch: false,
@@ -3808,7 +3809,28 @@
       const eqs = getEquipList();
       const activeHeroId = (state.heroBuild && state.heroBuild.heroId) || 'zhen';
       syncActiveHeroEquippedRef();
-      const cardsHtml = eqs.map(function (eq) {
+      const isItemOwned = function (eq) {
+        return !!window.U3_TEST_MODE || state.inventory.indexOf(eq.id) !== -1 || state.equipped[eq.slot] === eq.id;
+      };
+      const shopTabDefs = [
+        { key: 'weapon', label: '⚔️ 武器', count: eqs.filter(function (e) { return e.slot === 'weapon'; }).length },
+        { key: 'cape', label: '🦺 盔甲', count: eqs.filter(function (e) { return e.slot === 'cape'; }).length },
+        { key: 'head', label: '👑 頭盔', count: eqs.filter(function (e) { return e.slot === 'head'; }).length },
+        { key: 'aura', label: '✨ 光環', count: eqs.filter(function (e) { return e.slot === 'aura'; }).length },
+        { key: 'offhand', label: '🔰 盾牌', count: eqs.filter(function (e) { return e.slot === 'offhand'; }).length },
+        { key: 'owned', label: '🎒 已擁有', count: eqs.filter(isItemOwned).length }
+      ];
+      const activeShopTab = shopTabDefs.some(function (t) { return t.key === state.shopTab; }) ? state.shopTab : 'weapon';
+      state.shopTab = activeShopTab;
+      const shopTabsHtml = '<div class="lb-tabs shop-tabs" role="tablist" aria-label="裝備分類">' +
+        shopTabDefs.map(function (t) {
+          return '<button type="button" role="tab" aria-selected="' + (t.key === activeShopTab ? 'true' : 'false') + '" class="lb-tab shop-tab ' + (t.key === activeShopTab ? 'is-active' : '') + '" data-shop-tab="' + t.key + '">' + t.label + ' <span style="opacity:0.8;">(' + t.count + ')</span></button>';
+        }).join('') +
+        '</div>';
+      const filteredEqs = eqs.filter(function (eq) {
+        return activeShopTab === 'owned' ? isItemOwned(eq) : (eq.slot === activeShopTab);
+      });
+      const cardsHtml = filteredEqs.length ? filteredEqs.map(function (eq) {
         const owned = !!window.U3_TEST_MODE || state.inventory.indexOf(eq.id) !== -1;
         const equipped = state.equipped[eq.slot] === eq.id;
         const holder = getEquipHolder(eq.id);
@@ -3849,7 +3871,7 @@
             actionBtn +
           '</div>' +
         '</div>';
-      }).join('');
+      }).join('') : '<div style="grid-column:1/-1;text-align:center;padding:24px 12px;color:#94A3B8;font-size:0.9rem;">尚未擁有任何裝備，快去其他分類選購或擊敗魔王吧！</div>';
 
       const activeHeroDef = getHeroDef(activeHeroId);
       const heroSwitchHtml = '<div class="hero-switch-section" style="padding:8px 12px;margin-bottom:10px;">' +
@@ -3859,6 +3881,7 @@
       content.innerHTML =
         '<div class="modal-header"><h2 class="dq-window-title">🎒 科技裝備商店與紙娃娃換裝</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
         heroSwitchHtml +
+        shopTabsHtml +
         '<div class="shop-layout">' +
           '<div class="paperdoll-preview-card">' +
             '<canvas id="shopPreviewCanvas" class="paperdoll-preview-canvas" width="192" height="192"></canvas>' +
@@ -10251,7 +10274,8 @@
           saveProgress(true);
           renderModal();
         }
-      } else if (target.hasAttribute('data-codex-tab')) { state.modalTab = target.getAttribute('data-codex-tab'); renderModal(); }
+      } else if (target.hasAttribute('data-shop-tab')) { state.shopTab = target.getAttribute('data-shop-tab') || 'weapon'; AudioEngine.playCursor(); renderModal(); }
+      else if (target.hasAttribute('data-codex-tab')) { state.modalTab = target.getAttribute('data-codex-tab'); renderModal(); }
       else if (target.hasAttribute('data-warp-zone')) {
         const zid = target.getAttribute('data-warp-zone');
         closeModal();

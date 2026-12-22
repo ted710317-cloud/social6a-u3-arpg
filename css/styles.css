@@ -2224,6 +2224,11 @@ button, input, select, textarea {
   border-color: var(--dq-gold-bright);
   color: #FEF08A;
 }
+.shop-tabs { margin-bottom: 10px; gap: 6px; }
+.shop-tab { flex: 1 1 auto; min-width: 96px; padding: 7px 8px; font-size: 0.84rem; }
+@media (max-width: 640px) {
+  .shop-tab { flex: 1 1 30%; min-width: 0; font-size: 0.78rem; padding: 6px 6px; }
+}
 .lb-my-rank-banner {
   margin-bottom: 10px;
   padding: 9px 12px;
