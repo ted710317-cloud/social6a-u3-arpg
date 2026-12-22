@@ -9006,7 +9006,7 @@
     clearOpeningVideoUnlock();
     state.activeVideoKind = kind || 'intro';
     if (skipBtn) {
-      skipBtn.classList.toggle('hidden', state.activeVideoKind === 'ending');
+      skipBtn.classList.remove('hidden');
       skipBtn.textContent = skipLabel || '⏭️ 略過動畫';
     }
     if (videoSrc && video.getAttribute('src') !== videoSrc) {
@@ -9072,7 +9072,7 @@
 
   function startEndingVideo() {
     AudioEngine.stopBgm();
-    playOverlayVideoSrc('./assets/video/ending.mp4?v=1', 'ending', '⏭️ 略過破關動畫');
+    playOverlayVideoSrc('./assets/video/ending.mp4?v=1', 'ending', '⏭️ 跳過破關動畫');
   }
 
   function isUnit4PortalUnlocked() {
@@ -9456,7 +9456,7 @@
       if (state.openingVideoOpen) {
         if (!ev.repeat && (ev.code === 'Escape' || ev.code === 'Enter' || ev.key === 'Escape' || ev.key === 'Enter')) {
           ev.preventDefault();
-          if (state.activeVideoKind !== 'ending') closeOpeningVideo();
+          closeOpeningVideo();
         }
         return;
       }
@@ -9792,7 +9792,7 @@
         }
       }
       else if (id === 'openSaveCodeFromTitleBtn' || id === 'openSaveCodeInModalBtn') openModal('savecode');
-      else if (id === 'skipOpeningVideoBtn' && state.activeVideoKind !== 'ending') closeOpeningVideo();
+      else if (id === 'skipOpeningVideoBtn') closeOpeningVideo();
       else if (id === 'replayOpeningVideoBtn') startOpeningVideo(false);
       else if (id === 'unmuteOpeningVideoBtn') {
         const video = document.getElementById('openingVideoEl');
