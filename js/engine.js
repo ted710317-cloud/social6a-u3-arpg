@@ -375,6 +375,12 @@
     magicBurstLockUntil: 0,
     screenShakeUntil: 0,
     screenShakeAmp: 0,
+    heroHitFlashUntil: 0,
+    heroVignetteUntil: 0,
+    heroHitStunUntil: 0,
+    heroKnockVx: 0,
+    heroKnockVy: 0,
+    heroHitRings: [],
     bossBurstUsedIds: {},
     aimSkill: { active: false, aiming: false, moved: false, canceling: false, angle: Math.PI / 2, dx: 0, dy: 1 }
   };
@@ -3084,8 +3090,18 @@
     }
   }
 
-  function spawnFloatText(wx, wy, text, color) {
-    state.floatTexts.push({ x: wx, y: wy, text: text, color: color || '#FFFFFF', until: performance.now() + 1100 });
+  function spawnFloatText(wx, wy, text, color, opts) {
+    const now = performance.now();
+    const isBig = !!(opts && opts.big);
+    state.floatTexts.push({
+      x: wx,
+      y: wy,
+      text: text,
+      color: color || '#FFFFFF',
+      big: isBig,
+      bornMs: now,
+      until: now + (isBig ? 1300 : 1100)
+    });
   }
 
   function spawnDrop(wx, wy, kind, value) {
@@ -4393,6 +4409,12 @@
   function clearEnemyAttacks() {
     state.enemyProjectiles = [];
     state.enemyHazards = [];
+    state.heroHitFlashUntil = 0;
+    state.heroVignetteUntil = 0;
+    state.heroHitStunUntil = 0;
+    state.heroKnockVx = 0;
+    state.heroKnockVy = 0;
+    state.heroHitRings = [];
     if (Array.isArray(state.zoneMonsters)) {
       state.zoneMonsters.forEach(function (m) {
         m.aimWarnUntil = 0;
@@ -4412,6 +4434,45 @@
     }
   }
 
+  function triggerHeroHitFeedback(nowMs, pushAngle, isHeavy, dmgVal) {
+    const heavy = !!isHeavy;
+    // 1. 畫面震動（重擊 12 / 一般 7）
+    state.screenShakeUntil = Math.max(state.screenShakeUntil || 0, nowMs + 280);
+    state.screenShakeAmp = Math.max(state.screenShakeAmp || 0, heavy ? 12 : 7);
+    // 2. 主角紅白受擊高光（190ms）與畫面四邊紅光閃爍（360ms）
+    state.heroHitFlashUntil = nowMs + 190;
+    state.heroVignetteUntil = nowMs + 360;
+    // 3. 220ms 短暫受擊後退硬直＋反方向平滑衝擊滑移
+    let ang = pushAngle;
+    if (typeof ang !== 'number' || isNaN(ang)) {
+      const fallbackMap = { down: -Math.PI / 2, up: Math.PI / 2, left: 0, right: Math.PI };
+      ang = fallbackMap[state.dir] !== undefined ? fallbackMap[state.dir] : -Math.PI / 2;
+    }
+    const knockSpeed = heavy ? 8.2 : 6.4;
+    state.heroHitStunUntil = nowMs + 220;
+    state.heroKnockVx = Math.cos(ang) * knockSpeed;
+    state.heroKnockVy = Math.sin(ang) * knockSpeed;
+    // 4. 碰撞點擴散衝擊圈＋火花粒子
+    if (!Array.isArray(state.heroHitRings)) state.heroHitRings = [];
+    state.heroHitRings.push({ x: state.px, y: state.py, bornMs: nowMs, until: nowMs + 300, heavy: heavy });
+    const sparkCount = heavy ? 12 : 8;
+    for (let i = 0; i < sparkCount; i += 1) {
+      const sa = (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      const spd = (heavy ? 4.4 : 3.2) + Math.random() * 2.2;
+      state.particles.push({
+        x: state.px,
+        y: state.py,
+        vx: Math.cos(sa) * spd,
+        vy: Math.sin(sa) * spd - 0.8,
+        color: i % 3 === 0 ? '#FEF08A' : (i % 3 === 1 ? '#EF4444' : '#F97316'),
+        until: nowMs + (heavy ? 360 : 280)
+      });
+    }
+    // 5. 放大醒目扣血浮字
+    const label = (heavy ? '💥 -' : '-') + dmgVal + ' ❤️';
+    spawnFloatText(state.px, state.py - 0.72, label, '#FCA5A5', { big: true });
+  }
+
   function applyEnemyMapHit(dmg, pushAngle, ownerName, isBoss) {
     if (!state.started || state.openingVideoOpen || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return false;
     const nowMs = performance.now();
@@ -4428,12 +4489,7 @@
     state.invulnUntil = nowMs + 1500;
     state.hp = Math.max(0, state.hp - hitDmg);
     AudioEngine.playHurt();
-    spawnFloatText(state.px, state.py - 0.6, '-' + hitDmg + ' ❤️', '#EF4444');
-    if (typeof pushAngle === 'number' && !isNaN(pushAngle)) {
-      const pushX = state.px + Math.cos(pushAngle) * 0.42;
-      const pushY = state.py + Math.sin(pushAngle) * 0.42;
-      if (isPosFreeForHero(pushX, pushY)) { state.px = pushX; state.py = pushY; }
-    }
+    triggerHeroHitFeedback(nowMs, pushAngle, !!isBoss, hitDmg);
     updateHud();
     if (state.hp <= 0) {
       const killerMon = (state.zoneMonsters || []).find(function (m) { return m && !m.defeated && m.def && m.def.name === ownerName; });
@@ -4541,6 +4597,22 @@
     if (state.keysDown.ArrowUp || state.keysDown.KeyW) iy -= 1;
     if (state.keysDown.ArrowDown || state.keysDown.KeyS) iy += 1;
     if (nowMs < (state.magicBurstLockUntil || 0)) { ix = 0; iy = 0; }
+    if (nowMs < (state.heroHitStunUntil || 0)) {
+      ix = 0;
+      iy = 0;
+      const ease = Math.max(0.25, (state.heroHitStunUntil - nowMs) / 220);
+      const curBlockedKb = countBlockedCorners(state.px, state.py);
+      const kxStep = (state.heroKnockVx || 0) * ease * dt;
+      const kyStep = (state.heroKnockVy || 0) * ease * dt;
+      if (Math.abs(kxStep) > 1e-4) {
+        const candKx = state.px + kxStep;
+        if (canSlideOrStep(candKx, state.py, curBlockedKb)) state.px = candKx;
+      }
+      if (Math.abs(kyStep) > 1e-4) {
+        const candKy = state.py + kyStep;
+        if (canSlideOrStep(state.px, candKy, curBlockedKb)) state.py = candKy;
+      }
+    }
 
     const mag = Math.hypot(ix, iy);
     if (mag > 0.05) {
@@ -4787,7 +4859,9 @@
                 state.invulnUntil = nowMs + 1600;
                 state.hp = Math.max(0, state.hp - bDmg);
                 AudioEngine.playHurt();
-                spawnFloatText(state.px, state.py - 0.6, '💥 -' + bDmg + ' ❤️', '#EF4444');
+                const bDist = Math.hypot(state.px - m.x, state.py - m.y);
+                const bPushAng = bDist > 1e-4 ? Math.atan2(state.py - m.y, state.px - m.x) : NaN;
+                triggerHeroHitFeedback(nowMs, bPushAng, true, bDmg);
                 updateHud();
                 if (state.hp <= 0) {
                   state.battle = { monObj: m, phase: 'defeat', defeatPenalty: buildDefeatPenaltyPreview() };
@@ -5207,18 +5281,13 @@
         state.invulnUntil = nowMs + 2000;
         state.hp = Math.max(0, state.hp - contactDmg);
         AudioEngine.playHurt();
-        spawnFloatText(state.px, state.py - 0.6, '-' + contactDmg + ' ❤️', '#EF4444');
+        const cDist = Math.hypot(state.px - m.x, state.py - m.y);
+        const cPushAng = cDist > 1e-4 ? Math.atan2(state.py - m.y, state.px - m.x) : NaN;
+        triggerHeroHitFeedback(nowMs, cPushAng, !!m.isBoss, contactDmg);
         if (m.def && m.def.hellBehavior === 'smog') {
           state.heroSlowUntil = nowMs + 1500;
           spawnFloatText(state.px, state.py - 1.0, '🌫️ 毒霧減速', '#C084FC');
         }
-        const kx = state.px - m.x;
-        const ky = state.py - m.y;
-        const kd = Math.hypot(kx, ky) || 1;
-        const pushDist = isGiantBossMonster(m) ? 0.72 : 0.55;
-        const pushX = state.px + (kx / kd) * pushDist;
-        const pushY = state.py + (ky / kd) * pushDist;
-        if (isPosFreeForHero(pushX, pushY)) { state.px = pushX; state.py = pushY; }
         updateHud();
         if (state.hp <= 0) {
           state.battle = { monObj: m, phase: 'defeat', defeatPenalty: buildDefeatPenaltyPreview() };
@@ -5720,6 +5789,7 @@
       return nowMs < pt.until;
     });
     state.ripples = state.ripples.filter(function (rp) { return nowMs < rp.bornMs + 550; });
+    state.heroHitRings = (state.heroHitRings || []).filter(function (hr) { return nowMs < hr.until; });
     state.floatTexts = state.floatTexts.filter(function (ft) { ft.y -= 0.7 * dt; return nowMs < ft.until; });
 
     updateContextActionPrompt();
@@ -7486,7 +7556,9 @@
     const heroSprite = state.composedHero[state.dir] || state.composedHero.down;
     const isSlashing = state.slashAnim && nowMs < state.slashAnim.until;
     const lungePx = isSlashing ? Math.sin(((nowMs - state.slashAnim.bornMs) / (state.slashAnim.until - state.slashAnim.bornMs)) * Math.PI) * 5 : 0;
-    if (heroSprite && (nowMs >= state.invulnUntil || Math.floor(nowMs / 90) % 2 === 0)) {
+    const isHeroHitFlash = nowMs < (state.heroHitFlashUntil || 0);
+    const heroDrawVisible = isHeroHitFlash || nowMs >= state.invulnUntil || Math.floor(nowMs / 90) % 2 === 0;
+    if (heroSprite && heroDrawVisible) {
       const drawSize = Math.round(DRAW_TILE * 1.52);
       const movingNow = Math.hypot(state.joyVec.x, state.joyVec.y) > 0.1 || state.keysDown.ArrowLeft || state.keysDown.ArrowRight || state.keysDown.ArrowUp || state.keysDown.ArrowDown || state.keysDown.KeyA || state.keysDown.KeyD || state.keysDown.KeyW || state.keysDown.KeyS;
       const walkBob = movingNow ? Math.abs(Math.sin(state.walkDist * 4)) * -5 : 0;
@@ -7505,13 +7577,15 @@
       ctx.save();
       ctx.translate(hx + drawSize / 2, hy + drawSize);
       if (tilt) ctx.rotate(tilt);
+      if (isHeroHitFlash) ctx.filter = 'brightness(1.85) sepia(1) saturate(6) hue-rotate(-50deg)';
       ctx.drawImage(heroSprite, -drawSize / 2, -drawSize, drawSize, drawSize);
+      if (isHeroHitFlash) ctx.filter = 'none';
       ctx.restore();
 
       drawCivicAuraBadges(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, true);
       drawAuraOrbit(ctx, hx + drawSize / 2, hy + drawSize * 0.52, drawSize, nowMs, true);
     }
-    if (heroSprite && !(nowMs >= state.invulnUntil || Math.floor(nowMs / 90) % 2 === 0)) {
+    if (heroSprite && !heroDrawVisible) {
       // 無敵閃爍隱藏幀：仍畫後層徽章避免光環閃爍消失
       const drawSizeB = Math.round(DRAW_TILE * 1.52);
       const hxB = Math.round((state.px - camX) * DRAW_TILE + (DRAW_TILE - drawSizeB) / 2);
@@ -8751,6 +8825,27 @@
       ctx.restore();
     });
 
+    // 10.9 主角受擊衝擊波圈
+    (state.heroHitRings || []).forEach(function (hr) {
+      const prog = Math.min(1, Math.max(0, (nowMs - hr.bornMs) / Math.max(1, hr.until - hr.bornMs)));
+      const rx = (hr.x - camX) * DRAW_TILE + DRAW_TILE / 2;
+      const ry = (hr.y - camY) * DRAW_TILE + DRAW_TILE / 2;
+      const rad = 16 + prog * (hr.heavy ? 72 : 52);
+      const alpha = Math.max(0, 1 - prog);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(239, 68, 68, ' + (0.9 * alpha).toFixed(3) + ')';
+      ctx.lineWidth = (hr.heavy ? 6 : 4.5) * (1 - prog * 0.45);
+      ctx.beginPath();
+      ctx.arc(rx, ry, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(254, 240, 138, ' + (0.75 * alpha).toFixed(3) + ')';
+      ctx.lineWidth = 2.5 * (1 - prog * 0.5);
+      ctx.beginPath();
+      ctx.arc(rx, ry, rad * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
     // 11. 碎葉粒子與漂浮數字
     state.particles.forEach(function (pt) {
       ctx.fillStyle = pt.color;
@@ -8758,18 +8853,52 @@
     });
     state.floatTexts.forEach(function (ft) {
       ctx.save();
-      ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 4;
       const fx = Math.round((ft.x - camX) * DRAW_TILE + DRAW_TILE / 2);
       const fy = Math.round((ft.y - camY) * DRAW_TILE);
-      ctx.strokeText(ft.text, fx, fy);
-      ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, fx, fy);
+      if (ft.big) {
+        const popAge = Math.max(0, nowMs - (ft.bornMs || 0));
+        const popScale = 1 + 0.28 * Math.max(0, 1 - popAge / 180);
+        ctx.translate(fx, fy);
+        ctx.scale(popScale, popScale);
+        ctx.font = '900 26px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(220, 38, 38, 0.8)';
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = '#450A0A';
+        ctx.lineWidth = 5.5;
+        ctx.strokeText(ft.text, 0, 0);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, 0, 0);
+      } else {
+        ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, fx, fy);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, fx, fy);
+      }
       ctx.restore();
     });
     ctx.restore();
+
+    if (nowMs < (state.heroVignetteUntil || 0)) {
+      const vRatio = Math.min(1, Math.max(0, (state.heroVignetteUntil - nowMs) / 360));
+      ctx.save();
+      const grad = ctx.createRadialGradient(
+        CANVAS_W / 2, CANVAS_H / 2, Math.min(CANVAS_W, CANVAS_H) * 0.28,
+        CANVAS_W / 2, CANVAS_H / 2, Math.max(CANVAS_W, CANVAS_H) * 0.68
+      );
+      grad.addColorStop(0, 'rgba(220, 38, 38, 0)');
+      grad.addColorStop(0.62, 'rgba(220, 38, 38, ' + (0.14 * vRatio).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(220, 38, 38, ' + (0.58 * vRatio).toFixed(3) + ')');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.strokeStyle = 'rgba(248, 113, 113, ' + (0.65 * vRatio).toFixed(3) + ')';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, CANVAS_W - 10, CANVAS_H - 10);
+      ctx.restore();
+    }
   }
 
   /* ---------- 創角面板與登入 ---------- */
