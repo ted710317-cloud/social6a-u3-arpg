@@ -3749,7 +3749,8 @@
       return '<div class="teacher-pin-bar is-unlocked" id="teacherPinBar">' +
         '<span class="teacher-pin-unlocked-badge">🔓 已解鎖教師管理權限（可檢視 PIN 碼與匯出報表）</span>' +
         '<button type="button" class="dq-btn dq-btn-gold" id="exportCsvBtn">📥 匯出 CSV</button>' +
-        '<button type="button" class="dq-btn dq-btn-primary" id="exportReportBtn">📄 下載診斷報告書</button>' +
+        '<button type="button" class="dq-btn dq-btn-primary" id="openLiveReportBtn">🌐 線上檢視報告書</button>' +
+        '<button type="button" class="dq-btn" id="exportReportBtn">📄 下載診斷報告書</button>' +
         '<button type="button" class="dq-btn" id="teacherHidePinBtn">🔒 鎖定並隱藏</button>' +
       '</div>';
     }
@@ -10135,6 +10136,11 @@
         } catch (err) {
           showToast('❌ 匯出失敗：' + (err && err.message ? err.message : String(err)));
         }
+      } else if (id === 'openLiveReportBtn') {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師 PIN 碼解鎖後再檢視！'); return; }
+        const tc = state.teacherClassCode || state.classCode || '607';
+        try { sessionStorage.setItem('u3_report_unlocked', '1'); } catch (_err) {}
+        window.open('report.html?class=' + encodeURIComponent(tc), '_blank', 'noopener');
       } else if (id === 'exportReportBtn') {
         if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師 PIN 碼解鎖後再下載！'); return; }
         try {

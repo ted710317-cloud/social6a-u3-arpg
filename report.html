@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《社會勇者傳說》線上學習診斷報告書</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='none' stroke='%23F5C63B' stroke-width='2.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='30' font-weight='bold' fill='%23FAF6EE' font-family='sans-serif'%3E%E5%A0%B1%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script defer src="data/questions.js"></script>
+  <script defer src="data/world_content.js?v=20261221n"></script>
+  <script defer src="js/save.js?v=20261222c"></script>
+  <style>
+    @page { size: A4 landscape; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: #1e293b;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 45%, #fefce8 100%);
+      min-height: 100vh;
+      line-height: 1.48;
+    }
+    .hidden { display: none !important; }
+    .gate-wrap {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+      border-top: 5px solid #0f766e;
+      text-align: center;
+    }
+    .gate-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      color: #0b4f4a;
+    }
+    .gate-card p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+    .gate-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 0.25em;
+      font-weight: 800;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .gate-input:focus { border-color: #0f766e; }
+    .gate-err {
+      min-height: 20px;
+      color: #b91c1c;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 22px 24px;
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+    .head h1 { margin: 0; font-size: 1.4rem; color: #0b4f4a; }
+    .head p { margin: 4px 0 0; font-size: 0.85rem; color: #475569; }
+    .head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #0d5e58; }
+    .btn-gold {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+    .btn-gold:hover { background: #b45309; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      background: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .class-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.is-active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-left: auto;
+    }
+    .ctrl {
+      padding: 6px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #ecfeff;
+      color: #0e7490;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-left: 4px solid #0f766e;
+    }
+    .kpi small { display: block; color: #475569; font-size: 0.8rem; }
+    .kpi strong { font-size: 1.35rem; color: #0f172a; }
+    h2 {
+      margin: 20px 0 10px;
+      font-size: 1.08rem;
+      color: #0b4f4a;
+      border-left: 4px solid #d99b26;
+      padding-left: 9px;
+    }
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 22px;
+      margin-bottom: 18px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 104px 1fr 122px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .bar-track {
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .bar-fill.tone-good { background: #10b981; }
+    .bar-fill.tone-mid { background: #f59e0b; }
+    .bar-fill.tone-low { background: #ef4444; }
+    .bar-fill.tone-none { background: #cbd5e1; }
+    .tbl-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 980px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .missed-tbl { min-width: 640px; }
+    .missed-tbl td:nth-child(3) { text-align: left; }
+    .q-exp { margin-top: 3px; font-size: 0.76rem; color: #475569; }
+    .tone-good { background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .tone-mid { background: #fffbeb; color: #92400e; font-weight: 700; }
+    .tone-low { background: #fef2f2; color: #991b1b; font-weight: 700; }
+    .tone-none { color: #94a3b8; }
+    .weak-chip {
+      display: inline-block;
+      margin: 2px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hell-chip {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .ok-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .bars { grid-template-columns: 1fr; }
+      .filter-group { margin-left: 0; width: 100%; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap { box-shadow: none; padding: 0; max-width: none; }
+      .head-actions, .toolbar, .status-banner, .gate-wrap { display: none !important; }
+      .tbl-scroll { overflow: visible; }
+      table { min-width: 0; font-size: 0.7rem; }
+      th, td { padding: 4px 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="gateView" class="gate-wrap hidden">
+    <div class="gate-card">
+      <h1>🔐 教師學習診斷報告書</h1>
+      <p>此頁面即時讀取雲端作答數據（不顯示學生 PIN 碼）。<br>請輸入教師管理密碼以檢視全班報表：</p>
+      <input type="password" id="pinInput" class="gate-input" inputmode="numeric" maxlength="16" placeholder="輸入管理密碼" autocomplete="off">
+      <button type="button" id="unlockBtn" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;font-size:1rem;">🔓 解鎖並檢視報表</button>
+      <div id="gateErr" class="gate-err"></div>
+      <div style="margin-top:16px;"><a href="index.html" class="btn">🎮 返回遊戲首頁</a></div>
+    </div>
+  </div>
+
+  <div id="reportView" class="wrap hidden">
+    <div class="head">
+      <div>
+        <h1 id="reportTitle">📊 《社會勇者傳說》學習進度與知識診斷報告書</h1>
+        <p id="reportMeta">統計方式：依座號合併多紀錄檔作答紀錄（進度取最高紀錄檔，不顯示學生 PIN 碼）</p>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn btn-primary" id="refreshBtn">🔄 重新整理數據</button>
+        <button type="button" class="btn btn-gold" id="csvBtn">📥 匯出 CSV</button>
+        <button type="button" class="btn" id="printBtn">🖨️ 列印 / A4 PDF</button>
+        <button type="button" class="btn" id="lockBtn">🔒 鎖定登出</button>
+        <a href="index.html" class="btn">🎮 返回遊戲</a>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="class-chips" id="classChips">
+        <strong style="font-size:0.84rem;color:#334155;">班級：</strong>
+      </div>
+      <div class="filter-group">
+        <input type="text" id="seatFilter" class="ctrl" placeholder="🔍 篩選座號（例：05）" style="width:165px;">
+        <select id="sortSelect" class="ctrl" aria-label="排序方式">
+          <option value="seat">依座號排序</option>
+          <option value="acc_asc">正確率由低到高（學習扶助）</option>
+          <option value="acc_desc">正確率由高到低</option>
+          <option value="boss_desc">魔王進度由高到低</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="status-banner hidden"></div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <h2>1. 全班 12 大知識面平均準確率</h2>
+    <div class="bars" id="zoneBars"></div>
+
+    <h2>2. 全班高頻錯題 Top 5（考前檢討重點）</h2>
+    <div class="tbl-scroll">
+      <table class="missed-tbl">
+        <thead>
+          <tr>
+            <th style="width:52px;">名次</th>
+            <th style="width:108px;">單元</th>
+            <th>題目與解析</th>
+            <th style="width:140px;">答錯統計</th>
+          </tr>
+        </thead>
+        <tbody id="missedBody"></tbody>
+      </table>
+    </div>
+
+    <h2>3. 學生個人進度與 12 大知識面準確率一覽</h2>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr id="studentHeadRow"></tr>
+        </thead>
+        <tbody id="studentBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var TEACHER_PIN = '9999';
+      var SESSION_KEY = 'u3_report_unlocked';
+      var activeClass = '607';
+      var activeClasses = ['607'];
+      var rawStudents = [];
+      var lastAnalytics = null;
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function toneClass(pct) {
+        if (pct === null || typeof pct !== 'number') return 'tone-none';
+        if (pct >= 80) return 'tone-good';
+        if (pct >= 60) return 'tone-mid';
+        return 'tone-low';
+      }
+
+      function setStatus(msg, isError) {
+        var el = document.getElementById('statusBanner');
+        if (!msg) { el.classList.add('hidden'); return; }
+        el.textContent = msg;
+        el.style.background = isError ? '#fef2f2' : '#ecfeff';
+        el.style.color = isError ? '#b91c1c' : '#0e7490';
+        el.classList.remove('hidden');
+      }
+
+      function renderClassChips() {
+        var box = document.getElementById('classChips');
+        var list = activeClasses.slice();
+        if (list.indexOf(activeClass) === -1) list.unshift(activeClass);
+        box.innerHTML = '<strong style="font-size:0.84rem;color:#334155;">班級：</strong>' +
+          list.map(function (cc) {
+            return '<button type="button" class="chip ' + (cc === activeClass ? 'is-active' : '') + '" data-cc="' + esc(cc) + '">' + esc(cc) + ' 班</button>';
+          }).join('');
+      }
+
+      function renderReport() {
+        if (!window.U3_SAVE || !window.U3_SAVE.buildClassAnalytics) return;
+        var a = window.U3_SAVE.buildClassAnalytics(rawStudents, activeClass, false);
+        var zones = window.U3_SAVE.REPORT_ZONES || [];
+        lastAnalytics = a;
+
+        document.getElementById('reportTitle').textContent = '📊 ' + a.classCode + ' 班《社會勇者傳說》學習進度與知識診斷報告書';
+        document.getElementById('reportMeta').textContent = '統計方式：依座號合併多紀錄檔作答紀錄（進度取最高紀錄檔，不顯示學生 PIN 碼）｜最新讀取時間：' + a.generatedAt;
+
+        document.getElementById('kpiGrid').innerHTML =
+          '<div class="kpi"><small>已登入學生人數</small><strong>' + a.studentCount + ' 人</strong></div>' +
+          '<div class="kpi"><small>平均擊敗魔王數</small><strong>' + a.avgBosses + ' 區</strong></div>' +
+          '<div class="kpi"><small>全班平均答題正確率</small><strong>' + (a.classOverallPct !== null ? a.classOverallPct + '%' : '—') + '</strong></div>' +
+          '<div class="kpi"><small>涵蓋知識單元</small><strong>12 大關卡（350 題）</strong></div>';
+
+        document.getElementById('zoneBars').innerHTML = a.classZoneSummary.map(function (z) {
+          var pct = z.pct;
+          var cls = toneClass(pct);
+          return '<div class="bar-row">' +
+            '<div class="bar-label">' + esc(z.label) + '</div>' +
+            '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + (pct !== null ? pct : 0) + '%"></div></div>' +
+            '<div class="bar-val">' + (pct !== null ? (pct + '% (' + z.correct + '/' + z.seen + ')') : '尚無作答') + '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('missedBody').innerHTML = a.topMissedQuestions.length
+          ? a.topMissedQuestions.map(function (q, idx) {
+              return '<tr>' +
+                '<td><strong>#' + (idx + 1) + '</strong></td>' +
+                '<td>' + esc(q.zoneLabel) + '</td>' +
+                '<td><div>' + esc(q.stem) + '</div><div class="q-exp">💡 解析：' + esc(q.explanation) + '</div></td>' +
+                '<td class="tone-low"><strong>' + q.wrong + ' 次</strong>（錯誤率 ' + q.errPct + '%）</td>' +
+              '</tr>';
+            }).join('')
+          : '<tr><td colspan="4" style="text-align:center;color:#475569;">目前全班尚無錯題紀錄。</td></tr>';
+
+        document.getElementById('studentHeadRow').innerHTML =
+          '<th>座號</th><th>角色與等級／最高區域</th><th>進度</th><th>總正確率</th>' +
+          zones.map(function (z) {
+            return '<th>' + esc(z.label.replace(' ', '<br>')).replace('&lt;br&gt;', '<br>') + '</th>';
+          }).join('') +
+          '<th>需加強知識點 (Top 3)</th>';
+
+        var filterQ = String((document.getElementById('seatFilter').value || '')).trim();
+        var sortMode = document.getElementById('sortSelect').value || 'seat';
+        var rows = a.rows.slice();
+        if (filterQ) {
+          rows = rows.filter(function (r) {
+            return String(r.displaySeat || '').indexOf(filterQ) !== -1;
+          });
+        }
+        rows.sort(function (x, y) {
+          if (sortMode === 'acc_asc') {
+            var ax = x.overallPct === null ? 999 : x.overallPct;
+            var ay = y.overallPct === null ? 999 : y.overallPct;
+            if (ax !== ay) return ax - ay;
+          } else if (sortMode === 'acc_desc') {
+            var dx = x.overallPct === null ? -1 : x.overallPct;
+            var dy = y.overallPct === null ? -1 : y.overallPct;
+            if (dy !== dx) return dy - dx;
+          } else if (sortMode === 'boss_desc') {
+            if (y.bossCount !== x.bossCount) return y.bossCount - x.bossCount;
+            if (y.maxHellTier !== x.maxHellTier) return y.maxHellTier - x.maxHellTier;
+          }
+          return String(x.displaySeat || '').localeCompare(String(y.displaySeat || ''), 'zh-Hant');
+        });
+
+        document.getElementById('studentBody').innerHTML = rows.length
+          ? rows.map(function (r) {
+              var accText = r.overallPct !== null ? (r.overallPct + '%<br><small>(' + r.totalCorrect + '/' + r.totalSeen + ')</small>') : '—';
+              var zoneCells = zones.map(function (z) {
+                var zs = r.zoneStats[z.id];
+                var pct = zs ? zs.pct : null;
+                return '<td class="' + toneClass(pct) + '">' + (pct !== null ? (pct + '%') : '—') + '</td>';
+              }).join('');
+              var weakHtml = r.weakLandmarks.length
+                ? r.weakLandmarks.map(function (w) { return '<span class="weak-chip">' + esc(w.title) + ' ' + w.pct + '%</span>'; }).join(' ')
+                : '<span class="ok-chip">表現穩定</span>';
+              var heroListHtml = (r.heroEntries && r.heroEntries.length)
+                ? r.heroEntries.map(function (h) { return esc(h.name) + ' Lv.' + h.level; }).join('<br>')
+                : ('Lv.' + r.level);
+              return '<tr>' +
+                '<td><strong>' + esc(r.displaySeat) + '</strong></td>' +
+                '<td>' + heroListHtml + '<br><small>' + esc(r.zoneLabel) + '</small></td>' +
+                '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small>' + (r.maxHellTier > 0 ? ('<br><span class="hell-chip">🔥 地獄級 ' + r.maxHellTier + '</span>') : '') + '</td>' +
+                '<td class="' + toneClass(r.overallPct) + '"><strong>' + accText + '</strong></td>' +
+                zoneCells +
+                '<td>' + weakHtml + '</td>' +
+              '</tr>';
+            }).join('')
+          : '<tr><td colspan="' + (5 + zones.length) + '" style="text-align:center;color:#475569;">' + (filterQ ? '找不到符合座號的學生資料。' : '目前尚無學生資料。') + '</td></tr>';
+      }
+
+      function fetchClassData() {
+        setStatus('⏳ 正在從雲端讀取 ' + activeClass + ' 班最新學習數據…', false);
+        return window.U3_SAVE.loadAllStudentsOnce(activeClass).then(function (list) {
+          rawStudents = Array.isArray(list) ? list : [];
+          setStatus('', false);
+          renderReport();
+        }).catch(function (err) {
+          rawStudents = [];
+          setStatus('⚠️ 讀取雲端資料失敗：' + (err && err.message ? err.message : err), true);
+          renderReport();
+        });
+      }
+
+      function initDashboard() {
+        document.getElementById('gateView').classList.add('hidden');
+        document.getElementById('reportView').classList.remove('hidden');
+        var params = new URLSearchParams(window.location.search || '');
+        var qClass = (params.get('class') || '').trim().toUpperCase();
+        if (qClass) activeClass = qClass;
+        renderClassChips();
+        setStatus('⏳ 正在載入班級清單與雲端學習數據…', false);
+        window.U3_SAVE.loadActiveClassesOnce().then(function (list) {
+          if (Array.isArray(list) && list.length) {
+            activeClasses = list;
+            if (!qClass && activeClasses.indexOf(activeClass) === -1) activeClass = activeClasses[0];
+          }
+          renderClassChips();
+          return fetchClassData();
+        }).catch(function () {
+          renderClassChips();
+          return fetchClassData();
+        });
+      }
+
+      function showGate() {
+        document.getElementById('reportView').classList.add('hidden');
+        document.getElementById('gateView').classList.remove('hidden');
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinInput').focus();
+      }
+
+      function tryUnlock() {
+        var val = String(document.getElementById('pinInput').value || '').trim();
+        if (val === TEACHER_PIN) {
+          try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_e) {}
+          document.getElementById('gateErr').textContent = '';
+          initDashboard();
+        } else {
+          document.getElementById('gateErr').textContent = '管理密碼錯誤，請重新輸入';
+          document.getElementById('pinInput').focus();
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+        document.getElementById('pinInput').addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') tryUnlock();
+        });
+        document.getElementById('refreshBtn').addEventListener('click', fetchClassData);
+        document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+        document.getElementById('lockBtn').addEventListener('click', function () {
+          try { sessionStorage.removeItem(SESSION_KEY); } catch (_e) {}
+          showGate();
+        });
+        document.getElementById('csvBtn').addEventListener('click', function () {
+          if (!window.U3_SAVE) return;
+          var csv = window.U3_SAVE.exportClassCsv(rawStudents, activeClass, false);
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = '社會勇者傳說_' + activeClass + '班_學習進度與診斷.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+        document.getElementById('seatFilter').addEventListener('input', renderReport);
+        document.getElementById('sortSelect').addEventListener('change', renderReport);
+        document.getElementById('classChips').addEventListener('click', function (ev) {
+          var btn = ev.target.closest('[data-cc]');
+          if (!btn) return;
+          var cc = btn.getAttribute('data-cc');
+          if (!cc || cc === activeClass) return;
+          activeClass = cc;
+          renderClassChips();
+          fetchClassData();
+        });
+
+        var unlocked = false;
+        try { unlocked = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (_e) {}
+        if (unlocked) initDashboard();
+        else showGate();
+      });
+    })();
+  </script>
+</body>
+</html>

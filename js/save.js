@@ -1453,6 +1453,8 @@
     loadLeaderboardOnce: loadLeaderboardOnce,
     exportClassCsv: exportClassCsv,
     exportClassDiagnosticHtml: exportClassDiagnosticHtml,
+    REPORT_ZONES: REPORT_ZONES,
+    buildClassAnalytics: buildClassAnalytics,
     resetStudentSave: resetStudentSave,
     updateStudentPin: updateStudentPin
   };
