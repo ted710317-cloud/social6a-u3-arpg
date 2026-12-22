@@ -386,6 +386,7 @@
       var SESSION_KEY = 'u3_report_unlocked';
       var activeClass = '607';
       var activeClasses = ['607'];
+      var classCountMap = {};
       var rawStudents = [];
       var lastAnalytics = null;
 
@@ -419,7 +420,9 @@
         if (list.indexOf(activeClass) === -1) list.unshift(activeClass);
         box.innerHTML = '<strong style="font-size:0.84rem;color:#334155;">班級：</strong>' +
           list.map(function (cc) {
-            return '<button type="button" class="chip ' + (cc === activeClass ? 'is-active' : '') + '" data-cc="' + esc(cc) + '">' + esc(cc) + ' 班</button>';
+            var cnt = classCountMap[cc];
+            var label = esc(cc) + ' 班' + (cnt ? (' (' + cnt + '人)') : '');
+            return '<button type="button" class="chip ' + (cc === activeClass ? 'is-active' : '') + '" data-cc="' + esc(cc) + '">' + label + '</button>';
           }).join('');
       }
 
@@ -539,8 +542,20 @@
         setStatus('⏳ 正在載入班級清單與雲端學習數據…', false);
         window.U3_SAVE.loadActiveClassesOnce().then(function (list) {
           if (Array.isArray(list) && list.length) {
-            activeClasses = list;
-            if (!qClass && activeClasses.indexOf(activeClass) === -1) activeClass = activeClasses[0];
+            var parsed = [];
+            classCountMap = {};
+            list.forEach(function (item) {
+              var code = (item && typeof item === 'object') ? String(item.classCode || '').trim().toUpperCase() : String(item || '').trim().toUpperCase();
+              if (!code) return;
+              if (item && typeof item === 'object' && typeof item.studentCount === 'number') {
+                classCountMap[code] = item.studentCount;
+              }
+              if (parsed.indexOf(code) === -1) parsed.push(code);
+            });
+            if (parsed.length) {
+              activeClasses = parsed;
+              if (!qClass && activeClasses.indexOf(activeClass) === -1) activeClass = activeClasses[0];
+            }
           }
           renderClassChips();
           return fetchClassData();
