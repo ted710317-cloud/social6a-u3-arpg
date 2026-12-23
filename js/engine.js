@@ -9,6 +9,7 @@
 
   let CANVAS_W = 1280;
   let CANVAS_H = 800;
+  let CANVAS_DPR = 1;
   const DRAW_TILE = 80;
   const PLAYER_SPEED = 4.35; // 格/秒
   const PLAYER_RADIUS = 0.27;
@@ -896,12 +897,11 @@
       src.indexOf('assets/sprites/icons/') === 0 ||
       src.indexOf('assets/sprites/fx/') === 0 ||
       src.indexOf('assets/sprites/landmarks/') === 0 ||
-      src.indexOf('assets/sprites/heroes/zhen_nocape') === 0 ||
-      src.indexOf('assets/sprites/heroes/girl_dragon') === 0 ||
+      src.indexOf('assets/sprites/heroes/') === 0 ||
       src.indexOf('assets/sprites/monsters/boss_') === 0 ||
       src.indexOf('assets/portraits/boss_') === 0
     ) && src.indexOf('?') === -1;
-    return needBust ? (src + '?v=20261223e') : src;
+    return needBust ? (src + '?v=20261223g') : src;
   }
 
   function loadImageCached(src, onReady) {
@@ -2934,8 +2934,11 @@
     }
     CANVAS_W = targetW;
     CANVAS_H = targetH;
-    if (canvas.width !== CANVAS_W) canvas.width = CANVAS_W;
-    if (canvas.height !== CANVAS_H) canvas.height = CANVAS_H;
+    CANVAS_DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const backingW = Math.round(CANVAS_W * CANVAS_DPR);
+    const backingH = Math.round(CANVAS_H * CANVAS_DPR);
+    if (canvas.width !== backingW) canvas.width = backingW;
+    if (canvas.height !== backingH) canvas.height = backingH;
   }
 
   function clientToCanvasCoords(canvas, clientX, clientY) {
@@ -4382,7 +4385,7 @@
         shopTabsHtml +
         '<div class="shop-layout">' +
           '<div class="paperdoll-preview-card">' +
-            '<canvas id="shopPreviewCanvas" class="paperdoll-preview-canvas" width="192" height="192"></canvas>' +
+            '<canvas id="shopPreviewCanvas" class="paperdoll-preview-canvas" width="384" height="384"></canvas>' +
             '<div style="font-weight:800;color:var(--dq-gold-bright);">' + escapeHtml(getHeroDef(activeHeroId).name) + ' · Lv.' + state.level + '</div>' +
             '<div style="font-size:0.82rem;">🪙 金幣：<strong>' + state.coins + '</strong><br>⚔️ 基礎攻擊：<strong>' + getBaseAtk() + '</strong></div>' +
             buildSetStatusHtml() +
@@ -4391,7 +4394,14 @@
         '</div>';
 
       const prev = document.getElementById('shopPreviewCanvas');
-      if (prev && state.composedHero.down) prev.getContext('2d').drawImage(state.composedHero.down, 0, 0, 192, 192);
+      if (prev && state.composedHero.down) {
+        const pCtx = prev.getContext('2d');
+        pCtx.setTransform(2, 0, 0, 2, 0, 0);
+        pCtx.imageSmoothingEnabled = true;
+        pCtx.imageSmoothingQuality = 'high';
+        pCtx.clearRect(0, 0, 192, 192);
+        pCtx.drawImage(state.composedHero.down, 0, 0, 192, 192);
+      }
       return;
     }
 
@@ -7546,6 +7556,9 @@
     if (state.bakedZoneId !== state.zoneId || !state.bakedMapCanvas) bakeZoneTerrain(state.zoneId);
 
     const ctx = canvas.getContext('2d');
+    ctx.setTransform(CANVAS_DPR, 0, 0, CANVAS_DPR, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     const cam = getCameraPos(state.px, state.py);
     const camX = cam.camX;
     const camY = cam.camY;
