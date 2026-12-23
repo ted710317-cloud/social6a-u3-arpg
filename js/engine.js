@@ -305,6 +305,10 @@
     finalCorridorCleared: false,
     finalBossIntroSeen: false,
     hellTier: 0,
+    hellSupplyUsedInZone: 0,
+    hellSupplyCdUntil: 0,
+    hellUsedFountains: {},
+    lastSupplyHudTickMs: 0,
     openedChests: [],
     droppedEquip: null,
     lostBossDrops: [],
@@ -511,6 +515,30 @@
     return false;
   }
 
+  function getHellHealMultiplier() {
+    const t = Math.max(0, Number(state.hellTier || 0));
+    if (t <= 0) return 1.0;
+    if (t === 1) return 0.60;
+    if (t === 2) return 0.50;
+    return 0.35;
+  }
+
+  function scaleHellHeal(rawAmt) {
+    const n = Number(rawAmt || 0);
+    if (n <= 0) return 0;
+    const mul = getHellHealMultiplier();
+    return mul >= 1 ? Math.round(n) : Math.max(1, Math.round(n * mul));
+  }
+
+  function getSupplyHealCost() {
+    const t = Math.max(0, Number(state.hellTier || 0));
+    return t > 0 ? (80 + (t - 1) * 40) : 25;
+  }
+
+  function getSupplyHealMaxPerZone() {
+    return (state.hellTier || 0) > 0 ? 2 : Infinity;
+  }
+
   function hasD2Skill(key) {
     return hasEquippedSkill(key) || (state.equipped && state.equipped.weapon === 'eq_wpn_' + key);
   }
@@ -678,10 +706,11 @@
     if (monObj.civicStreak >= 2) {
       monObj.civicStreak = 0;
       monObj.civicCoinBonus = true;
-      const healed = Math.min(getMaxHp(), state.hp + 20) - state.hp;
-      state.hp = Math.min(getMaxHp(), state.hp + 20);
-      spawnFloatText(state.px, state.py - 0.9, '🏅 +' + healed + ' ❤️', '#FACC15');
-      showToast('🏅 公民三印・公德循環：回復 1 顆愛心！本戰金幣 +15%');
+      const rawCivic = scaleHellHeal(20);
+      const healed = Math.min(getMaxHp(), state.hp + rawCivic) - state.hp;
+      state.hp = Math.min(getMaxHp(), state.hp + rawCivic);
+      spawnFloatText(state.px, state.py - 0.9, '🏅 +' + (healed > 0 ? healed : rawCivic) + ' ❤️', '#FACC15');
+      showToast('🏅 公民三印・公德循環：回復 +' + rawCivic + ' HP！本戰金幣 +15%');
     }
   }
 
@@ -2357,6 +2386,9 @@
     state.finalCorridorCleared = !!p.finalCorridorCleared;
     state.finalBossIntroSeen = !!p.finalBossIntroSeen;
     state.hellTier = Math.max(0, Number(p.hellTier || 0));
+    state.hellSupplyUsedInZone = 0;
+    state.hellSupplyCdUntil = 0;
+    state.hellUsedFountains = {};
     state.openedChests = Array.isArray(p.openedChests) ? p.openedChests.slice() : [];
     state.droppedEquip = (p.droppedEquip && typeof p.droppedEquip === 'object' && p.droppedEquip.eqId) ? Object.assign({}, p.droppedEquip) : null;
     state.lostBossDrops = Array.isArray(p.lostBossDrops) ? p.lostBossDrops.slice() : [];
@@ -2603,6 +2635,8 @@
     const zDef = getZoneDef(zoneId);
     state.zoneId = zMap.id;
     state.endingGateLatch = false;
+    state.hellSupplyUsedInZone = 0;
+    state.hellUsedFountains = {};
     state.fivePowerBursts = [];
     state.waterWaves = [];
     delete state.bossShieldUnlockedZone[zMap.id];
@@ -2873,8 +2907,52 @@
 
     const maxHp = getMaxHp();
     const hpVal = document.getElementById('hpValueText');
-    if (hpVal) hpVal.textContent = state.hp + ' / ' + maxHp;
+    if (hpVal) {
+      const hMul = getHellHealMultiplier();
+      if ((state.hellTier || 0) > 0) {
+        const cutPct = Math.round((1 - hMul) * 100);
+        hpVal.textContent = state.hp + ' / ' + maxHp + ' · 🩸-' + cutPct + '%';
+        hpVal.title = '地獄級 ' + state.hellTier + ' 減療詛咒：戰鬥與補給回血效率僅 ' + Math.round(hMul * 100) + '%';
+      } else {
+        hpVal.textContent = state.hp + ' / ' + maxHp;
+        hpVal.title = '';
+      }
+    }
     renderHeartsHUD();
+
+    const healBtnEl = document.getElementById('quickHealBtn');
+    const healProxyEl = document.querySelector('[data-proxy-target="quickHealBtn"]');
+    const isHellNow = (state.hellTier || 0) > 0;
+    let supplyLabel = '🔋 補給 (25🪙)';
+    let supplyTitle = '花費 25 金幣恢復 40 體力';
+    let supplyDisabled = false;
+    if (isHellNow) {
+      const maxUses = getSupplyHealMaxPerZone();
+      const usedUses = Number(state.hellSupplyUsedInZone || 0);
+      const remUses = Math.max(0, maxUses - usedUses);
+      const cost = getSupplyHealCost();
+      const nowH = performance.now();
+      const cdLeftMs = Math.max(0, (state.hellSupplyCdUntil || 0) - nowH);
+      if (remUses <= 0) {
+        supplyLabel = '🩸 補給 (0/' + maxUses + ')';
+        supplyTitle = '地獄級每區限補給 ' + maxUses + ' 次，已用盡';
+        supplyDisabled = true;
+      } else if (cdLeftMs > 0) {
+        const cdSec = Math.ceil(cdLeftMs / 1000);
+        supplyLabel = '⏳ 補給 ' + cdSec + 's';
+        supplyTitle = '地獄級補給冷卻中（剩餘 ' + cdSec + ' 秒，本區剩 ' + remUses + '/' + maxUses + ' 次）';
+        supplyDisabled = true;
+      } else {
+        supplyLabel = '🔋 補給 ' + cost + '🪙 (' + remUses + '/' + maxUses + ')';
+        supplyTitle = '地獄級 ' + state.hellTier + '：花費 ' + cost + ' 金幣回復 +' + scaleHellHeal(40) + ' HP（每區限 ' + maxUses + ' 次，冷卻 25 秒）';
+      }
+    }
+    [healBtnEl, healProxyEl].forEach(function (el) {
+      if (!el) return;
+      el.textContent = supplyLabel;
+      el.title = supplyTitle;
+      el.classList.toggle('is-cooldown', supplyDisabled);
+    });
 
     const magicPct = Math.min(100, Math.max(0, Math.floor(Number(state.magic || 0))));
     const magicReady = magicPct >= 100;
@@ -3070,11 +3148,23 @@
 
   function useFinalFountain(spot) {
     if (!spot) return;
+    const isHell = (state.hellTier || 0) > 0;
+    const fKey = spot.id || spot.label || (spot.x + ',' + spot.y);
+    if (isHell) {
+      if (!state.hellUsedFountains) state.hellUsedFountains = {};
+      if (state.hellUsedFountains[fKey]) {
+        if (typeof spot.segment === 'number') advanceFinalCheckpoint(spot.segment);
+        AudioEngine.playCursor();
+        showToast('⛲ 此回血泉在地獄級已乾涸（每座限飲 1 次，重進本區才會恢復）！');
+        return;
+      }
+      state.hellUsedFountains[fKey] = true;
+    }
     state.hp = getMaxHp();
     if (typeof spot.segment === 'number') advanceFinalCheckpoint(spot.segment);
     AudioEngine.playPickup();
     spawnFloatText(state.px, state.py - 0.9, '⛲ 愛心全滿！', '#F43F5E');
-    showToast('⛲ 在「' + (spot.label || '回血泉') + '」休息：愛心全滿，檢查點已記錄（死亡回到本段起點）！');
+    showToast('⛲ 在「' + (spot.label || '回血泉') + '」休息：愛心全滿，檢查點已記錄（死亡回到本段起點）' + (isHell ? '（地獄級每座限用 1 次，此泉已乾涸）' : '') + '！');
     updateHud();
     saveProgress(true);
   }
@@ -3648,16 +3738,12 @@
       }
       resetCivicBattleState(monObj, true);
 
-      // 在地圖噴出金幣與愛心掉落物（硬派版：一般怪/免答題怪僅 15% 掉半心，Boss 掉滿心）
+      // 在地圖噴出金幣與愛心掉落物（普通模式 15% 掉半心，地獄級降至 5%；Boss 掉滿心）
       spawnDrop(monObj.x, monObj.y, 'coin', coinGain);
-      const baseHeartChance = monObj.isBoss ? 1.0 : 0.15;
+      const baseHeartChance = monObj.isBoss ? 1.0 : ((state.hellTier || 0) > 0 ? 0.05 : 0.15);
       const heartDropChance = (monObj.noQuiz && hasD2Skill('d2_alibaba')) ? Math.min(1.0, baseHeartChance * 1.5) : baseHeartChance;
       if (Math.random() < heartDropChance) {
         spawnDrop(monObj.x + 0.3, monObj.y - 0.2, monObj.isBoss ? 'heart_full' : 'heart_half', monObj.isBoss ? 20 : 10);
-      }
-      if (hasEquippedSkill('wing_shield_heal') || state.equipped.offhand === 'eq_off_wing_shield') {
-        state.hp = Math.min(getMaxHp(), state.hp + 10);
-        spawnFloatText(state.px, state.py - 0.85, '🪽 +10 ❤️', '#F472B6');
       }
       spawnFloatText(monObj.x, monObj.y - 0.9, '+' + expGain + ' EXP', '#38BDF8');
       if (!monObj.isBoss) {
@@ -3729,20 +3815,29 @@
         dmg = Math.round(dmg * (1 + 0.05 * state.flameStacks));
         spawnFloatText(state.px, state.py - 1.15, '🔥 火焰 ' + state.flameStacks + '/' + getFlameStackCap() + ' 層', '#FB923C');
       }
-      // 森羅冠：答對 20% 機率回復 10 HP
-      if (hasNatureCrownSkill() && Math.random() < 0.2) {
-        state.hp = Math.min(getMaxHp(), state.hp + 10);
-        spawnFloatText(state.px, state.py - 0.85, '🌿 森羅冠回復 +10 ❤️', '#86EFAC');
+      // 天使羽翼守護盾：修回與商店敘述一致，僅答對回復 +5 HP（受地獄級減療影響）
+      if (hasEquippedSkill('wing_shield_heal') || state.equipped.offhand === 'eq_off_wing_shield') {
+        const wingHeal = scaleHellHeal(5);
+        state.hp = Math.min(getMaxHp(), state.hp + wingHeal);
+        spawnFloatText(state.px, state.py - 0.85, '🪽 +' + wingHeal + ' ❤️', '#F472B6');
       }
-      // 森羅套裝加成：連續答對 3 題回復 1 顆愛心
+      // 森羅冠：答對 20% 機率回復 10 HP（受地獄級減療影響）
+      if (hasNatureCrownSkill() && Math.random() < 0.2) {
+        const ncHeal = scaleHellHeal(10);
+        state.hp = Math.min(getMaxHp(), state.hp + ncHeal);
+        spawnFloatText(state.px, state.py - 0.85, '🌿 森羅冠回復 +' + ncHeal + ' ❤️', '#86EFAC');
+      }
+      // 森羅套裝加成：連續答對 3 題回復 1 顆愛心（受地獄級減療影響）
       if (getActiveSetId() === 'nature' && state.correctStreak > 0 && state.correctStreak % 3 === 0) {
-        state.hp = Math.min(getMaxHp(), state.hp + 20);
-        showToast('🌿 【森羅套裝】連對 3 題，回復 1 顆愛心！');
+        const nsHeal = scaleHellHeal(20);
+        state.hp = Math.min(getMaxHp(), state.hp + nsHeal);
+        showToast('🌿 【森羅套裝】連對 3 題，回復 +' + nsHeal + ' HP！');
       }
 
       if ((hasEquippedSkill('streak_heal') || state.equipped.aura === 'eq_aura_drone') && state.correctStreak > 0 && state.correctStreak % 5 === 0) {
-        state.hp = Math.min(getMaxHp(), state.hp + 20);
-        showToast('🛸 斷聯無人機發動：連對 5 題回復 1 顆愛心！');
+        const drHeal = scaleHellHeal(20);
+        state.hp = Math.min(getMaxHp(), state.hp + drHeal);
+        showToast('🛸 斷聯無人機發動：連對 5 題回復 +' + drHeal + ' HP！');
       }
 
       onCivicCorrectAnswer(b.monObj);
@@ -3827,11 +3922,12 @@
           }
         }
         if (hasD2Skill('d2_botd')) {
-          state.hp = Math.min(getMaxHp(), state.hp + 3);
+          const botdQHeal = scaleHellHeal(3);
+          state.hp = Math.min(getMaxHp(), state.hp + botdQHeal);
           mon.poisonUntil = nowD2 + 5000;
           mon.poisonDmgPerSec = 8;
           mon.lastPoisonTickMs = nowD2;
-          spawnD2LifeStealHeart(mon.x, mon.y, 3, nowD2);
+          spawnD2LifeStealHeart(mon.x, mon.y, botdQHeal, nowD2);
           spawnFloatText(mon.x, mon.y - 0.85, '☠️ 死亡劇毒 5s!', '#84CC16');
         }
         if (hasD2Skill('d2_titan') && Math.random() < 0.25) {
@@ -5060,6 +5156,11 @@
   function updateWorld(dt, nowMs) {
     syncOverlayGuards();
     if (!state.started || state.sessionLocked || state.openingVideoOpen || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
+    if ((state.hellSupplyCdUntil || 0) > 0 && nowMs - (state.lastSupplyHudTickMs || 0) >= 500) {
+      state.lastSupplyHudTickMs = nowMs;
+      if (nowMs >= state.hellSupplyCdUntil) state.hellSupplyCdUntil = 0;
+      updateHud();
+    }
     ensureHeroUnstuck();
     tryTriggerLightningBurst(nowMs);
     tickSetAuras(nowMs);
@@ -5922,8 +6023,9 @@
           state.coins += dr.value;
           spawnFloatText(state.px, state.py - 0.5, '+' + dr.value + ' 🪙', '#FACC15');
         } else {
-          state.hp = Math.min(getMaxHp(), state.hp + dr.value);
-          spawnFloatText(state.px, state.py - 0.5, '+' + dr.value + ' ❤️', '#F43F5E');
+          const heartVal = scaleHellHeal(dr.value);
+          state.hp = Math.min(getMaxHp(), state.hp + heartVal);
+          spawnFloatText(state.px, state.py - 0.5, '+' + heartVal + ' ❤️', '#F43F5E');
         }
         state.drops.splice(i, 1);
         updateHud();
@@ -6498,8 +6600,9 @@
       });
     }
     const roll = Math.random();
-    if (roll < 0.10) spawnDrop(p.x, p.y, 'heart_half', 10);
-    else if (roll < 0.30) spawnDrop(p.x, p.y, 'coin', 2);
+    const propHeartChance = (state.hellTier || 0) > 0 ? 0.03 : 0.10;
+    if (roll < propHeartChance) spawnDrop(p.x, p.y, 'heart_half', 10);
+    else if (roll < propHeartChance + 0.20) spawnDrop(p.x, p.y, 'coin', 2);
     else {
       const allNotes = listFromCollection(getContent().QUICK_NOTES);
       const zoneNotes = allNotes.filter(function (n) { return n.zoneId === state.zoneId; });
@@ -7028,8 +7131,9 @@
           state.d2BotdHealTimes = (state.d2BotdHealTimes || []).filter(function (t) { return now - t < 1000; });
           if (state.d2BotdHealTimes.length < 2) {
             state.d2BotdHealTimes.push(now);
-            state.hp = Math.min(getMaxHp(), state.hp + 2);
-            spawnD2LifeStealHeart(hitMon.x, hitMon.y, 2, now);
+            const botdMHeal = scaleHellHeal(2);
+            state.hp = Math.min(getMaxHp(), state.hp + botdMHeal);
+            spawnD2LifeStealHeart(hitMon.x, hitMon.y, botdMHeal, now);
             updateHud();
           }
           if (!hitMon.defeated) {
@@ -7408,12 +7512,15 @@
 
     const maxHp = getMaxHp();
     const prevHp = state.hp;
-    state.hp = Math.min(maxHp, state.hp + 20);
+    const isHellBurst = (state.hellTier || 0) > 0;
+    if (!isHellBurst) {
+      state.hp = Math.min(maxHp, state.hp + 20);
+    }
     const healed = state.hp - prevHp;
     if (isBlackDragon) {
-      spawnFloatText(state.px, state.py - 0.85, healed > 0 ? ('🔥 黑炎聚氣 +' + healed + ' ❤️') : '🔥 黑炎聚氣中...', '#C084FC');
+      spawnFloatText(state.px, state.py - 0.85, isHellBurst ? '🔥 黑炎聚氣爆發！' : (healed > 0 ? ('🔥 黑炎聚氣 +' + healed + ' ❤️') : '🔥 黑炎聚氣中...'), '#C084FC');
     } else {
-      spawnFloatText(state.px, state.py - 0.85, healed > 0 ? ('✨ 聖光聚氣 +' + healed + ' ❤️') : '✨ 聖光聚氣中...', '#FDE68A');
+      spawnFloatText(state.px, state.py - 0.85, isHellBurst ? '✨ 聖光聚氣爆發！' : (healed > 0 ? ('✨ 聖光聚氣 +' + healed + ' ❤️') : '✨ 聖光聚氣中...'), '#FDE68A');
     }
 
     AudioEngine.playMagicCharge();
@@ -10280,6 +10387,9 @@
     state.endingGateLatch = false;
     state.bossBurstUsedIds = {};
     state.magic = 0;
+    state.hellSupplyUsedInZone = 0;
+    state.hellSupplyCdUntil = 0;
+    state.hellUsedFountains = {};
     state.hp = getMaxHp();
     closeModal();
     enterZone('zone_1_energy', 'spawn');
@@ -11288,6 +11398,32 @@
       } else if (id === 'quickHealBtn' && state.started) {
         blurActiveControl();
         if (state.hp >= getMaxHp()) { showToast('❤️ 愛心已是滿值囉！'); return; }
+        const isHellS = (state.hellTier || 0) > 0;
+        if (isHellS) {
+          const maxUses = getSupplyHealMaxPerZone();
+          const used = Number(state.hellSupplyUsedInZone || 0);
+          if (used >= maxUses) {
+            showToast('🩸 地獄級每區限補給 ' + maxUses + ' 次！請靠走位與答題過關');
+            return;
+          }
+          const nowS = performance.now();
+          if (nowS < (state.hellSupplyCdUntil || 0)) {
+            showToast('⏳ 地獄級補給冷卻中（剩餘 ' + Math.ceil((state.hellSupplyCdUntil - nowS) / 1000) + ' 秒）');
+            return;
+          }
+          const cost = getSupplyHealCost();
+          if (state.coins < cost) { showToast('🪙 金幣不足（地獄級 ' + state.hellTier + ' 補給需 ' + cost + ' 金幣）'); return; }
+          const healVal = scaleHellHeal(40);
+          state.coins -= cost;
+          state.hellSupplyUsedInZone = used + 1;
+          state.hellSupplyCdUntil = nowS + 25000;
+          state.hp = Math.min(getMaxHp(), state.hp + healVal);
+          AudioEngine.playPickup();
+          updateHud();
+          saveProgress(false);
+          showToast('🔋 地獄補給 +' + healVal + ' HP（本區剩餘 ' + Math.max(0, maxUses - state.hellSupplyUsedInZone) + '/' + maxUses + ' 次，冷卻 25 秒）');
+          return;
+        }
         if (state.coins < 25) { showToast('🪙 金幣不足（需 25 金幣）'); return; }
         state.coins -= 25;
         state.hp = Math.min(getMaxHp(), state.hp + 40);
@@ -11383,6 +11519,9 @@
           state.px = zMap.spawn.x;
           state.py = zMap.spawn.y;
         }
+        state.hellSupplyUsedInZone = 0;
+        state.hellSupplyCdUntil = 0;
+        state.hellUsedFountains = {};
         state.hp = getMaxHp();
         state.invulnUntil = performance.now() + 2000;
         updateHud();
