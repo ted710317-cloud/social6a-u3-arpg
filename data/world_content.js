@@ -1160,6 +1160,77 @@
       desc: "通關解鎖的暗黑傳說武器！答對時額外造成魔王目前血量百分比的閃電傷害，血越厚電越痛！",
       eduConcept: "百分比的概念：3% 看起來小，基數越大影響越大，數學就在生活裡。",
       skillKey: "d2_schaefer"
+    },
+    // --- 暗黑小套裝盾牌 ×5（通關暗黑知識後於商店解鎖購買，每面 2,000 金幣）---
+    {
+      id: "eq_off_d2_emerald",
+      slot: "offhand",
+      name: "祖母綠盾",
+      spriteKey: "eq_off_d2_emerald",
+      tier: "🌌暗黑傳說",
+      requiresFinalClear: true,
+      price: 2000,
+      atkBonus: 0,
+      hpBonus: 50,
+      desc: "通關解鎖的暗黑傳說盾牌！受擊有機會完全格擋並反震，金幣 +10%。與祖父巨劍成套時答對傷害提升、巨劍揮砍不再緩慢！",
+      eduConcept: "傳承與守護：長輩留下的不只是寶物，更是守護家人的責任。",
+      skillKey: "d2_shield_emerald"
+    },
+    {
+      id: "eq_off_d2_frost",
+      slot: "offhand",
+      name: "冰封之盾",
+      spriteKey: "eq_off_d2_frost",
+      tier: "🌌暗黑傳說",
+      requiresFinalClear: true,
+      price: 2000,
+      atkBonus: 0,
+      hpBonus: 40,
+      desc: "通關解鎖的暗黑傳說盾牌！寒氣讓靠近的怪物變慢，受擊還有機會冰凍攻擊者，經驗 +10%。與布理薩十字弓成套時散射七支冰箭！",
+      eduConcept: "冷靜思考：遇到問題先冷靜下來，頭腦清楚才能想出好方法。",
+      skillKey: "d2_shield_frost"
+    },
+    {
+      id: "eq_off_d2_dragonscale",
+      slot: "offhand",
+      name: "火龍鱗盾",
+      spriteKey: "eq_off_d2_dragonscale",
+      tier: "🌌暗黑傳說",
+      requiresFinalClear: true,
+      price: 2000,
+      atkBonus: 0,
+      hpBonus: 40,
+      desc: "通關解鎖的暗黑傳說盾牌！受擊時噴火反擊敵人，金幣 +10%。與炎龍召喚杖成套時可同時召喚三隻炎龍並延長停留至 3 秒！",
+      eduConcept: "熱情與勇氣：心中有熱情，面對困難也能勇敢向前。",
+      skillKey: "d2_shield_dragonscale"
+    },
+    {
+      id: "eq_off_d2_storm",
+      slot: "offhand",
+      name: "風暴之盾",
+      spriteKey: "eq_off_d2_storm",
+      tier: "🌌暗黑傳說",
+      requiresFinalClear: true,
+      price: 2000,
+      atkBonus: 0,
+      hpBonus: 40,
+      desc: "通關解鎖的暗黑傳說盾牌！受擊有機會釋放連鎖閃電跳躍敵人，經驗 +10%。與雷霆連鎖杖成套時連鎖更多目標且傷害不遞減！",
+      eduConcept: "連鎖效應：一件小事可能牽動一連串變化，做決定前要想清楚影響。",
+      skillKey: "d2_shield_storm"
+    },
+    {
+      id: "eq_off_d2_undead",
+      slot: "offhand",
+      name: "亡者之盾",
+      spriteKey: "eq_off_d2_undead",
+      tier: "🌌暗黑傳說",
+      requiresFinalClear: true,
+      price: 2000,
+      atkBonus: 0,
+      hpBonus: 50,
+      desc: "通關解鎖的暗黑傳說盾牌！答對回復生命，中毒的怪物死亡時毒霧爆炸，金幣 +10%。與死亡呼吸巨劍成套時魔王中毒加倍、吸血更強！",
+      eduConcept: "生命循環：自然界中生生不息，珍惜生命、尊重每一個生命。",
+      skillKey: "d2_shield_undead"
     }
   ];
 
