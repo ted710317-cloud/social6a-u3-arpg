@@ -2134,6 +2134,7 @@ button, input, select, textarea {
   }
 
   .joycon-left .joycon-util-stack,
+  .joycon-right #openLeaderboardBtn,
   .joycon-right #openTeacherBtn,
   .joycon-right #bgmToggleBtn,
   .joycon-right .joycon-bottom-pair,
