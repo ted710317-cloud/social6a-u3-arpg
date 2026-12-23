@@ -375,6 +375,7 @@
     magicBurstLockUntil: 0,
     screenShakeUntil: 0,
     screenShakeAmp: 0,
+    sessionLocked: false,
     heroHitFlashUntil: 0,
     heroVignetteUntil: 0,
     heroHitStunUntil: 0,
@@ -4603,7 +4604,7 @@
 
   function updateWorld(dt, nowMs) {
     syncOverlayGuards();
-    if (!state.started || state.openingVideoOpen || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
+    if (!state.started || state.sessionLocked || state.openingVideoOpen || state.worldIntroActive || state.unit4PortalOpen || state.battle || state.dialog || state.activeLandmark || state.modalType) return;
     ensureHeroUnstuck();
     tryTriggerLightningBurst(nowMs);
     tickSetAuras(nowMs);
@@ -9853,7 +9854,11 @@
         state.pinHash = acc.pinHash;
         state.pinCode = acc.pinCode || pin || '';
         state.pendingResetAction = null;
+        state.sessionLocked = false;
         window.U3_SAVE.saveNowLocal(acc);
+        if (window.U3_SAVE.claimActiveSession) {
+          window.U3_SAVE.claimActiveSession(seat, classCode, showSessionConflictModal);
+        }
 
         const badge = document.getElementById('coverClassBadge');
         if (badge) badge.textContent = isGuest ? '☁️ 訪客雲端' : (classCode + ' 班專屬');
@@ -9899,6 +9904,8 @@
     });
 
     document.getElementById('logoutToLoginBtn').addEventListener('click', function () {
+      if (window.U3_SAVE && window.U3_SAVE.stopSessionGuard) window.U3_SAVE.stopSessionGuard();
+      state.sessionLocked = false;
       state.accountRecord = null;
       state.seatNo = '';
       state.pinHash = '';
@@ -10654,7 +10661,71 @@
   }
 
   /* ---------- 初始化與 60fps 主迴圈 ---------- */
+  function showSessionConflictModal() {
+    state.sessionLocked = true;
+    state.keysDown = {};
+    if (typeof state.resetAnalog === 'function') state.resetAnalog();
+    if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
+    if (window.U3_SAVE && window.U3_SAVE.stopAutoSaveLoop) window.U3_SAVE.stopAutoSaveLoop();
+    const ov = document.getElementById('sessionConflictOverlay');
+    if (ov) ov.classList.remove('hidden');
+  }
+
   function init() {
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.seatNo && !state.sessionLocked && window.U3_SAVE && window.U3_SAVE.verifyCloudSessionNow) {
+        window.U3_SAVE.verifyCloudSessionNow(state.seatNo, state.classCode);
+      }
+    });
+    const reloadLatestBtn = document.getElementById('reloadLatestCloudBtn');
+    if (reloadLatestBtn) {
+      reloadLatestBtn.addEventListener('click', function () {
+        if (!state.seatNo || !window.U3_SAVE) return;
+        reloadLatestBtn.disabled = true;
+        reloadLatestBtn.textContent = '⏳ 正在同步最新進度…';
+        window.U3_SAVE.loadStudentStateOnce(state.seatNo, state.classCode, { preferCloud: true }).then(function (res) {
+          reloadLatestBtn.disabled = false;
+          reloadLatestBtn.textContent = '🔄 載入最新進度並繼續玩';
+          const ov = document.getElementById('sessionConflictOverlay');
+          if (ov) ov.classList.add('hidden');
+          state.sessionLocked = false;
+          const acc = res && res.record ? res.record : state.accountRecord;
+          if (acc) state.accountRecord = acc;
+          if (window.U3_SAVE.claimActiveSession) {
+            window.U3_SAVE.claimActiveSession(state.seatNo, state.classCode, showSessionConflictModal);
+          }
+          const activeSlot = acc && acc.slots && state.activeSlotId ? acc.slots[state.activeSlotId] : null;
+          if (state.started && activeSlot) {
+            applySlotRecord(activeSlot, state.seatNo, state.pinHash, state.classCode);
+            window.U3_SAVE.markLoadReady();
+            enterGameWithCurrentState();
+            showToast('✅ 已成功載入最新雲端進度！');
+          } else {
+            showTitlePane('slotSelectStepPane');
+            renderSlotSelectUI();
+            showToast('✅ 已同步最新雲端紀錄！');
+          }
+        });
+      });
+    }
+    const conflictLogoutBtn = document.getElementById('conflictLogoutBtn');
+    if (conflictLogoutBtn) {
+      conflictLogoutBtn.addEventListener('click', function () {
+        const ov = document.getElementById('sessionConflictOverlay');
+        if (ov) ov.classList.add('hidden');
+        state.sessionLocked = false;
+        state.started = false;
+        if (window.U3_SAVE && window.U3_SAVE.stopSessionGuard) window.U3_SAVE.stopSessionGuard();
+        if (window.U3_SAVE && window.U3_SAVE.stopAutoSaveLoop) window.U3_SAVE.stopAutoSaveLoop();
+        state.accountRecord = null;
+        state.seatNo = '';
+        state.pinHash = '';
+        state.pinCode = '';
+        const titleOv = document.getElementById('titleOverlay');
+        if (titleOv) titleOv.classList.remove('hidden');
+        showTitlePane('loginStepPane');
+      });
+    }
     try {
       const ua = navigator.userAgent || '';
       const isIphone = /iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && window.innerWidth <= 719);

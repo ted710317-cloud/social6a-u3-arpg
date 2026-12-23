@@ -24,8 +24,8 @@
   <script defer src="data/world_content.js?v=20261221n"></script>
   <script defer src="js/art_manifest.js?v=20261221n"></script>
   <script defer src="js/maps.js?v=20261220s"></script>
-  <script defer src="js/save.js?v=20261223a"></script>
-  <script defer src="js/engine.js?v=20261223a"></script>
+  <script defer src="js/save.js?v=20261223b"></script>
+  <script defer src="js/engine.js?v=20261223b"></script>
 </head>
 <body>
   <div class="rpg-shell">
@@ -468,6 +468,22 @@
         </div>
         <div class="opening-video-bottom-controls">
           <button type="button" class="dq-btn dq-btn-gold opening-skip-btn" id="skipOpeningVideoBtn">⏭️ 略過動畫</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 多裝置進度衝突防覆蓋提示視窗 -->
+    <div id="sessionConflictOverlay" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" style="z-index:9999;">
+      <div class="dq-window" style="max-width:460px;width:92%;padding:22px 20px;text-align:center;">
+        <h2 class="dq-window-title" style="margin:0 0 10px;color:#FDE047;">🔄 偵測到其他裝置已更新進度</h2>
+        <p style="margin:0 0 16px;font-size:0.94rem;line-height:1.65;color:#F8F6EE;">
+          您的帳號已在另一台裝置（例如家中電腦或平板）登入遊玩！<br>
+          為避免這台舊畫面把最新進度覆蓋掉，<strong>本頁面已自動鎖定並停止存檔</strong>。<br>
+          請點擊下方按鈕載入最新雲端進度：
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+          <button type="button" class="dq-btn dq-btn-gold" id="reloadLatestCloudBtn">🔄 載入最新進度並繼續玩</button>
+          <button type="button" class="dq-btn" id="conflictLogoutBtn">🔙 返回登入畫面</button>
         </div>
       </div>
     </div>

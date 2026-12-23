@@ -38,6 +38,11 @@
   let flushTimer = null;
   let activeStateGetter = null;
   let loadCompleted = false;
+  const CLIENT_SESSION_ID = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  let sessionTakenOver = false;
+  let sessionWatchRef = null;
+  let sessionWatchHandler = null;
+  let sessionConflictCb = null;
 
   function ensureRtdb() {
     if (rtdb) return rtdb;
@@ -315,6 +320,8 @@
       pinHash: String(pinHash || ''),
       pinCode: normalizePinCode(pinCode),
       updatedAt: Date.now(),
+      activeSessionId: CLIENT_SESSION_ID,
+      activeSessionAt: Date.now(),
       slots: { '1': null, '2': null, '3': null },
       deletedBackups: []
     };
@@ -346,6 +353,8 @@
         pinHash: pinHash,
         pinCode: pinCode,
         updatedAt: updatedAt,
+        activeSessionId: String(raw.activeSessionId || ''),
+        activeSessionAt: Number(raw.activeSessionAt || 0),
         slots: { '1': migrated1, '2': null, '3': null },
         deletedBackups: normalizeDeletedBackups(raw.deletedBackups)
       };
@@ -359,6 +368,8 @@
       pinHash: pinHash,
       pinCode: pinCode,
       updatedAt: updatedAt,
+      activeSessionId: String(raw.activeSessionId || ''),
+      activeSessionAt: Number(raw.activeSessionAt || 0),
       slots: {
         '1': normalizeSlotRecord(rawSlots['1'], '1'),
         '2': normalizeSlotRecord(rawSlots['2'], '2'),
@@ -431,8 +442,9 @@
    * 啟動讀取單筆學生帳號存檔（含 4 秒超時保護與 localStorage 較新比對）
    * 607 班嚴格保留既有 Firebase RTDB 路徑；其他班級完全隔離至 classes/{classCode}/students/{seatNo}；訪客隔離至 guests/{guestId}
    */
-  function loadStudentStateOnce(seatNo, classCode) {
+  function loadStudentStateOnce(seatNo, classCode, opts) {
     loadCompleted = false;
+    const preferCloud = !!(opts && opts.preferCloud);
     const cc = resolveClassCode(classCode);
     const s = normalizeAccountId(seatNo, cc);
     const localRec = readLocalSave(s, cc);
@@ -468,7 +480,7 @@
         loadCompleted = true;
 
         if (cloudRec && localRec) {
-          if (localRec.updatedAt > cloudRec.updatedAt && localRec.pinHash === cloudRec.pinHash) {
+          if (!preferCloud && localRec.updatedAt > cloudRec.updatedAt && localRec.pinHash === cloudRec.pinHash) {
             resolve({ record: localRec, source: 'local_newer' });
           } else {
             writeLocalSave(cloudRec);
@@ -494,21 +506,116 @@
     loadCompleted = true;
   }
 
+  function computeAccountProgressScore(acc) {
+    if (!acc || !acc.slots) return 0;
+    let total = 0;
+    SLOT_IDS.forEach(function (sid) {
+      const sl = acc.slots[sid];
+      if (!sl || !sl.heroBuild || !sl.heroBuild.buildLocked) return;
+      const p = sl.progress || {};
+      const hell = Math.max(0, Number(p.hellTier || 0));
+      const lv = Math.max(1, Number(p.level || 1));
+      const ans = Math.max(0, Number(p.totalAnswered || 0));
+      const bosses = Array.isArray(p.defeatedBosses) ? p.defeatedBosses.length : 0;
+      const lms = p.readLandmarks ? Object.keys(p.readLandmarks).length : 0;
+      total += hell * 100000 + lv * 500 + ans * 10 + bosses * 200 + lms * 50;
+    });
+    return total;
+  }
+
+  function markSessionTakenOver(_reason, _cloudSessionId) {
+    if (sessionTakenOver) return;
+    sessionTakenOver = true;
+    dirty = false;
+    stopAutoSaveLoop();
+    if (typeof sessionConflictCb === 'function') {
+      try { sessionConflictCb(_reason, _cloudSessionId); } catch (_e) {}
+    }
+  }
+
+  function stopSessionGuard() {
+    if (sessionWatchRef && sessionWatchHandler) {
+      try { sessionWatchRef.off('value', sessionWatchHandler); } catch (_e) {}
+    }
+    sessionWatchRef = null;
+    sessionWatchHandler = null;
+    sessionConflictCb = null;
+    sessionTakenOver = false;
+  }
+
+  function claimActiveSession(seatNo, classCode, onConflict) {
+    stopSessionGuard();
+    sessionConflictCb = typeof onConflict === 'function' ? onConflict : null;
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    if (window.U3_TEST_MODE || !s) return Promise.resolve(true);
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(true);
+    const nodeRef = db.ref(getRtdbStudentsPath(cc) + '/' + s);
+    const watchRef = nodeRef.child('activeSessionId');
+    sessionWatchRef = watchRef;
+    sessionWatchHandler = function (snap) {
+      const val = snap.val();
+      if (val && val !== CLIENT_SESSION_ID) {
+        markSessionTakenOver('other_device_login', val);
+      }
+    };
+    return nodeRef.once('value').then(function (snap) {
+      if (!snap.exists()) {
+        watchRef.on('value', sessionWatchHandler);
+        return true;
+      }
+      return nodeRef.update({
+        activeSessionId: CLIENT_SESSION_ID,
+        activeSessionAt: Date.now()
+      }).then(function () {
+        watchRef.on('value', sessionWatchHandler);
+        return true;
+      });
+    }).catch(function () {
+      return true;
+    });
+  }
+
+  function verifyCloudSessionNow(seatNo, classCode) {
+    if (sessionTakenOver) return Promise.resolve(false);
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    if (window.U3_TEST_MODE || !s) return Promise.resolve(true);
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(true);
+    return db.ref(getRtdbStudentsPath(cc) + '/' + s + '/activeSessionId').once('value').then(function (snap) {
+      const val = snap.val();
+      if (val && val !== CLIENT_SESSION_ID) {
+        markSessionTakenOver('wakeup_conflict', val);
+        return false;
+      }
+      return true;
+    }).catch(function () {
+      return true;
+    });
+  }
+
   function saveNowLocal(record) {
     if (!record || !record.seatNo) return;
+    if (sessionTakenOver) return;
     record.updatedAt = Date.now();
+    record.activeSessionId = CLIENT_SESSION_ID;
+    record.activeSessionAt = record.updatedAt;
     writeLocalSave(record);
     dirty = true;
   }
 
-  function flushCloudSave(record, force) {
+  function flushCloudSave(record, force, opts) {
     if (!record || !record.seatNo) return Promise.resolve(false);
-    if (!loadCompleted) return Promise.resolve(false);
+    if (!loadCompleted || sessionTakenOver) return Promise.resolve(false);
     const now = Date.now();
     if (!force && !dirty) return Promise.resolve(false);
     if (!force && now - lastCloudWriteMs < THROTTLE_MS) return Promise.resolve(false);
 
     record.updatedAt = now;
+    record.activeSessionId = CLIENT_SESSION_ID;
+    record.activeSessionAt = now;
     writeLocalSave(record);
     if (window.U3_TEST_MODE) {
       dirty = false;
@@ -518,10 +625,31 @@
     const db = ensureRtdb();
     if (!db) return Promise.resolve(false);
 
+    const allowRegression = !!(opts && opts.allowRegression);
+    const cc = resolveClassCode(record.classCode);
+    const myScore = computeAccountProgressScore(record);
     dirty = false;
     lastCloudWriteMs = now;
-    return db.ref(getRtdbStudentsPath(record.classCode) + '/' + record.seatNo).set(record).then(function () {
-      return true;
+    return db.ref(getRtdbStudentsPath(cc) + '/' + record.seatNo).transaction(function (current) {
+      if (current && typeof current === 'object') {
+        if (current.activeSessionId && current.activeSessionId !== CLIENT_SESSION_ID) {
+          return; // 中止寫入：已有其他裝置登入接管
+        }
+        if (!allowRegression) {
+          const curNorm = normalizeSaveRecord(current, cc);
+          if (curNorm && Number(curNorm.updatedAt || 0) > now - 3600000 && computeAccountProgressScore(curNorm) > myScore) {
+            return; // 中止寫入：防舊資料倒退覆蓋
+          }
+        }
+      }
+      return record;
+    }).then(function (txRes) {
+      if (txRes && txRes.committed) return true;
+      const snapVal = txRes && txRes.snapshot ? txRes.snapshot.val() : null;
+      if (snapVal && snapVal.activeSessionId && snapVal.activeSessionId !== CLIENT_SESSION_ID) {
+        markSessionTakenOver('tx_conflict', snapVal.activeSessionId);
+      }
+      return false;
     }).catch(function () {
       dirty = true;
       return false;
@@ -550,7 +678,7 @@
     acc.slots[sid] = null;
     loadCompleted = true;
     saveNowLocal(acc);
-    return flushCloudSave(acc, true).then(function () { return acc; });
+    return flushCloudSave(acc, true, { allowRegression: true }).then(function () { return acc; });
   }
 
   function resetAllSlots(seatNo, existingAccount, classCode, deletedBy) {
@@ -564,7 +692,7 @@
     acc.slots = { '1': null, '2': null, '3': null };
     loadCompleted = true;
     saveNowLocal(acc);
-    return flushCloudSave(acc, true).then(function () { return acc; });
+    return flushCloudSave(acc, true, { allowRegression: true }).then(function () { return acc; });
   }
 
   function startAutoSaveLoop(getterFn) {
@@ -1635,6 +1763,13 @@
     updateStudentPin: updateStudentPin,
     teacherDeleteStudentSlot: teacherDeleteStudentSlot,
     loadDeletedBackupsOnce: loadDeletedBackupsOnce,
-    restoreDeletedBackup: restoreDeletedBackup
+    restoreDeletedBackup: restoreDeletedBackup,
+    getClientSessionId: function () { return CLIENT_SESSION_ID; },
+    isSessionTakenOver: function () { return sessionTakenOver; },
+    claimActiveSession: claimActiveSession,
+    stopSessionGuard: stopSessionGuard,
+    verifyCloudSessionNow: verifyCloudSessionNow,
+    computeAccountProgressScore: computeAccountProgressScore,
+    _markSessionTakenOverForTest: markSessionTakenOver
   };
 })();
