@@ -267,6 +267,45 @@
     };
   }
 
+  const MAX_DELETED_BACKUPS = 3;
+
+  function normalizeDeletedBackups(rawList) {
+    const arr = normalizeList(rawList);
+    const out = [];
+    arr.forEach(function (entry) {
+      if (!entry || typeof entry !== 'object') return;
+      const fromSid = normalizeSlotId(entry.fromSlotId || '1');
+      const slotData = normalizeSlotRecord(entry.slotData, fromSid);
+      if (!slotData) return;
+      out.push({
+        backupId: String(entry.backupId || ('bk_' + Number(entry.deletedAt || Date.now()) + '_' + fromSid)),
+        deletedAt: Number(entry.deletedAt || 0),
+        fromSlotId: fromSid,
+        deletedBy: String(entry.deletedBy || 'student'),
+        slotData: slotData
+      });
+    });
+    out.sort(function (a, b) { return b.deletedAt - a.deletedAt; });
+    return out.slice(0, MAX_DELETED_BACKUPS);
+  }
+
+  function pushDeletedBackup(acc, slotId, slotObj, deletedBy) {
+    if (!acc || !slotObj || !slotObj.heroBuild || !slotObj.heroBuild.buildLocked) return;
+    const fromSid = normalizeSlotId(slotId);
+    const normalizedSlot = normalizeSlotRecord(slotObj, fromSid);
+    if (!normalizedSlot) return;
+    const list = normalizeDeletedBackups(acc.deletedBackups);
+    const now = Date.now();
+    list.unshift({
+      backupId: 'bk_' + now + '_' + fromSid + '_' + Math.floor(Math.random() * 1000),
+      deletedAt: now,
+      fromSlotId: fromSid,
+      deletedBy: String(deletedBy || 'student'),
+      slotData: normalizedSlot
+    });
+    acc.deletedBackups = list.slice(0, MAX_DELETED_BACKUPS);
+  }
+
   function createEmptyAccount(seatNo, pinHash, classCode, pinCode) {
     const cc = resolveClassCode(classCode);
     return {
@@ -276,7 +315,8 @@
       pinHash: String(pinHash || ''),
       pinCode: normalizePinCode(pinCode),
       updatedAt: Date.now(),
-      slots: { '1': null, '2': null, '3': null }
+      slots: { '1': null, '2': null, '3': null },
+      deletedBackups: []
     };
   }
 
@@ -306,7 +346,8 @@
         pinHash: pinHash,
         pinCode: pinCode,
         updatedAt: updatedAt,
-        slots: { '1': migrated1, '2': null, '3': null }
+        slots: { '1': migrated1, '2': null, '3': null },
+        deletedBackups: normalizeDeletedBackups(raw.deletedBackups)
       };
     }
 
@@ -322,7 +363,8 @@
         '1': normalizeSlotRecord(rawSlots['1'], '1'),
         '2': normalizeSlotRecord(rawSlots['2'], '2'),
         '3': normalizeSlotRecord(rawSlots['3'], '3')
-      }
+      },
+      deletedBackups: normalizeDeletedBackups(raw.deletedBackups)
     };
   }
 
@@ -498,23 +540,27 @@
     return accountRecord;
   }
 
-  function resetSlot(seatNo, slotId, existingAccount, classCode) {
+  function resetSlot(seatNo, slotId, existingAccount, classCode, deletedBy) {
     const cc = resolveClassCode((existingAccount && existingAccount.classCode) || classCode);
     const s = normalizeAccountId(seatNo, cc);
     const sid = normalizeSlotId(slotId);
     const acc = existingAccount ? normalizeSaveRecord(existingAccount, cc) : readLocalSave(s, cc);
     if (!acc) return Promise.resolve(null);
+    pushDeletedBackup(acc, sid, acc.slots[sid], deletedBy || 'student');
     acc.slots[sid] = null;
     loadCompleted = true;
     saveNowLocal(acc);
     return flushCloudSave(acc, true).then(function () { return acc; });
   }
 
-  function resetAllSlots(seatNo, existingAccount, classCode) {
+  function resetAllSlots(seatNo, existingAccount, classCode, deletedBy) {
     const cc = resolveClassCode((existingAccount && existingAccount.classCode) || classCode);
     const s = normalizeAccountId(seatNo, cc);
     const acc = existingAccount ? normalizeSaveRecord(existingAccount, cc) : readLocalSave(s, cc);
     if (!acc) return Promise.resolve(null);
+    SLOT_IDS.forEach(function (sid) {
+      pushDeletedBackup(acc, sid, acc.slots[sid], deletedBy || 'teacher');
+    });
     acc.slots = { '1': null, '2': null, '3': null };
     loadCompleted = true;
     saveNowLocal(acc);
@@ -1412,6 +1458,136 @@
     });
   }
 
+  function loadAccountForTeacherOnce(seatNo, classCode) {
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    const localRec = readLocalSave(s, cc);
+    if (!s) return Promise.resolve(null);
+    const db = ensureRtdb();
+    if (!db || window.U3_TEST_MODE) return Promise.resolve(localRec);
+    return db.ref(getRtdbStudentsPath(cc) + '/' + s).once('value').then(function (snap) {
+      const val = snap.val();
+      if (val) return normalizeSaveRecord(val, cc);
+      return localRec;
+    }).catch(function () {
+      return localRec;
+    });
+  }
+
+  function persistTeacherAccountUpdate(acc) {
+    if (!acc || !acc.seatNo) return Promise.resolve({ ok: false, error: '無效的帳號紀錄' });
+    acc.updatedAt = Date.now();
+    writeLocalSave(acc);
+    if (window.U3_TEST_MODE) return Promise.resolve({ ok: true, account: acc, localOnly: true });
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve({ ok: true, account: acc, localOnly: true });
+    return db.ref(getRtdbStudentsPath(acc.classCode) + '/' + acc.seatNo).set(acc).then(function () {
+      return { ok: true, account: acc };
+    }).catch(function (err) {
+      return { ok: false, error: (err && err.message) ? err.message : '雲端寫入失敗' };
+    });
+  }
+
+  function teacherDeleteStudentSlot(seatNo, slotId, classCode) {
+    const cc = resolveClassCode(classCode);
+    const sid = normalizeSlotId(slotId);
+    return loadAccountForTeacherOnce(seatNo, cc).then(function (acc) {
+      if (!acc) return { ok: false, error: '找不到該生帳號資料' };
+      const target = acc.slots && acc.slots[sid];
+      if (!target) return { ok: false, error: '該紀錄檔已是空的' };
+      pushDeletedBackup(acc, sid, target, 'teacher');
+      acc.slots[sid] = null;
+      return persistTeacherAccountUpdate(acc).then(function (res) {
+        if (res && res.ok) res.deletedSlotId = sid;
+        return res;
+      });
+    });
+  }
+
+  function loadDeletedBackupsOnce(classCode) {
+    const cc = resolveClassCode(classCode);
+    const localMap = {};
+    const prefix = cc === DEFAULT_CLASS ? LOCAL_PREFIX : (LOCAL_CLASS_PREFIX + cc + '_');
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(prefix) === 0) {
+          const rec = normalizeSaveRecord(JSON.parse(localStorage.getItem(k)), cc);
+          if (rec && rec.seatNo) localMap[rec.seatNo] = rec;
+        }
+      }
+    } catch (_err) {}
+
+    function collectBackups(mapObj) {
+      const items = [];
+      Object.keys(mapObj).sort().forEach(function (seat) {
+        const acc = mapObj[seat];
+        if (!acc || !Array.isArray(acc.deletedBackups)) return;
+        acc.deletedBackups.forEach(function (bk) {
+          if (!bk || !bk.slotData) return;
+          items.push({
+            classCode: resolveClassCode(acc.classCode || cc),
+            seatNo: acc.seatNo,
+            backupId: bk.backupId,
+            deletedAt: Number(bk.deletedAt || 0),
+            fromSlotId: bk.fromSlotId || '1',
+            deletedBy: bk.deletedBy || 'student',
+            slotData: bk.slotData
+          });
+        });
+      });
+      items.sort(function (a, b) { return b.deletedAt - a.deletedAt; });
+      return items;
+    }
+
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(collectBackups(localMap));
+    return db.ref(getRtdbStudentsPath(cc)).once('value').then(function (snap) {
+      const val = snap.val() || {};
+      Object.keys(val).forEach(function (seat) {
+        const rec = normalizeSaveRecord(val[seat], cc);
+        if (rec && rec.seatNo) localMap[rec.seatNo] = rec;
+      });
+      return collectBackups(localMap);
+    }).catch(function () {
+      return collectBackups(localMap);
+    });
+  }
+
+  function restoreDeletedBackup(seatNo, backupId, classCode) {
+    const cc = resolveClassCode(classCode);
+    return loadAccountForTeacherOnce(seatNo, cc).then(function (acc) {
+      if (!acc) return { ok: false, error: '找不到該生帳號資料' };
+      const list = normalizeDeletedBackups(acc.deletedBackups);
+      const idx = list.findIndex(function (b) { return b.backupId === backupId; });
+      if (idx === -1) return { ok: false, error: '找不到該筆刪除備份（可能已被還原或清除）' };
+      const bk = list[idx];
+      let targetSlotId = (!acc.slots[bk.fromSlotId]) ? bk.fromSlotId : '';
+      if (!targetSlotId) {
+        for (let i = 0; i < SLOT_IDS.length; i += 1) {
+          if (!acc.slots[SLOT_IDS[i]]) {
+            targetSlotId = SLOT_IDS[i];
+            break;
+          }
+        }
+      }
+      if (!targetSlotId) {
+        return { ok: false, error: '該生 3 個紀錄檔皆已滿，請先刪除其中一檔再還原' };
+      }
+      const restored = normalizeSlotRecord(bk.slotData, targetSlotId);
+      if (!restored) return { ok: false, error: '備份資料損毀，無法還原' };
+      restored.slotId = targetSlotId;
+      restored.updatedAt = Date.now();
+      acc.slots[targetSlotId] = restored;
+      list.splice(idx, 1);
+      acc.deletedBackups = list;
+      return persistTeacherAccountUpdate(acc).then(function (res) {
+        if (res && res.ok) res.slotId = targetSlotId;
+        return res;
+      });
+    });
+  }
+
   window.U3_SAVE = {
     DEFAULT_CLASS: DEFAULT_CLASS,
     GUEST_CLASS: GUEST_CLASS,
@@ -1456,6 +1632,9 @@
     REPORT_ZONES: REPORT_ZONES,
     buildClassAnalytics: buildClassAnalytics,
     resetStudentSave: resetStudentSave,
-    updateStudentPin: updateStudentPin
+    updateStudentPin: updateStudentPin,
+    teacherDeleteStudentSlot: teacherDeleteStudentSlot,
+    loadDeletedBackupsOnce: loadDeletedBackupsOnce,
+    restoreDeletedBackup: restoreDeletedBackup
   };
 })();

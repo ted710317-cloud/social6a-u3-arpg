@@ -3754,11 +3754,52 @@
         '<td>' + Object.keys(p.readLandmarks || {}).length + '</td>' +
         '<td>' + (p.defeatedBosses || []).length + ' / ' + totalBosses + (Number(p.hellTier || 0) > 0 ? ('<span style="margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(249,115,22,0.28);border:1px solid #F97316;color:#FDBA74;font-size:0.72rem;font-weight:800;">🔥地獄級' + Number(p.hellTier) + '</span>') : '') + '</td>' +
         '<td>' + acc + '</td>' +
-        '<td style="white-space:nowrap;" title="' + escapeHtml(lastOnline.full) + '">' + escapeHtml(lastOnline.short) + '</td></tr>';
+        '<td style="white-space:nowrap;" title="' + escapeHtml(lastOnline.full) + '">' + escapeHtml(lastOnline.short) + '</td>' +
+        (showPin ? '<td style="white-space:nowrap;"><button type="button" class="dq-btn slot-danger-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;" data-teacher-del-seat="' + escapeHtml(st.seatNo) + '" data-teacher-del-slot="' + escapeHtml(st.slotId || '1') + '" data-teacher-del-class="' + escapeHtml(teacherCc) + '">🗑️ 刪檔</button></td>' : '') +
+        '</tr>';
     }).join('');
     body.innerHTML = '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號</th>' +
       (showPin ? '<th>🔑 PIN 碼</th>' : '') +
-      '<th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th><th>最後上線</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+      '<th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th><th>最後上線</th>' +
+      (showPin ? '<th>🛠️ 管理</th>' : '') +
+      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      (showPin ? '<div id="teacherRecycleBox" style="margin-top:14px;"></div>' : '');
+    if (showPin) loadAndRenderTeacherRecycleBin(teacherCc);
+  }
+
+  function loadAndRenderTeacherRecycleBin(teacherCc) {
+    const box = document.getElementById('teacherRecycleBox');
+    if (!box || !window.U3_SAVE || typeof window.U3_SAVE.loadDeletedBackupsOnce !== 'function') return;
+    box.innerHTML = '<div style="padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(250,204,21,0.35);font-size:0.84rem;">⏳ 正在讀取 ' + escapeHtml(teacherCc) + ' 班誤刪角色回收桶…</div>';
+    window.U3_SAVE.loadDeletedBackupsOnce(teacherCc).then(function (items) {
+      const targetBox = document.getElementById('teacherRecycleBox');
+      if (!targetBox) return;
+      if (!items || !items.length) {
+        targetBox.innerHTML = '<div style="padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.3);font-size:0.84rem;color:#CBD5E1;">♻️ <strong>誤刪角色回收桶</strong>：目前本班回收桶內無已刪除的角色備份。</div>';
+        return;
+      }
+      const rows = items.map(function (it) {
+        const sl = it.slotData || {};
+        const p = sl.progress || {};
+        const hb = sl.heroBuild || {};
+        const heroName = getHeroDef(hb.heroId || 'zhen').name;
+        const hellTier = Math.max(0, Number(p.hellTier || 0));
+        const dtStr = it.deletedAt ? new Date(it.deletedAt).toLocaleString('zh-TW', { hour12: false }) : '-';
+        const who = it.deletedBy === 'teacher' ? '教師刪除' : '學生刪除';
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(it.seatNo) + '</strong> (原檔' + escapeHtml(it.fromSlotId) + ')</td>' +
+          '<td>' + escapeHtml(heroName) + '</td>' +
+          '<td>Lv.' + (p.level || 1) + (hellTier > 0 ? (' 🔥地獄' + hellTier) : '') + '</td>' +
+          '<td>' + Number(p.totalAnswered || 0) + ' 題</td>' +
+          '<td style="font-size:0.76rem;">' + escapeHtml(dtStr) + '<br><span style="opacity:0.75;">(' + who + ')</span></td>' +
+          '<td><button type="button" class="dq-btn dq-btn-primary" style="padding:3px 9px;font-size:0.76rem;min-height:26px;" data-restore-seat="' + escapeHtml(it.seatNo) + '" data-restore-backup-id="' + escapeHtml(it.backupId) + '" data-restore-class="' + escapeHtml(teacherCc) + '">♻️ 一鍵救回</button></td>' +
+        '</tr>';
+      }).join('');
+      targetBox.innerHTML = '<div style="padding:12px;border-radius:10px;background:rgba(15,23,42,0.72);border:1.5px solid rgba(250,204,21,0.45);">' +
+        '<div style="font-weight:800;color:#FDE047;margin-bottom:8px;">♻️ 誤刪角色回收桶（僅限教師一鍵救回・每生保留最近 3 筆）</div>' +
+        '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號 / 原檔位</th><th>角色</th><th>等級 / 地獄級</th><th>作答數</th><th>刪除時間</th><th>救回</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div>';
+    });
   }
 
   function buildTeacherPinBarHtml() {
@@ -9003,6 +9044,61 @@
     if (errEl) errEl.classList.add('hidden');
   }
 
+  let slotResetTimer = null;
+
+  function clearSlotResetTimer() {
+    if (slotResetTimer) {
+      clearInterval(slotResetTimer);
+      slotResetTimer = null;
+    }
+  }
+
+  function isSlotPinValid(typedPin) {
+    const p = String(typedPin || '').trim();
+    if (!/^\d{4}$/.test(p)) return false;
+    if (state.pinCode && p === state.pinCode) return true;
+    if (window.U3_SAVE && state.pinHash) {
+      return window.U3_SAVE.hashPin(state.seatNo, p, state.classCode) === state.pinHash;
+    }
+    return false;
+  }
+
+  function updateSlotConfirmBtnState() {
+    const btn = document.getElementById('confirmResetActionBtn');
+    const pinInp = document.getElementById('slotConfirmPinInput');
+    const pinErr = document.getElementById('slotConfirmPinErr');
+    if (!btn) return;
+    if (!state.pendingResetAction) {
+      btn.disabled = true;
+      return;
+    }
+    const now = Date.now();
+    const rem = Math.max(0, (state.pendingResetUnlockAt || 0) - now);
+    const typed = pinInp ? String(pinInp.value || '').trim() : '';
+    if (rem > 0) {
+      btn.disabled = true;
+      btn.textContent = '⏳ 請冷靜 ' + Math.ceil(rem / 1000) + ' 秒…';
+      if (pinErr) pinErr.textContent = '';
+      return;
+    }
+    clearSlotResetTimer();
+    if (!/^\d{4}$/.test(typed)) {
+      btn.disabled = true;
+      btn.textContent = '🔐 請輸入 4 位數 PIN 碼';
+      if (pinErr) pinErr.textContent = typed.length > 0 ? '須輸入完整 4 位數字' : '';
+      return;
+    }
+    if (!isSlotPinValid(typed)) {
+      btn.disabled = true;
+      btn.textContent = '❌ PIN 碼不符';
+      if (pinErr) pinErr.textContent = 'PIN 碼錯誤，請重新確認';
+      return;
+    }
+    btn.disabled = false;
+    btn.textContent = '🗑️ 確認刪除角色';
+    if (pinErr) pinErr.textContent = '';
+  }
+
   function renderSlotSelectUI() {
     const cc = state.classCode || '607';
     const isGuest = window.U3_SAVE && window.U3_SAVE.isGuestClass(cc);
@@ -9021,17 +9117,16 @@
     const confirmText = document.getElementById('slotConfirmText');
     if (confirmBox && confirmText) {
       if (state.pendingResetAction) {
-        if (state.pendingResetAction.type === 'all') {
-          confirmText.textContent = '⚠️ 確定要清空' + formatAccountLabel(cc, state.seatNo) + ' 的「全部 3 個紀錄檔」嗎？此操作無法復原！';
-        } else {
-          const sid = state.pendingResetAction.slotId;
-          const targetSlot = slots[sid];
-          const heroName = targetSlot && targetSlot.heroBuild ? getHeroDef(targetSlot.heroBuild.heroId).name : '此紀錄檔';
-          const lv = targetSlot && targetSlot.progress ? (targetSlot.progress.level || 1) : 1;
-          confirmText.textContent = '⚠️ 確定要清空「紀錄檔 ' + sid + '（' + heroName + ' Lv.' + lv + '）」嗎？清空後將重新建立角色。';
-        }
+        const sid = state.pendingResetAction.slotId;
+        const targetSlot = slots[sid];
+        const heroName = targetSlot && targetSlot.heroBuild ? getHeroDef(targetSlot.heroBuild.heroId).name : '此紀錄檔';
+        const lv = targetSlot && targetSlot.progress ? (targetSlot.progress.level || 1) : 1;
+        const ansCnt = targetSlot && targetSlot.progress ? Number(targetSlot.progress.totalAnswered || 0) : 0;
+        confirmText.textContent = '⚠️ 確定要刪除「紀錄檔 ' + sid + '（' + heroName + ' Lv.' + lv + '・已答 ' + ansCnt + ' 題）」嗎？為防誤刪，請等待 3 秒並輸入自己的 4 位數 PIN 碼確認：';
         confirmBox.classList.remove('hidden');
+        updateSlotConfirmBtnState();
       } else {
+        clearSlotResetTimer();
         confirmBox.classList.add('hidden');
       }
     }
@@ -9061,10 +9156,12 @@
       const bossCnt = (p.defeatedBosses || []).length;
       const totalBosses = Math.max(1, listFromCollection(getContent().BOSSES).length);
       const hellTier = Math.max(0, Number(p.hellTier || 0));
+      const slotLv = Math.max(1, Number(p.level || 1));
+      const canStudentDelete = (slotLv <= 2) && (hellTier === 0);
       const coins = Number(p.coins || 0);
 
       return '<div class="slot-card is-filled">' +
-        '<div class="slot-card-top"><span class="slot-badge">紀錄檔 ' + sid + '</span>' + (hellTier > 0 ? ('<span style="padding:2px 7px;border-radius:999px;background:rgba(249,115,22,0.3);border:1px solid #F97316;color:#FDBA74;font-size:0.7rem;font-weight:900;">🔥 地獄級 ' + hellTier + '</span>') : '') + '<span class="slot-hero-lv">Lv.' + (p.level || 1) + '</span></div>' +
+        '<div class="slot-card-top"><span class="slot-badge">紀錄檔 ' + sid + '</span>' + (hellTier > 0 ? ('<span style="padding:2px 7px;border-radius:999px;background:rgba(249,115,22,0.3);border:1px solid #F97316;color:#FDBA74;font-size:0.7rem;font-weight:900;">🔥 地獄級 ' + hellTier + '</span>') : '') + '<span class="slot-hero-lv">Lv.' + slotLv + '</span></div>' +
         '<div class="slot-hero-row">' +
           '<div class="slot-avatar-frame">' + (portraitSrc ? '<img src="' + escapeHtml(portraitSrc) + '" alt="' + escapeHtml(heroDef.name) + '">' : '⚔️') + '</div>' +
           '<div>' +
@@ -9075,7 +9172,9 @@
         '<div class="slot-meta-list">📖 地標 ' + readCnt + '/' + totalLandmarks + ' ・ 👑 Boss ' + bossCnt + '/' + totalBosses + '<br>🪙 金幣 ' + coins + '</div>' +
         '<div class="slot-card-actions">' +
           '<button type="button" class="dq-btn dq-btn-primary" data-play-slot="' + sid + '">▶ 繼續冒險</button>' +
-          '<button type="button" class="dq-btn slot-danger-btn" data-reset-slot="' + sid + '" aria-label="重置紀錄檔 ' + sid + '">🗑️ 重置</button>' +
+          (canStudentDelete
+            ? '<button type="button" class="dq-btn slot-danger-btn" data-reset-slot="' + sid + '" aria-label="刪除紀錄檔 ' + sid + '">🗑️ 刪除</button>'
+            : '<button type="button" class="dq-btn" disabled title="Lv.3 以上或地獄級角色已自動鎖定保護，如需刪除請找老師於後臺處理" style="opacity:0.7;cursor:not-allowed;font-size:0.72rem;padding:4px 8px;">🔒 已保護</button>') +
         '</div>' +
       '</div>';
     }).join('');
@@ -9804,19 +9903,20 @@
       state.seatNo = '';
       state.pinHash = '';
       state.pinCode = '';
+      clearSlotResetTimer();
       state.pendingResetAction = null;
       const pinEl = document.getElementById('playerPinInput');
       if (pinEl) pinEl.value = '';
       showTitlePane('loginStepPane');
     });
 
-    document.getElementById('resetAllSlotsBtn').addEventListener('click', function () {
-      state.pendingResetAction = { type: 'all' };
-      AudioEngine.playCursor();
-      renderSlotSelectUI();
-    });
+    const slotConfirmPinInp = document.getElementById('slotConfirmPinInput');
+    if (slotConfirmPinInp) {
+      slotConfirmPinInp.addEventListener('input', updateSlotConfirmBtnState);
+    }
 
     document.getElementById('cancelResetActionBtn').addEventListener('click', function () {
+      clearSlotResetTimer();
       state.pendingResetAction = null;
       AudioEngine.playCursor();
       renderSlotSelectUI();
@@ -9825,18 +9925,24 @@
     document.getElementById('confirmResetActionBtn').addEventListener('click', function () {
       const act = state.pendingResetAction;
       if (!act || !window.U3_SAVE) return;
+      const now = Date.now();
+      if (now < (state.pendingResetUnlockAt || 0)) {
+        updateSlotConfirmBtnState();
+        return;
+      }
+      const pinInp = document.getElementById('slotConfirmPinInput');
+      const typed = pinInp ? String(pinInp.value || '').trim() : '';
+      if (!isSlotPinValid(typed)) {
+        updateSlotConfirmBtnState();
+        return;
+      }
+      clearSlotResetTimer();
       state.pendingResetAction = null;
-      if (act.type === 'all') {
-        window.U3_SAVE.resetAllSlots(state.seatNo, state.accountRecord, state.classCode).then(function (acc) {
+      if (act.type === 'slot') {
+        window.U3_SAVE.resetSlot(state.seatNo, act.slotId, state.accountRecord, state.classCode, 'student').then(function (acc) {
           if (acc) state.accountRecord = acc;
           renderSlotSelectUI();
-          showToast('🗑️ 已清空 ' + formatAccountLabel(state.classCode, state.seatNo) + ' 全部 3 個紀錄檔！');
-        });
-      } else if (act.type === 'slot') {
-        window.U3_SAVE.resetSlot(state.seatNo, act.slotId, state.accountRecord, state.classCode).then(function (acc) {
-          if (acc) state.accountRecord = acc;
-          renderSlotSelectUI();
-          showToast('🗑️ 已重置紀錄檔 ' + act.slotId + '！');
+          showToast('🗑️ 已刪除紀錄檔 ' + act.slotId + '（若誤刪可請老師於後臺救回）');
         });
       }
     });
@@ -9845,6 +9951,7 @@
       const createBtn = ev.target.closest('[data-create-slot]');
       if (createBtn) {
         const sid = createBtn.getAttribute('data-create-slot');
+        clearSlotResetTimer();
         state.activeSlotId = sid;
         state.pendingResetAction = null;
         state.draftHeroId = 'zhen';
@@ -9862,6 +9969,7 @@
         const sid = playBtn.getAttribute('data-play-slot');
         const slot = state.accountRecord && state.accountRecord.slots && state.accountRecord.slots[sid];
         if (!slot) return;
+        clearSlotResetTimer();
         state.activeSlotId = sid;
         state.pendingResetAction = null;
         applySlotRecord(slot, state.seatNo, state.pinHash, state.classCode);
@@ -9875,7 +9983,21 @@
       const resetBtn = ev.target.closest('[data-reset-slot]');
       if (resetBtn) {
         const sid = resetBtn.getAttribute('data-reset-slot');
+        const slot = state.accountRecord && state.accountRecord.slots && state.accountRecord.slots[sid];
+        const lv = slot && slot.progress ? Math.max(1, Number(slot.progress.level || 1)) : 1;
+        const ht = slot && slot.progress ? Math.max(0, Number(slot.progress.hellTier || 0)) : 0;
+        if (lv > 2 || ht > 0) {
+          showToast('🔒 Lv.3 以上或地獄級角色已自動鎖定保護，如需刪除請找老師於後臺處理！');
+          return;
+        }
+        clearSlotResetTimer();
         state.pendingResetAction = { type: 'slot', slotId: sid };
+        state.pendingResetUnlockAt = Date.now() + 3000;
+        const pinInp = document.getElementById('slotConfirmPinInput');
+        const pinErr = document.getElementById('slotConfirmPinErr');
+        if (pinInp) pinInp.value = '';
+        if (pinErr) pinErr.textContent = '';
+        slotResetTimer = setInterval(updateSlotConfirmBtnState, 250);
         AudioEngine.playCursor();
         renderSlotSelectUI();
       }
@@ -10259,6 +10381,48 @@
             showToast('✅ 已將 ' + tc + ' 班座號 ' + seat + ' 的 PIN 碼更新為 ' + newPin + '！');
           } else {
             showToast('❌ 更換 PIN 碼失敗：' + ((res && res.error) ? res.error : '請檢查網路後重試'));
+          }
+        });
+      } else if (target.hasAttribute('data-teacher-del-seat')) {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師管理密碼解鎖！'); return; }
+        const seat = target.getAttribute('data-teacher-del-seat');
+        const sid = target.getAttribute('data-teacher-del-slot') || '1';
+        const tc = target.getAttribute('data-teacher-del-class') || state.teacherClassCode || state.classCode || '607';
+        if (!seat || !window.U3_SAVE || typeof window.U3_SAVE.teacherDeleteStudentSlot !== 'function') return;
+        if (!window.confirm('確定要刪除 ' + tc + ' 班座號 ' + seat + ' 的紀錄檔 ' + sid + ' 嗎？\n（刪除前將自動備份至下方回收桶，隨時可一鍵救回）')) return;
+        window.U3_SAVE.teacherDeleteStudentSlot(seat, sid, tc).then(function (res) {
+          if (res && res.ok) {
+            if (state.seatNo === seat && (state.classCode || '607') === tc && res.account) {
+              state.accountRecord = res.account;
+            }
+            window.U3_SAVE.loadAllStudentsOnce(tc).then(function (students) {
+              window.__U3_LAST_STUDENTS = students;
+              renderTeacherDashBody(students, tc);
+            });
+            showToast('🗑️ 已刪除 ' + tc + ' 班座號 ' + seat + ' 紀錄檔 ' + sid + '（已備份至回收桶）');
+          } else {
+            showToast('❌ 刪除失敗：' + ((res && res.error) ? res.error : '請檢查網路'));
+          }
+        });
+      } else if (target.hasAttribute('data-restore-backup-id')) {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師管理密碼解鎖！'); return; }
+        const seat = target.getAttribute('data-restore-seat');
+        const bkid = target.getAttribute('data-restore-backup-id');
+        const tc = target.getAttribute('data-restore-class') || state.teacherClassCode || state.classCode || '607';
+        if (!seat || !bkid || !window.U3_SAVE || typeof window.U3_SAVE.restoreDeletedBackup !== 'function') return;
+        if (!window.confirm('確定要一鍵救回 ' + tc + ' 班座號 ' + seat + ' 的已刪除角色嗎？')) return;
+        window.U3_SAVE.restoreDeletedBackup(seat, bkid, tc).then(function (res) {
+          if (res && res.ok) {
+            if (state.seatNo === seat && (state.classCode || '607') === tc && res.account) {
+              state.accountRecord = res.account;
+            }
+            window.U3_SAVE.loadAllStudentsOnce(tc).then(function (students) {
+              window.__U3_LAST_STUDENTS = students;
+              renderTeacherDashBody(students, tc);
+            });
+            showToast('♻️ 已成功救回 ' + tc + ' 班座號 ' + seat + ' 並還原至紀錄檔 ' + (res.slotId || '') + '！');
+          } else {
+            showToast('❌ 救回失敗：' + ((res && res.error) ? res.error : '請檢查網路'));
           }
         });
       } else if (id === 'teacherHidePinBtn') {

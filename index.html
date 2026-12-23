@@ -24,8 +24,8 @@
   <script defer src="data/world_content.js?v=20261221n"></script>
   <script defer src="js/art_manifest.js?v=20261221n"></script>
   <script defer src="js/maps.js?v=20261220s"></script>
-  <script defer src="js/save.js?v=20261222c"></script>
-  <script defer src="js/engine.js?v=20261222e"></script>
+  <script defer src="js/save.js?v=20261223a"></script>
+  <script defer src="js/engine.js?v=20261223a"></script>
 </head>
 <body>
   <div class="rpg-shell">
@@ -205,15 +205,18 @@
                       <div class="slot-room-sub">每位同學可建立 <strong>3 個獨立勇者紀錄檔</strong>，隨時體驗不同角色與能力配點！</div>
                     </div>
                     <div class="slot-room-top-actions">
-                      <button type="button" class="dq-btn slot-danger-btn" id="resetAllSlotsBtn">⚠️ 全部重置（清空 3 檔）</button>
                       <button type="button" class="dq-btn" id="logoutToLoginBtn">🔙 切換座號／登出</button>
                     </div>
                   </div>
 
                   <div id="slotConfirmBox" class="slot-confirm-box hidden" role="alertdialog" aria-live="assertive">
                     <div id="slotConfirmText" class="slot-confirm-text"></div>
+                    <div id="slotConfirmPinWrap" style="margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                      <input id="slotConfirmPinInput" class="dq-input" type="password" inputmode="numeric" maxlength="4" placeholder="請輸入自己的 4 位數 PIN 碼" autocomplete="off" style="max-width:220px;">
+                      <span id="slotConfirmPinErr" style="font-size:0.8rem;color:#FCA5A5;font-weight:700;"></span>
+                    </div>
                     <div class="slot-confirm-actions">
-                      <button type="button" class="dq-btn slot-danger-btn" id="confirmResetActionBtn">✅ 確認重置</button>
+                      <button type="button" class="dq-btn slot-danger-btn" id="confirmResetActionBtn" disabled>⏳ 請稍候…</button>
                       <button type="button" class="dq-btn" id="cancelResetActionBtn">✕ 取消</button>
                     </div>
                   </div>
