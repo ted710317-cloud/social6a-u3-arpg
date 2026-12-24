@@ -331,6 +331,7 @@
     hellGavelQCooldownUntil: 0,
     hellFxAnims: [],
     d2Hydras: [],
+    d2HydraQuizCdUntil: 0,
     d2InfernoDragon: null,
     d2LifeStealHearts: [],
     d2HealGlowUntil: 0,
@@ -403,7 +404,7 @@
     heroKnockVy: 0,
     heroHitRings: [],
     bossBurstUsedIds: {},
-    aimSkill: { active: false, aiming: false, moved: false, canceling: false, angle: Math.PI / 2, dx: 0, dy: 1 }
+    aimSkill: { active: false, aiming: false, moved: false, canceling: false, angle: Math.PI / 2, dx: 0, dy: 1, mag: 0.65 }
   };
 
   /* ---------- 資料查詢輔助 ---------- */
@@ -4075,6 +4076,7 @@
       const mon = b.monObj;
       state.battle = null;
       state.invulnUntil = performance.now() + 2000;
+      state.d2HydraQuizCdUntil = performance.now() + 1800;
       renderBattleOverlay();
       if (isCrit) {
         const vp = document.querySelector('.game-viewport');
@@ -6282,7 +6284,7 @@
       }
     });
 
-    // 3.6 炎龍召喚杖：地面炎龍 AI（最多 2 隻、滿 2 隻需等舊龍滿 2 秒自然爆開；本體每 0.5 秒灼燒周圍 1.2 格內免答題小怪、每 0.75 秒噴追蹤火球、滿 2 秒爆開射出 8 方向大火球並可觸發答題小怪）＋ Q 地獄火龍盤旋
+    // 3.6 炎龍召喚杖：地面炎龍 AI（最多 2 隻、滿 2 隻需等舊龍滿 2 秒自然爆開；本體每 0.5 秒灼燒周圍 1.8 格內免答題小怪、每 0.75 秒噴追蹤火球可攻小怪與已破盾魔王、滿 2 秒爆開射出 8 方向大火球）＋ Q 地獄火龍盤旋
     if (Array.isArray(state.d2Hydras) && state.d2Hydras.length > 0) {
       const hAtk = Math.max(1, Math.round(getBaseAtk() * 0.35));
       const hBurnAtk = Math.max(1, Math.round(getBaseAtk() * 0.45));
@@ -6294,7 +6296,7 @@
           spawnHellFxAnim('fx_d2_fire_dragon', hy.x, hy.y, 1.55, 340, 0);
           if (!Array.isArray(state.grenadeBlasts)) state.grenadeBlasts = [];
           state.grenadeBlasts.push({
-            x: hy.x, y: hy.y, radius: 1.4, bornMs: nowMs, until: nowMs + 320,
+            x: hy.x, y: hy.y, radius: 2.0, bornMs: nowMs, until: nowMs + 320,
             fillColor: 'rgba(249, 115, 22, 0.32)', strokeColor: '#FDBA74'
           });
           for (let bi = 0; bi < 8; bi += 1) {
@@ -6309,8 +6311,8 @@
               color: '#F97316',
               dmgOverride: hBurstAtk,
               noQuizOnly: false,
-              skipBoss: true,
-              distLeft: 3.5,
+              isHydraProj: true,
+              distLeft: 5.5,
               bornMs: nowMs
             });
           }
@@ -6320,7 +6322,7 @@
           let burnedAny = false;
           (state.zoneMonsters || []).forEach(function (m) {
             if (m.defeated || !m.noQuiz) return;
-            if (Math.hypot(m.x - hy.x, m.y - hy.y) <= 1.2) {
+            if (Math.hypot(m.x - hy.x, m.y - hy.y) <= 1.8) {
               applyDamageAndKnockbackToMonster(m, hBurnAtk, true, '🐉🔥');
               burnedAny = true;
             }
@@ -6329,9 +6331,10 @@
         }
         if (nowMs - (hy.lastShootMs || 0) >= 750) {
           let nearest = null;
-          let bestD = 3.0;
+          let bestD = 4.8;
           (state.zoneMonsters || []).forEach(function (m) {
-            if (m.defeated || !m.noQuiz) return;
+            if (m.defeated) return;
+            if (m.isBoss && getBossShieldStatus(m).shielded) return;
             const d = Math.hypot(m.x - hy.x, m.y - hy.y);
             if (d <= bestD) { bestD = d; nearest = m; }
           });
@@ -6341,14 +6344,15 @@
             state.projectiles.push({
               x: hy.x + Math.cos(ang) * 0.25,
               y: hy.y + Math.sin(ang) * 0.25,
-              vx: Math.cos(ang) * 9.5,
-              vy: Math.sin(ang) * 9.5,
+              vx: Math.cos(ang) * 10.8,
+              vy: Math.sin(ang) * 10.8,
               angle: ang,
               kind: 'd2_hydra_fire',
               color: '#F97316',
               dmgOverride: hAtk,
-              noQuizOnly: true,
-              distLeft: 3.2,
+              noQuizOnly: false,
+              isHydraProj: true,
+              distLeft: 5.0,
               bornMs: nowMs
             });
           }
@@ -6516,9 +6520,17 @@
               if (window.U3_MAPS && window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(kx), Math.round(ky))) { m.x = kx; m.y = ky; }
             }
           } else if (!pr.noQuizOnly) {
-            hitMonsterByAttack(m, 0);
-            if (pr.kind === 'd2_quake_wave' || pr.kind === 'd2_hydra_burst_fire') pr.distLeft = -1;
-            if (state.battle) d2Battle = true;
+            if (pr.isHydraProj && m.isBoss && getBossShieldStatus(m).shielded) {
+              handleBlockedBossShield(m);
+              pr.distLeft = -1;
+            } else if (pr.isHydraProj && (state.battle || nowMs < (state.d2HydraQuizCdUntil || 0))) {
+              pr.distLeft = -1;
+            } else {
+              hitMonsterByAttack(m, 0);
+              if (pr.isHydraProj && state.battle) state.d2HydraQuizCdUntil = nowMs + 1800;
+              if (pr.kind === 'd2_quake_wave' || pr.kind === 'd2_hydra_burst_fire' || pr.kind === 'd2_hydra_fire') pr.distLeft = -1;
+              if (state.battle) d2Battle = true;
+            }
           }
           if (!pr.piercing) pr.distLeft = -1;
         });
@@ -6573,6 +6585,40 @@
           }
         });
         if (boomBattle) break;
+        continue;
+      }
+
+      if (pr.kind === 'd2_hydra_cast') {
+        const cProg = Math.min(1, Math.max(0, (nowMs - pr.bornMs) / Math.max(1, pr.travelMs || 260)));
+        pr.x = pr.originX + (pr.targetX - pr.originX) * cProg;
+        pr.y = pr.originY + (pr.targetY - pr.originY) * cProg;
+        pr.arcZ = Math.sin(cProg * Math.PI) * 1.15;
+        if (Math.random() < 0.85) {
+          state.particles.push({
+            x: pr.x, y: pr.y - pr.arcZ * 0.5,
+            vx: (Math.random() - 0.5) * 1.8, vy: -0.6 - Math.random() * 1.4,
+            color: Math.random() < 0.5 ? '#F97316' : '#FDE047',
+            until: nowMs + 220
+          });
+        }
+        if (cProg >= 1) {
+          state.projectiles.splice(pi, 1);
+          if (!Array.isArray(state.d2Hydras)) state.d2Hydras = [];
+          state.d2Hydras.push({
+            x: pr.targetX, y: pr.targetY,
+            bornMs: nowMs,
+            until: nowMs + (pr.hydraDur || 2000),
+            lastShootMs: nowMs - 200,
+            lastBurnMs: nowMs - 350
+          });
+          spawnHellFxAnim('fx_d2_fire_dragon', pr.targetX, pr.targetY, 1.15, 220, 0);
+          if (!Array.isArray(state.grenadeBlasts)) state.grenadeBlasts = [];
+          state.grenadeBlasts.push({
+            x: pr.targetX, y: pr.targetY, radius: 1.0, bornMs: nowMs, until: nowMs + 240,
+            fillColor: 'rgba(249, 115, 22, 0.28)', strokeColor: '#FDE047'
+          });
+          AudioEngine.tone(420, 0.08, 'triangle', 0.07, 0);
+        }
         continue;
       }
 
@@ -6726,6 +6772,40 @@
           }
         });
         if (boomBattle) break;
+        continue;
+      }
+
+      if (pr.kind === 'd2_hydra_cast') {
+        const cProg = Math.min(1, Math.max(0, (nowMs - pr.bornMs) / Math.max(1, pr.travelMs || 260)));
+        pr.x = pr.originX + (pr.targetX - pr.originX) * cProg;
+        pr.y = pr.originY + (pr.targetY - pr.originY) * cProg;
+        pr.arcZ = Math.sin(cProg * Math.PI) * 1.15;
+        if (Math.random() < 0.85) {
+          state.particles.push({
+            x: pr.x, y: pr.y - pr.arcZ * 0.5,
+            vx: (Math.random() - 0.5) * 1.8, vy: -0.6 - Math.random() * 1.4,
+            color: Math.random() < 0.5 ? '#F97316' : '#FDE047',
+            until: nowMs + 220
+          });
+        }
+        if (cProg >= 1) {
+          state.projectiles.splice(pi, 1);
+          if (!Array.isArray(state.d2Hydras)) state.d2Hydras = [];
+          state.d2Hydras.push({
+            x: pr.targetX, y: pr.targetY,
+            bornMs: nowMs,
+            until: nowMs + (pr.hydraDur || 2000),
+            lastShootMs: nowMs - 200,
+            lastBurnMs: nowMs - 350
+          });
+          spawnHellFxAnim('fx_d2_fire_dragon', pr.targetX, pr.targetY, 1.15, 220, 0);
+          if (!Array.isArray(state.grenadeBlasts)) state.grenadeBlasts = [];
+          state.grenadeBlasts.push({
+            x: pr.targetX, y: pr.targetY, radius: 1.0, bornMs: nowMs, until: nowMs + 240,
+            fillColor: 'rgba(249, 115, 22, 0.28)', strokeColor: '#FDE047'
+          });
+          AudioEngine.tone(420, 0.08, 'triangle', 0.07, 0);
+        }
         continue;
       }
 
@@ -6992,6 +7072,9 @@
 
   function getWeaponAimProfile() {
     const wId = state.equipped.weapon;
+    if (hasD2Skill('d2_hydra_staff')) {
+      return { shape: 'target_circle', minRange: 1.5, range: 5.5, blastRadius: 1.8, color: '#F97316', accent: '#FDE047' };
+    }
     if (hasEquippedSkill('aoe_earth_pulse') || wId === 'eq_wpn_earth_god_staff') {
       return { shape: 'circle', range: 1.35, color: '#34D399', accent: '#EAB308' };
     }
@@ -7117,7 +7200,62 @@
     if (hitQuiz && !state.battle) hitMonsterByAttack(hitQuiz, 0);
   }
 
-  function triggerSwordSlash(customAngle) {
+  function resolveHydraCastTarget(dirVec, aimOpts) {
+    const zDimsH = window.U3_MAPS.getZoneDims(state.zoneId);
+    const minR = 1.5;
+    const maxR = 5.5;
+    let rawX = state.px + dirVec.dx * 4.0;
+    let rawY = state.py + dirVec.dy * 4.0;
+    if (aimOpts && typeof aimOpts.targetX === 'number' && typeof aimOpts.targetY === 'number') {
+      const dx = aimOpts.targetX - state.px;
+      const dy = aimOpts.targetY - state.py;
+      const d = Math.hypot(dx, dy);
+      if (d > 0.05) {
+        const clamped = Math.max(0.8, Math.min(maxR, d));
+        rawX = state.px + (dx / d) * clamped;
+        rawY = state.py + (dy / d) * clamped;
+      }
+    } else if (aimOpts && typeof aimOpts.aimMag === 'number') {
+      const d = minR + (maxR - minR) * Math.min(1, Math.max(0, aimOpts.aimMag));
+      rawX = state.px + dirVec.dx * d;
+      rawY = state.py + dirVec.dy * d;
+    } else {
+      let bestTarget = null;
+      let bestDist = maxR;
+      (state.zoneMonsters || []).forEach(function (m) {
+        if (m.defeated) return;
+        if (m.isBoss && getBossShieldStatus(m).shielded) return;
+        const dx = m.x - state.px;
+        const dy = m.y - state.py;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.8 || d > bestDist) return;
+        let df = Math.atan2(dy, dx) - dirVec.angle;
+        while (df > Math.PI) df -= Math.PI * 2;
+        while (df < -Math.PI) df += Math.PI * 2;
+        if (Math.abs(df) <= 0.50) {
+          bestDist = d;
+          bestTarget = m;
+        }
+      });
+      if (bestTarget) {
+        rawX = bestTarget.x;
+        rawY = bestTarget.y;
+      }
+    }
+    rawX = Math.max(1, Math.min(zDimsH.w - 2, rawX));
+    rawY = Math.max(1, Math.min(zDimsH.h - 2, rawY));
+    for (let step = 0; step <= 12; step += 1) {
+      const t = 1 - step / 12;
+      const cx = state.px + (rawX - state.px) * t;
+      const cy = state.py + (rawY - state.py) * t;
+      if (window.U3_MAPS.isTileWalkable(state.zoneId, Math.round(cx), Math.round(cy))) {
+        return { x: cx, y: cy };
+      }
+    }
+    return { x: state.px, y: state.py };
+  }
+
+  function triggerSwordSlash(customAngle, aimOpts) {
     const now = performance.now();
     if (now - state.lastSlashMs < 260) return;
     state.lastSlashMs = now;
@@ -7532,14 +7670,29 @@
     // 2.5 暗黑傳說武器普攻特效（布理薩 / 炎龍召喚 / 雷霆連鎖 / 史恰佛地震波 / 風之力 / 祖父巨劍 / 泰坦標槍）
     if (isD2Hydra) {
       if (!Array.isArray(state.d2Hydras)) state.d2Hydras = [];
-      const zDimsH = window.U3_MAPS.getZoneDims(state.zoneId);
-      const hx = Math.max(1, Math.min(zDimsH.w - 2, state.px + dirVec.dx * 1.5));
-      const hy = Math.max(1, Math.min(zDimsH.h - 2, state.py + dirVec.dy * 1.5));
+      const pt = resolveHydraCastTarget(dirVec, aimOpts);
       const maxHydras = hasD2Set('dragonscale') ? 3 : 2;
       const hydraDur = hasD2Set('dragonscale') ? 3000 : 2000;
-      if (state.d2Hydras.length < maxHydras && now - (state.d2HydraLastSpawnMs || 0) >= 350) {
+      const inFlightHydras = (state.projectiles || []).filter(function (p) { return p.kind === 'd2_hydra_cast'; }).length;
+      if (state.d2Hydras.length + inFlightHydras < maxHydras && now - (state.d2HydraLastSpawnMs || 0) >= 350) {
         state.d2HydraLastSpawnMs = now;
-        state.d2Hydras.push({ x: hx, y: hy, bornMs: now, until: now + hydraDur, lastShootMs: now - 200, lastBurnMs: now - 350 });
+        state.projectiles.push({
+          x: state.px,
+          y: state.py,
+          originX: state.px,
+          originY: state.py,
+          targetX: pt.x,
+          targetY: pt.y,
+          vx: 0,
+          vy: 0,
+          arcZ: 0,
+          travelMs: 260,
+          hydraDur: hydraDur,
+          kind: 'd2_hydra_cast',
+          color: '#F97316',
+          distLeft: 99,
+          bornMs: now
+        });
       }
     } else if (isD2Schaefer) {
       const slamX = state.px + dirVec.dx * 0.7;
@@ -8955,6 +9108,47 @@
         [-prof.spreadDeg, 0, prof.spreadDeg].forEach(function (deg) {
           drawAimRay(ctx, acx, acy, aimAng + (deg * Math.PI) / 180, rangePx, baseColor, accentColor);
         });
+      } else if (prof.shape === 'target_circle') {
+        const minR = Number(prof.minRange || 1.5);
+        const maxR = Number(prof.range || 5.5);
+        const distTiles = minR + (maxR - minR) * (state.aimSkill.moved ? Math.min(1, Math.max(0, state.aimSkill.mag || 0)) : 0.625);
+        const txPx = acx + Math.cos(aimAng) * distTiles * DRAW_TILE;
+        const tyPx = acy + Math.sin(aimAng) * distTiles * DRAW_TILE;
+        const blastPx = Number(prof.blastRadius || 1.8) * DRAW_TILE;
+        ctx.save();
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = 0.85;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.moveTo(acx, acy);
+        ctx.lineTo(txPx, tyPx);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = baseColor;
+        ctx.beginPath();
+        ctx.arc(txPx, tyPx, blastPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.72;
+        ctx.strokeStyle = baseColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(txPx, tyPx, blastPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath();
+        ctx.arc(txPx, tyPx, DRAW_TILE * 0.72, (nowMs * 0.004) % (Math.PI * 2), ((nowMs * 0.004) % (Math.PI * 2)) + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = accentColor;
+        ctx.beginPath();
+        ctx.arc(txPx, tyPx, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else {
         drawAimRay(ctx, acx, acy, aimAng, rangePx, baseColor, accentColor);
       }
@@ -9874,6 +10068,17 @@
           ctx.fillStyle = pr.color || '#7DD3FC';
           ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-14, -6); ctx.lineTo(-9, 0); ctx.lineTo(-14, 6); ctx.closePath(); ctx.fill();
         }
+      } else if (pr.kind === 'd2_hydra_cast') {
+        const arcPx = (pr.arcZ || 0) * DRAW_TILE;
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath(); ctx.ellipse(0, 10, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(0, -arcPx);
+        ctx.shadowColor = '#F97316';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
       } else if (pr.kind === 'grenade') {
         const gImg = getLoadedImg((getArt().WEAPON_SWING_SPRITES || {}).eq_wpn_hell_grenade);
         const arcPx = (pr.arcZ || 0) * DRAW_TILE;
@@ -11124,6 +11329,7 @@
       state.aimSkill.aiming = false;
       state.aimSkill.moved = false;
       state.aimSkill.canceling = false;
+      state.aimSkill.mag = 0.65;
       if (btnAEl) {
         btnAEl.classList.remove('is-pressed', 'is-aiming', 'is-canceling');
         btnAEl.style.transform = '';
@@ -11157,6 +11363,7 @@
           state.aimSkill.angle = ang;
           state.aimSkill.dx = Math.cos(ang);
           state.aimSkill.dy = Math.sin(ang);
+          state.aimSkill.mag = Math.min(1, Math.max(0, (dist - 10) / Math.max(12, maxR - 10)));
           state.dir = Math.abs(state.aimSkill.dx) >= Math.abs(state.aimSkill.dy)
             ? (state.aimSkill.dx >= 0 ? 'right' : 'left')
             : (state.aimSkill.dy >= 0 ? 'down' : 'up');
@@ -11238,6 +11445,7 @@
         const wasMoved = state.aimSkill.moved;
         const wasCanceling = state.aimSkill.canceling;
         const releaseAngle = state.aimSkill.angle;
+        const releaseMag = state.aimSkill.mag;
         state.suppressBtnAClickUntil = performance.now() + 350;
         resetSkillAim();
         if (canceledBySystem) return;
@@ -11246,7 +11454,7 @@
           return;
         }
         if (wasAiming && wasMoved) {
-          triggerSwordSlash(releaseAngle);
+          triggerSwordSlash(releaseAngle, { aimMag: releaseMag });
         } else {
           handleActionA();
         }
@@ -11347,9 +11555,18 @@
           return;
         }
 
-        // 點擊視野內的 NPC 或寶箱若在身邊則互動，否則朝點擊處揮劍
+        // 點擊視野內的 NPC 或寶箱若在身邊則互動；炎龍召喚杖支援滑鼠遠距點擊落點召喚
         const dx = wx - state.px - 0.5;
         const dy = wy - state.py - 0.5;
+        if (hasD2Skill('d2_hydra_staff')) {
+          const clickDist = Math.hypot(wx - state.px, wy - state.py);
+          const clickedNpcOrChest = (state.zoneNpcs || []).some(function (n) { return Math.hypot(n.x - wx, n.y - wy) <= 1.15; }) ||
+            (state.zoneChests || []).some(function (c) { return !c.opened && Math.hypot(c.x - wx, c.y - wy) <= 1.15; });
+          if (clickDist >= 1.0 && !clickedNpcOrChest) {
+            triggerSwordSlash(Math.atan2(dy, dx), { targetX: wx, targetY: wy });
+            return;
+          }
+        }
         state.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
         handleActionA();
       });
@@ -11825,6 +12042,7 @@
           state.battle.monObj.iceSlowPending = false;
         }
         state.invulnUntil = performance.now() + 1000;
+        state.d2HydraQuizCdUntil = performance.now() + 1800;
         state.battle = null;
         renderBattleOverlay();
       } else if (id === 'useMagnifierBtn' && state.battle) {
@@ -11841,6 +12059,7 @@
           state.battle.monObj.iceSlowPending = false;
         }
         state.invulnUntil = performance.now() + 1500;
+        state.d2HydraQuizCdUntil = performance.now() + 1800;
         state.battle = null;
         renderBattleOverlay();
       } else if (id === 'battleDefeatReviveBtn') {
