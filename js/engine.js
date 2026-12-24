@@ -3884,7 +3884,7 @@
           advanceFinalCheckpoint(seg + 1);
           if (allFinalPhantomsDefeated()) {
             state.finalCorridorCleared = true;
-            showToast('🏆 十隻魔王幻影全數擊敗！東側「回歸之門」已開啟，前往魔王房間挑戰暗黑知識！');
+            showToast('🏆 十隻魔王幻影全數擊敗！東側「回歸之門」已開啟，並已點亮【終極知識長廊】傳送點，前往魔王房間挑戰暗黑知識！');
           } else {
             showToast('🚪 擊敗「' + monObj.def.name + '」！第' + (seg + 1) + '段試煉門已開啟，檢查點更新至第' + (seg + 2) + '段！');
           }
@@ -3910,6 +3910,10 @@
           showToast('👑 擊敗最終魔王「暗黑知識」！獲得限定【回歸之鑰・智慧冠冕】與通關稱號「知識守護者」！');
         } else {
           showToast('👑 擊敗「' + monObj.def.name + '」！通往下一區傳送門已開啟！');
+        }
+        const litZoneDef = getZoneDef(state.zoneId);
+        if (litZoneDef && state.zoneId !== 'zone_1_energy') {
+          showToast('🧭 已點亮【' + litZoneDef.name + '】快速傳送點！本輪可隨時傳送回本區！');
         }
       }
       const isZone5FinalKill = monObj.isBoss && (state.zoneId === 'zone_5_future' || monObj.def.id === 'boss_tech_dragon');
@@ -4904,30 +4908,35 @@
       const canStartHell = state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1 || !!window.U3_TEST_MODE;
       const hellBannerHtml = canStartHell
         ? '<div class="equip-card" style="margin-bottom:12px;border-color:#F97316;background:rgba(124,45,18,0.35);">' +
-            '<div style="font-weight:800;color:#FDBA74;">🔥 地獄級挑戰模式（保留等級、裝備與已讀地標，從 3-1 重置全圖小怪與強化魔王）</div>' +
-            '<div style="font-size:0.82rem;color:#FED7AA;">目前階級：' + (state.hellTier > 0 ? ('地獄級 ' + state.hellTier) : '普通模式已破關') + '｜下一階：地獄級 ' + nextHell + '（魔王血量 +' + (nextHell * 35) + '%）</div>' +
+            '<div style="font-weight:800;color:#FDBA74;">🔥 地獄級挑戰模式（保留等級、裝備與已讀地標，從 3-1 重置全圖小怪、強化魔王與傳送點）</div>' +
+            '<div style="font-size:0.82rem;color:#FED7AA;">目前階級：' + (state.hellTier > 0 ? ('地獄級 ' + state.hellTier) : '普通模式已破關') + '｜下一階：地獄級 ' + nextHell + '（魔王血量 +' + (nextHell * 35) + '%）｜全圖小怪、魔王與傳送點將重新封印</div>' +
             '<button type="button" class="dq-btn dq-btn-gold" id="openHellFromWarpBtn">🔥 開啟地獄級 ' + nextHell + '</button>' +
           '</div>'
         : (state.hellTier > 0
           ? '<div class="equip-card" style="margin-bottom:12px;border-color:#F97316;background:rgba(124,45,18,0.28);">' +
               '<div style="font-weight:800;color:#FDBA74;">🔥 目前挑戰中：地獄級 ' + state.hellTier + '（魔王血量 +' + (state.hellTier * 35) + '%）</div>' +
-              '<div style="font-size:0.82rem;color:#FED7AA;">擊敗本輪最終魔王「暗黑知識」後，即可開啟地獄級 ' + nextHell + '！</div>' +
+              '<div style="font-size:0.82rem;color:#FED7AA;">擊敗本輪各區魔王即可重新點亮傳送點；擊敗最終魔王「暗黑知識」後開啟地獄級 ' + nextHell + '！</div>' +
             '</div>'
           : '');
       const cards = zList.map(function (zid, idx) {
         const zDef = getZoneDef(zid);
-        const prevBoss = idx === 0 ? true : (zList[idx - 1] === 'zone_final_corridor'
-          ? (allFinalPhantomsDefeated() || state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1)
-          : state.defeatedBosses.indexOf(getZoneDef(zList[idx - 1]).bossId) !== -1);
-        const unlocked = !!window.U3_TEST_MODE || (state.hellTier || 0) > 0 || idx === 0 || prevBoss || zid === state.zoneId;
-        return '<div class="equip-card ' + (zid === state.zoneId ? 'is-equipped' : '') + '">' +
+        const unlocked = isWarpZoneUnlocked(zid);
+        const isCurrent = zid === state.zoneId;
+        const lockedLabel = zid === 'zone_final_corridor'
+          ? '🔒 須擊敗長廊 10 幻影點亮'
+          : (zid === 'zone_final_boss'
+            ? '🔒 須擊敗最終魔王點亮'
+            : '🔒 須擊敗本區魔王點亮');
+        const btnLabel = isCurrent ? '📍 目前所在區' : (unlocked ? '🧭 傳送至此區' : lockedLabel);
+        const btnDisabled = (!unlocked || isCurrent) ? ' disabled' : '';
+        return '<div class="equip-card ' + (isCurrent ? 'is-equipped' : '') + '">' +
           '<div style="font-weight:800;color:var(--dq-gold-bright);">' + (idx + 1) + '. ' + escapeHtml(zDef.name) + '</div>' +
           '<div style="font-size:0.8rem;">建議等級上限 Lv.' + (zDef.softCapLv || 10) + '｜已讀地標 ' + getZoneReadCount(zid) + '/' + buildZoneLandmarks(zid).length + '</div>' +
-          '<button type="button" class="dq-btn ' + (unlocked ? 'dq-btn-primary' : '') + '" data-warp-zone="' + zid + '"' + (!unlocked ? ' disabled' : '') + '>' + (zid === state.zoneId ? '📍 目前所在區' : (unlocked ? '🚀 傳送至此區' : '🔒 需先擊敗前區 Boss')) + '</button>' +
+          '<button type="button" class="dq-btn ' + (unlocked && !isCurrent ? 'dq-btn-primary' : '') + '" data-warp-zone="' + zid + '"' + btnDisabled + '>' + btnLabel + '</button>' +
         '</div>';
       }).join('');
       content.innerHTML =
-        '<div class="modal-header"><h2 class="dq-window-title">🧭 分區快速傳送門（可隨時回頭刷怪複習）</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
+        '<div class="modal-header"><h2 class="dq-window-title">🧭 分區快速傳送點（擊敗該區魔王後點亮開啟）</h2><button type="button" class="dq-btn" id="modalCloseBtn">× 關閉</button></div>' +
         hellBannerHtml +
         '<div class="equip-grid">' + cards + '</div>';
       return;
@@ -10983,7 +10992,7 @@
     enterZone('zone_1_energy', 'spawn');
     updateHud();
     saveProgress(true);
-    showToast('🔥 已進入【地獄級 ' + nextTier + '】！保留等級、裝備與已讀地標，全圖小怪與強化魔王已重置！');
+    showToast('🔥 已進入【地獄級 ' + nextTier + '】！保留等級、裝備與已讀地標，全圖小怪、強化魔王與傳送點已重置！');
   }
 
   function closeOpeningVideo() {
@@ -11092,11 +11101,24 @@
     playOverlayVideoSrc('./assets/video/ending.mp4?v=1', 'ending', '⏭️ 跳過破關動畫');
   }
 
+  function isWarpZoneUnlocked(zid) {
+    if (window.U3_TEST_MODE) return true;
+    if (zid === 'zone_1_energy') return true;
+    if (zid === 'zone_final_corridor') {
+      return allFinalPhantomsDefeated() || !!state.finalCorridorCleared;
+    }
+    if (zid === 'zone_final_boss') {
+      return state.defeatedBosses.indexOf(FINAL_BOSS_ID) !== -1;
+    }
+    const zDef = getZoneDef(zid);
+    return Boolean(zDef && zDef.bossId && state.defeatedBosses.indexOf(zDef.bossId) !== -1);
+  }
+
   function isUnit4PortalUnlocked() {
     if (state.zoneId !== 'zone_5_future') return false;
     const zDef = getZoneDef('zone_5_future');
     const bossId = zDef ? zDef.bossId : 'boss_tech_dragon';
-    return (state.hellTier || 0) > 0 || state.defeatedBosses.indexOf(bossId) !== -1;
+    return !!window.U3_TEST_MODE || state.defeatedBosses.indexOf(bossId) !== -1;
   }
 
   function openWorldIntro() {
@@ -12473,6 +12495,10 @@
       else if (target.hasAttribute('data-codex-tab')) { state.modalTab = target.getAttribute('data-codex-tab'); renderModal(); }
       else if (target.hasAttribute('data-warp-zone')) {
         const zid = target.getAttribute('data-warp-zone');
+        if (!isWarpZoneUnlocked(zid) && zid !== state.zoneId) {
+          showToast('🔒 須先在本輪擊敗該地圖魔王，才會點亮此傳送點！');
+          return;
+        }
         closeModal();
         if (zid !== state.zoneId) enterZone(zid, 'next');
       }
