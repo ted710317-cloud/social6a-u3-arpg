@@ -4500,7 +4500,7 @@
         '<td>' + (p.defeatedBosses || []).length + ' / ' + totalBosses + (Number(p.hellTier || 0) > 0 ? ('<span style="margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(249,115,22,0.28);border:1px solid #F97316;color:#FDBA74;font-size:0.72rem;font-weight:800;">🔥地獄級' + Number(p.hellTier) + '</span>') : '') + '</td>' +
         '<td>' + acc + '</td>' +
         '<td style="white-space:nowrap;" title="' + escapeHtml(lastOnline.full) + '">' + escapeHtml(lastOnline.short) + '</td>' +
-        (showPin ? '<td style="white-space:nowrap;"><button type="button" class="dq-btn slot-danger-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;" data-teacher-del-seat="' + escapeHtml(st.seatNo) + '" data-teacher-del-slot="' + escapeHtml(st.slotId || '1') + '" data-teacher-del-class="' + escapeHtml(teacherCc) + '">🗑️ 刪檔</button></td>' : '') +
+        (showPin ? '<td style="white-space:nowrap;"><button type="button" class="dq-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;margin-right:4px;" data-audit-seat="' + escapeHtml(st.seatNo) + '" data-audit-class="' + escapeHtml(teacherCc) + '">🕒 紀錄/快照</button><button type="button" class="dq-btn slot-danger-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;" data-teacher-del-seat="' + escapeHtml(st.seatNo) + '" data-teacher-del-slot="' + escapeHtml(st.slotId || '1') + '" data-teacher-del-class="' + escapeHtml(teacherCc) + '">🗑️ 刪檔</button></td>' : '') +
         '</tr>';
     }).join('');
     body.innerHTML = '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號</th>' +
@@ -4508,7 +4508,7 @@
       '<th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th><th>最後上線</th>' +
       (showPin ? '<th>🛠️ 管理</th>' : '') +
       '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
-      (showPin ? '<div id="teacherRecycleBox" style="margin-top:14px;"></div>' : '');
+      (showPin ? '<div id="teacherAuditBox" style="margin-top:14px;"></div><div id="teacherRecycleBox" style="margin-top:14px;"></div>' : '');
     if (showPin) loadAndRenderTeacherRecycleBin(teacherCc);
   }
 
@@ -4543,6 +4543,83 @@
       targetBox.innerHTML = '<div style="padding:12px;border-radius:10px;background:rgba(15,23,42,0.72);border:1.5px solid rgba(250,204,21,0.45);">' +
         '<div style="font-weight:800;color:#FDE047;margin-bottom:8px;">♻️ 誤刪角色回收桶（僅限教師一鍵救回・每生保留最近 3 筆）</div>' +
         '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號 / 原檔位</th><th>角色</th><th>等級 / 地獄級</th><th>作答數</th><th>刪除時間</th><th>救回</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div>';
+    });
+  }
+
+  function loadAndRenderStudentAuditPanel(seat, teacherCc) {
+    const box = document.getElementById('teacherAuditBox');
+    if (!box || !window.U3_SAVE || typeof window.U3_SAVE.loadStudentAuditOnce !== 'function') return;
+    box.innerHTML = '<div style="padding:12px;border-radius:10px;background:rgba(15,23,42,0.65);border:1.5px solid rgba(56,189,248,0.45);font-size:0.84rem;">⏳ 正在讀取 ' + escapeHtml(teacherCc) + ' 班座號 ' + escapeHtml(seat) + ' 的上線足跡與自動防覆蓋快照…</div>';
+    if (typeof box.scrollIntoView === 'function') box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    const REASON_LABELS = {
+      high_water: '🏆 歷史最高進度',
+      device_switch: '📱 換裝置前備份',
+      login_backup: '🔑 登入自動備份',
+      pre_restore: '↩️ 還原前備份',
+      save: '💾 存檔備份'
+    };
+    const EVENT_LABELS = {
+      login: '🔑 登入',
+      device_switch: '📱 換裝置登入',
+      save: '💾 存檔',
+      pre_restore: '↩️ 還原前備份',
+      restore: '♻️ 教師還原'
+    };
+    function fmtDt(ts) {
+      const n = Number(ts || 0);
+      if (!n) return '-';
+      const d = new Date(n);
+      if (isNaN(d.getTime())) return '-';
+      return d.toLocaleString('zh-TW', { hour12: false });
+    }
+
+    window.U3_SAVE.loadStudentAuditOnce(seat, teacherCc).then(function (audit) {
+      const targetBox = document.getElementById('teacherAuditBox');
+      if (!targetBox) return;
+      const snaps = (audit && Array.isArray(audit.snapshots)) ? audit.snapshots : [];
+      const logs = (audit && Array.isArray(audit.logs)) ? audit.logs : [];
+
+      const snapRows = snaps.map(function (sn) {
+        const sm = sn.summary || {};
+        const heroName = getHeroDef(sm.heroId || 'zhen').name;
+        const hellTag = Number(sm.hellTier || 0) > 0 ? (' 🔥地獄' + Number(sm.hellTier)) : '';
+        const reasonTxt = REASON_LABELS[sn.reason] || sn.reason || '自動備份';
+        return '<tr>' +
+          '<td style="font-size:0.76rem;white-space:nowrap;">' + escapeHtml(fmtDt(sn.savedAt)) + '</td>' +
+          '<td style="white-space:nowrap;">' + escapeHtml(reasonTxt) + '</td>' +
+          '<td style="white-space:nowrap;">' + escapeHtml(sn.device || '瀏覽器') + '</td>' +
+          '<td>' + escapeHtml(heroName) + ' Lv.' + Number(sm.level || 1) + hellTag + '<br><span style="font-size:0.74rem;opacity:0.85;">' + Number(sm.totalAnswered || 0) + ' 題・' + Number(sm.equipCount || 0) + ' 件裝備</span></td>' +
+          '<td><button type="button" class="dq-btn dq-btn-primary" style="padding:3px 9px;font-size:0.76rem;min-height:26px;" data-restore-snap-seat="' + escapeHtml(seat) + '" data-restore-snap-id="' + escapeHtml(sn.snapId) + '" data-restore-snap-class="' + escapeHtml(teacherCc) + '">♻️ 一鍵還原</button></td>' +
+        '</tr>';
+      }).join('');
+
+      const logRows = logs.map(function (lg) {
+        const hellTag = Number(lg.hellTier || 0) > 0 ? (' 🔥地獄' + Number(lg.hellTier)) : '';
+        const evtTxt = EVENT_LABELS[lg.event] || lg.event || '活動';
+        return '<tr>' +
+          '<td style="font-size:0.76rem;white-space:nowrap;">' + escapeHtml(fmtDt(lg.ts)) + '</td>' +
+          '<td style="white-space:nowrap;">' + escapeHtml(evtTxt) + '</td>' +
+          '<td style="white-space:nowrap;">' + escapeHtml(lg.device || '瀏覽器') + '</td>' +
+          '<td>Lv.' + Number(lg.level || 1) + hellTag + '</td>' +
+          '<td>' + Number(lg.totalAnswered || 0) + ' 題・' + Number(lg.equipCount || 0) + ' 件</td>' +
+        '</tr>';
+      }).join('');
+
+      targetBox.innerHTML = '<div style="padding:12px;border-radius:10px;background:rgba(15,23,42,0.82);border:1.5px solid rgba(56,189,248,0.55);">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
+          '<div style="font-weight:800;color:#7DD3FC;">🕒 ' + escapeHtml(teacherCc) + ' 班座號 ' + escapeHtml(seat) + '｜上線足跡與自動防覆蓋快照</div>' +
+          '<button type="button" class="dq-btn" id="closeTeacherAuditBtn" style="padding:2px 9px;font-size:0.74rem;min-height:24px;">✕ 關閉</button>' +
+        '</div>' +
+        '<div style="font-weight:700;color:#FDE047;font-size:0.84rem;margin:6px 0;">🛡️ 雲端自動防覆蓋快照（獨立節點保護・最高保留 5 筆且永久鎖留最高進度）</div>' +
+        (snaps.length
+          ? '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>備份時間</th><th>觸發類型</th><th>裝置</th><th>主角與進度</th><th>操作</th></tr></thead><tbody>' + snapRows + '</tbody></table></div>'
+          : '<div style="font-size:0.82rem;color:#CBD5E1;padding:6px 0;">尚無自動快照（該生下次以新版網頁登入或存檔後即自動建立）。</div>') +
+        '<div style="font-weight:700;color:#A5F3FC;font-size:0.84rem;margin:12px 0 6px;">📜 最近上線與存檔足跡（最多 15 筆）</div>' +
+        (logs.length
+          ? '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>日期時間</th><th>事件</th><th>裝置</th><th>等級 / 地獄級</th><th>作答 / 裝備</th></tr></thead><tbody>' + logRows + '</tbody></table></div>'
+          : '<div style="font-size:0.82rem;color:#CBD5E1;padding:6px 0;">尚無新版足跡紀錄（該生下次重新整理進入新版後開始自動記錄）。</div>') +
       '</div>';
     });
   }
@@ -11904,6 +11981,36 @@
             showToast('♻️ 已成功救回 ' + tc + ' 班座號 ' + seat + ' 並還原至紀錄檔 ' + (res.slotId || '') + '！');
           } else {
             showToast('❌ 救回失敗：' + ((res && res.error) ? res.error : '請檢查網路'));
+          }
+        });
+      } else if (target.hasAttribute('data-audit-seat')) {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師管理密碼解鎖！'); return; }
+        const seat = target.getAttribute('data-audit-seat');
+        const tc = target.getAttribute('data-audit-class') || state.teacherClassCode || state.classCode || '607';
+        if (seat) loadAndRenderStudentAuditPanel(seat, tc);
+      } else if (id === 'closeTeacherAuditBtn') {
+        const box = document.getElementById('teacherAuditBox');
+        if (box) box.innerHTML = '';
+      } else if (target.hasAttribute('data-restore-snap-id')) {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師管理密碼解鎖！'); return; }
+        const seat = target.getAttribute('data-restore-snap-seat');
+        const snapId = target.getAttribute('data-restore-snap-id');
+        const tc = target.getAttribute('data-restore-snap-class') || state.teacherClassCode || state.classCode || '607';
+        if (!seat || !snapId || !window.U3_SAVE || typeof window.U3_SAVE.restoreStudentSnapshot !== 'function') return;
+        if (!window.confirm('確定要將 ' + tc + ' 班座號 ' + seat + ' 的雲端進度還原為這份快照嗎？\n（還原前會先將目前進度自動另存一份「還原前備份」，隨時可復原）')) return;
+        window.U3_SAVE.restoreStudentSnapshot(seat, snapId, tc).then(function (res) {
+          if (res && res.ok) {
+            if (state.seatNo === seat && (state.classCode || '607') === tc && res.account) {
+              state.accountRecord = res.account;
+            }
+            window.U3_SAVE.loadAllStudentsOnce(tc).then(function (students) {
+              window.__U3_LAST_STUDENTS = students;
+              renderTeacherDashBody(students, tc);
+              loadAndRenderStudentAuditPanel(seat, tc);
+            });
+            showToast('♻️ 已成功還原 ' + tc + ' 班座號 ' + seat + ' 的快照進度！');
+          } else {
+            showToast('❌ 還原快照失敗：' + ((res && res.error) ? res.error : '請檢查網路'));
           }
         });
       } else if (id === 'teacherHidePinBtn') {

@@ -22,19 +22,29 @@
   const RTDB_STUDENTS_PATH = 'lingyi_607/social_u3_arpg/students';
   const RTDB_CLASSES_PREFIX = 'lingyi_607/social_u3_arpg/classes';
   const RTDB_GUESTS_PATH = 'lingyi_607/social_u3_arpg/guests';
+  const RTDB_AUDIT_PATH = 'lingyi_607/social_u3_arpg/audit';
+  const RTDB_GUESTS_AUDIT_PATH = 'lingyi_607/social_u3_arpg/guests_audit';
   const LOCAL_PREFIX = 'social6a_u3_arpg_save_v1_';
   const LOCAL_CLASS_PREFIX = 'social6a_u3_arpg_save_v2_';
   const LOCAL_GUEST_PREFIX = 'social6a_u3_arpg_guest_v1_';
+  const LOCAL_AUDIT_PREFIX = 'social6a_u3_arpg_audit_v1_';
   const LOCAL_LAST_SEAT_KEY = 'social6a_u3_arpg_last_seat_v1';
   const LOCAL_LAST_CLASS_KEY = 'social6a_u3_arpg_last_class_v1';
   const LOCAL_LAST_GUEST_KEY = 'social6a_u3_arpg_last_guest_v1';
   const SCHEMA_VERSION = 2;
   const SLOT_IDS = ['1', '2', '3'];
   const THROTTLE_MS = 45000;
+  const MAX_AUDIT_LOGS = 15;
+  const MAX_AUDIT_SNAPSHOTS = 5;
+  const AUDIT_LOG_MERGE_MS = 5 * 60 * 1000;
+  const AUDIT_SAVE_THROTTLE_MS = 2 * 60 * 1000;
 
   let rtdb = null;
   let dirty = false;
   let lastCloudWriteMs = 0;
+  let lastAuditSaveMs = 0;
+  let lastSnapScore = -1;
+  let lastAuditAcctKey = '';
   let flushTimer = null;
   let activeStateGetter = null;
   let loadCompleted = false;
@@ -118,6 +128,36 @@
     const cc = resolveClassCode(classCode);
     if (cc === GUEST_CLASS) return RTDB_GUESTS_PATH;
     return cc === DEFAULT_CLASS ? RTDB_STUDENTS_PATH : (RTDB_CLASSES_PREFIX + '/' + cc + '/students');
+  }
+
+  function getRtdbAuditPath(classCode) {
+    const cc = resolveClassCode(classCode);
+    if (cc === GUEST_CLASS) return RTDB_GUESTS_AUDIT_PATH;
+    return cc === DEFAULT_CLASS ? RTDB_AUDIT_PATH : (RTDB_CLASSES_PREFIX + '/' + cc + '/audit');
+  }
+
+  function getLocalAuditKey(seatNo, classCode) {
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    if (!s) return '';
+    const testPrefix = window.U3_TEST_MODE ? 'test_' : '';
+    return testPrefix + LOCAL_AUDIT_PREFIX + cc + '_' + s;
+  }
+
+  function detectDeviceLabel() {
+    try {
+      if (typeof navigator === 'undefined') return '瀏覽器';
+      const ua = String(navigator.userAgent || '');
+      if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
+      if (/iPhone|iPod/i.test(ua)) return 'iPhone';
+      if (/CrOS/i.test(ua)) return 'Chromebook';
+      if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? 'Android手機' : 'Android平板';
+      if (/Windows/i.test(ua)) return 'Windows電腦';
+      if (/Macintosh|Mac OS X/i.test(ua)) return 'Mac電腦';
+      return '瀏覽器';
+    } catch (_err) {
+      return '瀏覽器';
+    }
   }
 
   function getLocalSaveKey(seatNo, classCode) {
@@ -480,7 +520,9 @@
         loadCompleted = true;
 
         if (cloudRec && localRec) {
-          if (!preferCloud && localRec.updatedAt > cloudRec.updatedAt && localRec.pinHash === cloudRec.pinHash) {
+          const cloudScore = computeAccountProgressScore(cloudRec);
+          const localScore = computeAccountProgressScore(localRec);
+          if (!preferCloud && localRec.pinHash === cloudRec.pinHash && localRec.updatedAt > cloudRec.updatedAt && localScore > cloudScore + 15) {
             resolve({ record: localRec, source: 'local_newer' });
           } else {
             writeLocalSave(cloudRec);
@@ -506,21 +548,332 @@
     loadCompleted = true;
   }
 
+  function computeSlotProgressScore(sl) {
+    if (!sl || !sl.heroBuild || !sl.heroBuild.buildLocked) return 0;
+    const p = sl.progress || {};
+    const hell = Math.max(0, Number(p.hellTier || 0));
+    const lv = Math.max(1, Number(p.level || 1));
+    const exp = Math.max(0, Number(p.exp || 0));
+    const ans = Math.max(0, Number(p.totalAnswered || 0));
+    const bosses = Array.isArray(p.defeatedBosses) ? p.defeatedBosses.length : 0;
+    const lms = p.readLandmarks ? Object.keys(p.readLandmarks).length : 0;
+    const inv = Array.isArray(p.inventory) ? p.inventory.length : 0;
+    const coins = Math.max(0, Number(p.coins || 0));
+    const finalCleared = p.finalCorridorCleared ? 1 : 0;
+    return hell * 100000 + finalCleared * 15000 + lv * 500 + bosses * 250 + inv * 120 + lms * 60 + ans * 10 + Math.floor(exp / 20) + Math.floor(coins / 500);
+  }
+
   function computeAccountProgressScore(acc) {
     if (!acc || !acc.slots) return 0;
     let total = 0;
     SLOT_IDS.forEach(function (sid) {
-      const sl = acc.slots[sid];
-      if (!sl || !sl.heroBuild || !sl.heroBuild.buildLocked) return;
-      const p = sl.progress || {};
-      const hell = Math.max(0, Number(p.hellTier || 0));
-      const lv = Math.max(1, Number(p.level || 1));
-      const ans = Math.max(0, Number(p.totalAnswered || 0));
-      const bosses = Array.isArray(p.defeatedBosses) ? p.defeatedBosses.length : 0;
-      const lms = p.readLandmarks ? Object.keys(p.readLandmarks).length : 0;
-      total += hell * 100000 + lv * 500 + ans * 10 + bosses * 200 + lms * 50;
+      total += computeSlotProgressScore(acc.slots[sid]);
     });
     return total;
+  }
+
+  function summarizeBestSlot(acc) {
+    let best = null;
+    let bestScore = -1;
+    let totalScore = 0;
+    if (acc && acc.slots) {
+      SLOT_IDS.forEach(function (sid) {
+        const sl = acc.slots[sid];
+        if (!sl || !sl.heroBuild || !sl.heroBuild.buildLocked) return;
+        const sc = computeSlotProgressScore(sl);
+        totalScore += sc;
+        if (sc > bestScore) {
+          bestScore = sc;
+          const p = sl.progress || {};
+          best = {
+            slotId: sid,
+            heroId: String(sl.heroBuild.heroId || 'zhen'),
+            level: Math.max(1, Number(p.level || 1)),
+            hellTier: Math.max(0, Number(p.hellTier || 0)),
+            totalAnswered: Math.max(0, Number(p.totalAnswered || 0)),
+            bosses: Array.isArray(p.defeatedBosses) ? p.defeatedBosses.length : 0,
+            equipCount: Array.isArray(p.inventory) ? p.inventory.length : 0
+          };
+        }
+      });
+    }
+    const base = best || {
+      slotId: '1',
+      heroId: 'zhen',
+      level: 1,
+      hellTier: 0,
+      totalAnswered: 0,
+      bosses: 0,
+      equipCount: 0
+    };
+    base.score = totalScore;
+    return base;
+  }
+
+  function cloneAccountForSnapshot(acc) {
+    if (!acc) return null;
+    const norm = normalizeSaveRecord(acc, acc.classCode);
+    if (!norm) return null;
+    norm.deletedBackups = [];
+    try {
+      return JSON.parse(JSON.stringify(norm));
+    } catch (_err) {
+      return norm;
+    }
+  }
+
+  function normalizeAuditRecord(raw, seatNo, classCode) {
+    const cc = resolveClassCode((raw && raw.classCode) || classCode);
+    const s = normalizeAccountId((raw && raw.seatNo) || seatNo || '', cc);
+    const src = (raw && typeof raw === 'object') ? raw : {};
+    const logs = normalizeList(src.logs).filter(function (x) { return x && typeof x === 'object'; });
+    logs.sort(function (a, b) { return Number(b.ts || 0) - Number(a.ts || 0); });
+    const snapshots = normalizeList(src.snapshots).filter(function (x) { return x && typeof x === 'object' && x.accountData; });
+    snapshots.sort(function (a, b) { return Number(b.savedAt || 0) - Number(a.savedAt || 0); });
+    return {
+      seatNo: s,
+      classCode: cc,
+      logs: logs.slice(0, MAX_AUDIT_LOGS),
+      snapshots: snapshots.slice(0, MAX_AUDIT_SNAPSHOTS)
+    };
+  }
+
+  function pruneSnapshots(rawSnaps) {
+    const list = normalizeList(rawSnaps).filter(function (x) { return x && typeof x === 'object' && x.accountData; });
+    list.sort(function (a, b) { return Number(b.savedAt || 0) - Number(a.savedAt || 0); });
+    const deduped = [];
+    list.forEach(function (snap) {
+      const sc = Number(snap.score || 0);
+      const t = Number(snap.savedAt || 0);
+      const dup = deduped.some(function (existing) {
+        return Number(existing.score || 0) === sc && Math.abs(Number(existing.savedAt || 0) - t) < 60000;
+      });
+      if (!dup) deduped.push(snap);
+    });
+    if (deduped.length <= MAX_AUDIT_SNAPSHOTS) return deduped;
+    let bestIdx = 0;
+    let bestScore = -1;
+    deduped.forEach(function (snap, idx) {
+      const sc = Number(snap.score || 0);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestIdx = idx;
+      }
+    });
+    const bestSnap = deduped[bestIdx];
+    const kept = [bestSnap];
+    for (let i = 0; i < deduped.length && kept.length < MAX_AUDIT_SNAPSHOTS; i += 1) {
+      if (i !== bestIdx) kept.push(deduped[i]);
+    }
+    kept.sort(function (a, b) { return Number(b.savedAt || 0) - Number(a.savedAt || 0); });
+    return kept;
+  }
+
+  function readLocalAudit(seatNo, classCode) {
+    const key = getLocalAuditKey(seatNo, classCode);
+    if (!key) return normalizeAuditRecord(null, seatNo, classCode);
+    try {
+      const txt = localStorage.getItem(key);
+      if (!txt) return normalizeAuditRecord(null, seatNo, classCode);
+      return normalizeAuditRecord(JSON.parse(txt), seatNo, classCode);
+    } catch (_err) {
+      return normalizeAuditRecord(null, seatNo, classCode);
+    }
+  }
+
+  function writeLocalAudit(auditRec) {
+    if (!auditRec || !auditRec.seatNo) return false;
+    const key = getLocalAuditKey(auditRec.seatNo, auditRec.classCode);
+    if (!key) return false;
+    try {
+      localStorage.setItem(key, JSON.stringify(auditRec));
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function applyAuditMutation(currentRaw, normAcc, seatNo, classCode, opts) {
+    const options = opts || {};
+    const now = Number(options.nowMs || Date.now());
+    const evt = String(options.event || 'save');
+    const sessId = String(options.sessionId || CLIENT_SESSION_ID);
+    const device = String(options.device || detectDeviceLabel());
+    const audit = normalizeAuditRecord(currentRaw, seatNo, classCode);
+    const summary = summarizeBestSlot(normAcc);
+    const score = summary.score;
+
+    const entry = {
+      ts: now,
+      event: evt,
+      sessionId: sessId,
+      device: device,
+      slotId: summary.slotId,
+      heroId: summary.heroId,
+      level: summary.level,
+      hellTier: summary.hellTier,
+      totalAnswered: summary.totalAnswered,
+      bosses: summary.bosses,
+      equipCount: summary.equipCount,
+      score: score
+    };
+
+    const prevLog = audit.logs.length > 0 ? audit.logs[0] : null;
+    if (evt === 'save' && prevLog && prevLog.event === 'save' && prevLog.sessionId === sessId && (now - Number(prevLog.ts || 0)) < AUDIT_LOG_MERGE_MS) {
+      audit.logs[0] = entry;
+    } else {
+      audit.logs.unshift(entry);
+      if (audit.logs.length > MAX_AUDIT_LOGS) audit.logs = audit.logs.slice(0, MAX_AUDIT_LOGS);
+    }
+
+    if (options.saveSnapshot && score > 0) {
+      const snapClone = cloneAccountForSnapshot(normAcc);
+      if (snapClone) {
+        const snap = {
+          snapId: 'sn_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          savedAt: now,
+          reason: String(options.snapshotReason || evt),
+          sessionId: String(options.snapshotSessionId || sessId),
+          device: String(options.snapshotDevice || device),
+          score: score,
+          summary: summary,
+          accountData: snapClone
+        };
+        audit.snapshots.unshift(snap);
+        audit.snapshots = pruneSnapshots(audit.snapshots);
+      }
+    }
+    return audit;
+  }
+
+  function recordStudentAudit(accountRec, opts) {
+    if (!accountRec || !accountRec.seatNo) return Promise.resolve(false);
+    const cc = resolveClassCode(accountRec.classCode);
+    const normAcc = normalizeSaveRecord(accountRec, cc);
+    if (!normAcc || !normAcc.seatNo) return Promise.resolve(false);
+
+    if (window.U3_TEST_MODE) {
+      const curLocal = readLocalAudit(normAcc.seatNo, cc);
+      const nextLocal = applyAuditMutation(curLocal, normAcc, normAcc.seatNo, cc, opts);
+      writeLocalAudit(nextLocal);
+      return Promise.resolve(true);
+    }
+
+    const db = ensureRtdb();
+    if (!db) {
+      const curLocal = readLocalAudit(normAcc.seatNo, cc);
+      writeLocalAudit(applyAuditMutation(curLocal, normAcc, normAcc.seatNo, cc, opts));
+      return Promise.resolve(false);
+    }
+
+    return db.ref(getRtdbAuditPath(cc) + '/' + normAcc.seatNo).transaction(function (current) {
+      return applyAuditMutation(current, normAcc, normAcc.seatNo, cc, opts);
+    }).then(function (txRes) {
+      if (txRes && txRes.snapshot) {
+        const val = txRes.snapshot.val();
+        if (val) writeLocalAudit(normalizeAuditRecord(val, normAcc.seatNo, cc));
+      }
+      return !!(txRes && txRes.committed);
+    }).catch(function () {
+      return false;
+    });
+  }
+
+  function resetAuditTrackerForAccount(seatNo, classCode) {
+    const key = resolveClassCode(classCode) + '::' + String(seatNo || '');
+    if (key !== lastAuditAcctKey) {
+      lastAuditAcctKey = key;
+      lastAuditSaveMs = 0;
+      lastSnapScore = -1;
+    }
+  }
+
+  function maybeRecordAuditOnSave(record, force, myScore) {
+    const cc = resolveClassCode(record.classCode);
+    resetAuditTrackerForAccount(record.seatNo, cc);
+    const now = Date.now();
+    const shouldSaveLog = !!force || (now - lastAuditSaveMs >= AUDIT_SAVE_THROTTLE_MS) || (myScore >= lastSnapScore + 50);
+    if (!shouldSaveLog) return;
+    const shouldSnap = myScore > 0 && myScore > lastSnapScore;
+    lastAuditSaveMs = now;
+    if (shouldSnap) lastSnapScore = myScore;
+    recordStudentAudit(record, {
+      event: 'save',
+      saveSnapshot: shouldSnap,
+      snapshotReason: 'high_water'
+    });
+  }
+
+  function loadStudentAuditOnce(seatNo, classCode) {
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    const localAudit = readLocalAudit(s, cc);
+    if (!s) return Promise.resolve(localAudit);
+    if (window.U3_TEST_MODE) return Promise.resolve(localAudit);
+    const db = ensureRtdb();
+    if (!db) return Promise.resolve(localAudit);
+    return db.ref(getRtdbAuditPath(cc) + '/' + s).once('value').then(function (snap) {
+      const val = snap.val();
+      if (!val) return localAudit;
+      const norm = normalizeAuditRecord(val, s, cc);
+      writeLocalAudit(norm);
+      return norm;
+    }).catch(function () {
+      return localAudit;
+    });
+  }
+
+  function restoreStudentSnapshot(seatNo, snapId, classCode) {
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    const targetSnapId = String(snapId || '').trim();
+    if (!s || !targetSnapId) return Promise.resolve({ ok: false, error: '無效的座號或快照編號' });
+    return loadStudentAuditOnce(s, cc).then(function (audit) {
+      const snaps = normalizeList(audit && audit.snapshots);
+      const found = snaps.find(function (sn) { return sn && sn.snapId === targetSnapId; });
+      if (!found || !found.accountData) {
+        return { ok: false, error: '找不到該筆雲端快照（可能已被清除）' };
+      }
+      return loadAccountForTeacherOnce(s, cc).then(function (curAcc) {
+        const preBackupPromise = (curAcc && computeAccountProgressScore(curAcc) > 0)
+          ? recordStudentAudit(curAcc, {
+            event: 'pre_restore',
+            saveSnapshot: true,
+            snapshotReason: 'pre_restore',
+            sessionId: (curAcc.activeSessionId || 'teacher_pre_restore'),
+            device: detectDeviceLabel()
+          })
+          : Promise.resolve(true);
+
+        return preBackupPromise.then(function () {
+          const restored = normalizeSaveRecord(found.accountData, cc);
+          if (!restored) return { ok: false, error: '快照資料損毀，無法還原' };
+          restored.classCode = cc;
+          restored.seatNo = s;
+          if (curAcc) {
+            if (curAcc.pinHash) restored.pinHash = curAcc.pinHash;
+            if (curAcc.pinCode) restored.pinCode = curAcc.pinCode;
+            restored.deletedBackups = normalizeDeletedBackups(curAcc.deletedBackups);
+          }
+          const now = Date.now();
+          restored.updatedAt = now;
+          restored.activeSessionId = 'teacher_restore_' + now.toString(36);
+          restored.activeSessionAt = now;
+          return persistTeacherAccountUpdate(restored).then(function (res) {
+            if (!res || !res.ok) return res || { ok: false, error: '雲端還原寫入失敗' };
+            return recordStudentAudit(restored, {
+              event: 'restore',
+              saveSnapshot: false,
+              sessionId: restored.activeSessionId,
+              device: '教師後臺'
+            }).then(function () {
+              res.summary = found.summary || summarizeBestSlot(restored);
+              return res;
+            });
+          });
+        });
+      });
+    });
   }
 
   function markSessionTakenOver(_reason, _cloudSessionId) {
@@ -565,11 +918,27 @@
         watchRef.on('value', sessionWatchHandler);
         return true;
       }
+      const prevVal = snap.val();
+      const prevNorm = normalizeSaveRecord(prevVal, cc);
+      const prevSessionId = prevVal && prevVal.activeSessionId ? String(prevVal.activeSessionId) : '';
+      const isDeviceSwitch = !!(prevSessionId && prevSessionId !== CLIENT_SESSION_ID);
+      if (prevNorm) {
+        resetAuditTrackerForAccount(s, cc);
+        const prevSc = computeAccountProgressScore(prevNorm);
+        if (prevSc > lastSnapScore) lastSnapScore = prevSc;
+      }
       return nodeRef.update({
         activeSessionId: CLIENT_SESSION_ID,
         activeSessionAt: Date.now()
       }).then(function () {
         watchRef.on('value', sessionWatchHandler);
+        if (prevNorm) {
+          recordStudentAudit(prevNorm, {
+            event: isDeviceSwitch ? 'device_switch' : 'login',
+            saveSnapshot: true,
+            snapshotReason: isDeviceSwitch ? 'device_switch' : 'login_backup'
+          });
+        }
         return true;
       });
     }).catch(function () {
@@ -637,17 +1006,25 @@
         }
         if (!allowRegression) {
           const curNorm = normalizeSaveRecord(current, cc);
-          if (curNorm && Number(curNorm.updatedAt || 0) > now - 3600000 && computeAccountProgressScore(curNorm) > myScore) {
-            return; // 中止寫入：防舊資料倒退覆蓋
+          if (curNorm && computeAccountProgressScore(curNorm) > myScore + 15) {
+            return; // 永久防倒退：雲端進度高於本機，中止寫入（不限 1 小時，隔夜同樣受保護）
           }
         }
       }
       return record;
     }).then(function (txRes) {
-      if (txRes && txRes.committed) return true;
+      if (txRes && txRes.committed) {
+        maybeRecordAuditOnSave(record, force, myScore);
+        return true;
+      }
       const snapVal = txRes && txRes.snapshot ? txRes.snapshot.val() : null;
       if (snapVal && snapVal.activeSessionId && snapVal.activeSessionId !== CLIENT_SESSION_ID) {
         markSessionTakenOver('tx_conflict', snapVal.activeSessionId);
+      } else if (!allowRegression && snapVal) {
+        const curNorm = normalizeSaveRecord(snapVal, cc);
+        if (curNorm && computeAccountProgressScore(curNorm) > myScore + 15) {
+          markSessionTakenOver('regression_blocked', snapVal.activeSessionId || 'cloud_ahead');
+        }
       }
       return false;
     }).catch(function () {
@@ -1769,7 +2146,12 @@
     claimActiveSession: claimActiveSession,
     stopSessionGuard: stopSessionGuard,
     verifyCloudSessionNow: verifyCloudSessionNow,
+    computeSlotProgressScore: computeSlotProgressScore,
     computeAccountProgressScore: computeAccountProgressScore,
+    loadStudentAuditOnce: loadStudentAuditOnce,
+    restoreStudentSnapshot: restoreStudentSnapshot,
+    recordStudentAudit: recordStudentAudit,
+    detectDeviceLabel: detectDeviceLabel,
     _markSessionTakenOverForTest: markSessionTakenOver
   };
 })();
