@@ -24,8 +24,8 @@
   <script defer src="data/world_content.js?v=20261223j"></script>
   <script defer src="js/art_manifest.js?v=20261223j"></script>
   <script defer src="js/maps.js?v=20261220s"></script>
-  <script defer src="js/save.js?v=20261224b"></script>
-  <script defer src="js/engine.js?v=20261224b"></script>
+  <script defer src="js/save.js?v=20261224c"></script>
+  <script defer src="js/engine.js?v=20261224c"></script>
 </head>
 <body>
   <div class="rpg-shell">
@@ -150,6 +150,12 @@
                   <p class="cover-subtitle" id="loginSubtitle">
                     輸入 <strong>班級（如 607、601）</strong>、<strong>座號（01～40）</strong> 與自訂 <strong>4 位數 PIN 碼</strong>；各班資料獨立儲存！
                   </p>
+                  <div id="sessionKickBanner" class="hidden" role="alert" style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,0.18);border:1.5px solid #F59E0B;color:#FEF3C7;font-size:0.86rem;line-height:1.55;text-align:left;">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                      <span id="sessionKickBannerText"></span>
+                      <button type="button" id="closeSessionKickBannerBtn" style="background:none;border:none;color:#FDE68A;font-weight:800;cursor:pointer;font-size:0.92rem;padding:0 4px;line-height:1.2;" aria-label="關閉提示">✕</button>
+                    </div>
+                  </div>
                   <form class="lobby-form" id="loginForm" novalidate>
                     <div class="lobby-row three-cols" id="loginFieldsRow">
                       <div class="login-fields-group" id="classLoginFields">

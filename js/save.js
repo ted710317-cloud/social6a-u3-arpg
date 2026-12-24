@@ -28,6 +28,7 @@
   const LOCAL_CLASS_PREFIX = 'social6a_u3_arpg_save_v2_';
   const LOCAL_GUEST_PREFIX = 'social6a_u3_arpg_guest_v1_';
   const LOCAL_AUDIT_PREFIX = 'social6a_u3_arpg_audit_v1_';
+  const LOCAL_SESSION_PING_KEY = 'social6a_u3_arpg_session_ping_v1';
   const LOCAL_LAST_SEAT_KEY = 'social6a_u3_arpg_last_seat_v1';
   const LOCAL_LAST_CLASS_KEY = 'social6a_u3_arpg_last_class_v1';
   const LOCAL_LAST_GUEST_KEY = 'social6a_u3_arpg_last_guest_v1';
@@ -52,6 +53,11 @@
   let sessionTakenOver = false;
   let sessionWatchRef = null;
   let sessionWatchHandler = null;
+  let sessionDeviceWatchRef = null;
+  let sessionDeviceWatchHandler = null;
+  let latestCloudSessionDevice = '';
+  let sessionGuardAcctKey = '';
+  let sessionStorageHandler = null;
   let sessionConflictCb = null;
 
   function ensureRtdb() {
@@ -367,6 +373,7 @@
       updatedAt: Date.now(),
       activeSessionId: CLIENT_SESSION_ID,
       activeSessionAt: Date.now(),
+      activeSessionDevice: detectDeviceLabel(),
       slots: { '1': null, '2': null, '3': null },
       deletedBackups: []
     };
@@ -400,6 +407,7 @@
         updatedAt: updatedAt,
         activeSessionId: String(raw.activeSessionId || ''),
         activeSessionAt: Number(raw.activeSessionAt || 0),
+        activeSessionDevice: String(raw.activeSessionDevice || ''),
         slots: { '1': migrated1, '2': null, '3': null },
         deletedBackups: normalizeDeletedBackups(raw.deletedBackups)
       };
@@ -415,6 +423,7 @@
       updatedAt: updatedAt,
       activeSessionId: String(raw.activeSessionId || ''),
       activeSessionAt: Number(raw.activeSessionAt || 0),
+      activeSessionDevice: String(raw.activeSessionDevice || ''),
       slots: {
         '1': normalizeSlotRecord(rawSlots['1'], '1'),
         '2': normalizeSlotRecord(rawSlots['2'], '2'),
@@ -866,6 +875,7 @@
           restored.updatedAt = now;
           restored.activeSessionId = 'teacher_restore_' + now.toString(36);
           restored.activeSessionAt = now;
+          restored.activeSessionDevice = '教師後臺';
           return persistTeacherAccountUpdate(restored).then(function (res) {
             if (!res || !res.ok) return res || { ok: false, error: '雲端還原寫入失敗' };
             return recordStudentAudit(restored, {
@@ -912,6 +922,7 @@
       acc.updatedAt = now;
       acc.activeSessionId = 'teacher_grant_' + now.toString(36);
       acc.activeSessionAt = now;
+      acc.activeSessionDevice = '教師後臺';
       return persistTeacherAccountUpdate(acc).then(function (res) {
         if (!res || !res.ok) return res || { ok: false, error: '雲端補償寫入失敗' };
         return recordStudentAudit(acc, {
@@ -936,13 +947,15 @@
     });
   }
 
-  function markSessionTakenOver(_reason, _cloudSessionId) {
+  function markSessionTakenOver(_reason, _cloudSessionId, _cloudDevice) {
     if (sessionTakenOver) return;
     sessionTakenOver = true;
     dirty = false;
     stopAutoSaveLoop();
+    const sid = String(_cloudSessionId || '');
+    const dev = String(_cloudDevice || (sid.indexOf('teacher_') === 0 ? '教師後臺' : latestCloudSessionDevice) || '');
     if (typeof sessionConflictCb === 'function') {
-      try { sessionConflictCb(_reason, _cloudSessionId); } catch (_e) {}
+      try { sessionConflictCb(_reason, _cloudSessionId, dev); } catch (_e) {}
     }
   }
 
@@ -950,8 +963,19 @@
     if (sessionWatchRef && sessionWatchHandler) {
       try { sessionWatchRef.off('value', sessionWatchHandler); } catch (_e) {}
     }
+    if (sessionDeviceWatchRef && sessionDeviceWatchHandler) {
+      try { sessionDeviceWatchRef.off('value', sessionDeviceWatchHandler); } catch (_e) {}
+    }
+    if (sessionStorageHandler && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      try { window.removeEventListener('storage', sessionStorageHandler); } catch (_e) {}
+    }
     sessionWatchRef = null;
     sessionWatchHandler = null;
+    sessionDeviceWatchRef = null;
+    sessionDeviceWatchHandler = null;
+    latestCloudSessionDevice = '';
+    sessionGuardAcctKey = '';
+    sessionStorageHandler = null;
     sessionConflictCb = null;
     sessionTakenOver = false;
   }
@@ -961,20 +985,55 @@
     sessionConflictCb = typeof onConflict === 'function' ? onConflict : null;
     const cc = resolveClassCode(classCode);
     const s = normalizeAccountId(seatNo, cc);
-    if (window.U3_TEST_MODE || !s) return Promise.resolve(true);
+    if (!s) return Promise.resolve(true);
+
+    // 同瀏覽器多分頁廣播互踢（離線與測試沙盒同樣生效）
+    sessionGuardAcctKey = cc + '::' + s;
+    const myDev = detectDeviceLabel();
+    try {
+      localStorage.setItem(LOCAL_SESSION_PING_KEY, JSON.stringify({
+        acctKey: sessionGuardAcctKey,
+        sessionId: CLIENT_SESSION_ID,
+        device: myDev,
+        ts: Date.now()
+      }));
+    } catch (_e) {}
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      sessionStorageHandler = function (ev) {
+        if (!ev || ev.key !== LOCAL_SESSION_PING_KEY || !ev.newValue) return;
+        try {
+          const payload = JSON.parse(ev.newValue);
+          if (payload && payload.acctKey === sessionGuardAcctKey && payload.sessionId && payload.sessionId !== CLIENT_SESSION_ID) {
+            markSessionTakenOver('same_browser_tab', payload.sessionId, payload.device || myDev);
+          }
+        } catch (_e) {}
+      };
+      window.addEventListener('storage', sessionStorageHandler);
+    }
+
+    if (window.U3_TEST_MODE) return Promise.resolve(true);
     const db = ensureRtdb();
     if (!db) return Promise.resolve(true);
     const nodeRef = db.ref(getRtdbStudentsPath(cc) + '/' + s);
     const watchRef = nodeRef.child('activeSessionId');
+    const devWatchRef = nodeRef.child('activeSessionDevice');
     sessionWatchRef = watchRef;
+    sessionDeviceWatchRef = devWatchRef;
+    sessionDeviceWatchHandler = function (snap) {
+      const dv = snap.val();
+      if (dv) latestCloudSessionDevice = String(dv);
+    };
     sessionWatchHandler = function (snap) {
       const val = snap.val();
       if (val && val !== CLIENT_SESSION_ID) {
-        markSessionTakenOver('other_device_login', val);
+        const sidStr = String(val);
+        const devHint = sidStr.indexOf('teacher_') === 0 ? '教師後臺' : latestCloudSessionDevice;
+        markSessionTakenOver('other_device_login', val, devHint);
       }
     };
     return nodeRef.once('value').then(function (snap) {
       if (!snap.exists()) {
+        devWatchRef.on('value', sessionDeviceWatchHandler);
         watchRef.on('value', sessionWatchHandler);
         return true;
       }
@@ -988,9 +1047,12 @@
         if (prevSc > lastSnapScore) lastSnapScore = prevSc;
       }
       return nodeRef.update({
+        activeSessionDevice: myDev,
         activeSessionId: CLIENT_SESSION_ID,
         activeSessionAt: Date.now()
       }).then(function () {
+        latestCloudSessionDevice = myDev;
+        devWatchRef.on('value', sessionDeviceWatchHandler);
         watchRef.on('value', sessionWatchHandler);
         if (prevNorm) {
           recordStudentAudit(prevNorm, {
@@ -1016,7 +1078,9 @@
     return db.ref(getRtdbStudentsPath(cc) + '/' + s + '/activeSessionId').once('value').then(function (snap) {
       const val = snap.val();
       if (val && val !== CLIENT_SESSION_ID) {
-        markSessionTakenOver('wakeup_conflict', val);
+        const sidStr = String(val);
+        const devHint = sidStr.indexOf('teacher_') === 0 ? '教師後臺' : latestCloudSessionDevice;
+        markSessionTakenOver('wakeup_conflict', val, devHint);
         return false;
       }
       return true;
@@ -1031,6 +1095,7 @@
     record.updatedAt = Date.now();
     record.activeSessionId = CLIENT_SESSION_ID;
     record.activeSessionAt = record.updatedAt;
+    record.activeSessionDevice = detectDeviceLabel();
     writeLocalSave(record);
     dirty = true;
   }
@@ -1045,6 +1110,7 @@
     record.updatedAt = now;
     record.activeSessionId = CLIENT_SESSION_ID;
     record.activeSessionAt = now;
+    record.activeSessionDevice = detectDeviceLabel();
     writeLocalSave(record);
     if (window.U3_TEST_MODE) {
       dirty = false;

@@ -11376,6 +11376,8 @@
       const pin = String(document.getElementById('playerPinInput').value || '').trim();
       const errEl = document.getElementById('loginErrorMsg');
       errEl.classList.add('hidden');
+      const kickEl = document.getElementById('sessionKickBanner');
+      if (kickEl) kickEl.classList.add('hidden');
 
       if (!isGuest && !/^[A-Z0-9_-]{3,8}$/.test(classCode)) { errEl.textContent = '班級代碼須為 3～8 碼英文或數字（如 607、601）'; errEl.classList.remove('hidden'); return; }
       if (!seat) {
@@ -12335,22 +12337,85 @@
   }
 
   /* ---------- 初始化與 60fps 主迴圈 ---------- */
-  function showSessionConflictModal() {
-    state.sessionLocked = true;
+  function hideSessionKickBanner() {
+    const banner = document.getElementById('sessionKickBanner');
+    if (banner) banner.classList.add('hidden');
+  }
+
+  function forceAutoLogoutForSessionConflict(reason, cloudSessionId, cloudDevice) {
+    if (window.U3_SAVE && window.U3_SAVE.stopSessionGuard) window.U3_SAVE.stopSessionGuard();
+    if (window.U3_SAVE && window.U3_SAVE.stopAutoSaveLoop) window.U3_SAVE.stopAutoSaveLoop();
     state.keysDown = {};
     if (typeof state.resetAnalog === 'function') state.resetAnalog();
     if (typeof state.resetSkillAim === 'function') state.resetSkillAim();
-    if (window.U3_SAVE && window.U3_SAVE.stopAutoSaveLoop) window.U3_SAVE.stopAutoSaveLoop();
+    if (typeof closeModal === 'function') closeModal();
+    if (typeof closeWorldIntro === 'function') closeWorldIntro();
+    if (typeof closeUnit4PortalOverlay === 'function') closeUnit4PortalOverlay();
+    if (typeof clearSlotResetTimer === 'function') clearSlotResetTimer();
+    const drawer = document.getElementById('mobileMenuDrawer');
+    if (drawer) drawer.classList.add('hidden');
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+    const dialogBox = document.getElementById('dialogBox');
+    if (dialogBox) dialogBox.classList.add('hidden');
     const ov = document.getElementById('sessionConflictOverlay');
-    if (ov) ov.classList.remove('hidden');
+    if (ov) ov.classList.add('hidden');
+
+    state.sessionLocked = false;
+    state.started = false;
+    state.accountRecord = null;
+    state.seatNo = '';
+    state.pinHash = '';
+    state.pinCode = '';
+    state.activeSlotId = '1';
+    state.pendingResetAction = null;
+    const pinEl = document.getElementById('playerPinInput');
+    if (pinEl) pinEl.value = '';
+
+    const titleOv = document.getElementById('titleOverlay');
+    if (titleOv) titleOv.classList.remove('hidden');
+    showTitlePane('loginStepPane');
+
+    const sid = String(cloudSessionId || '');
+    const devLabel = String(cloudDevice || '').trim();
+    let msg = '';
+    if (sid.indexOf('teacher_grant_') === 0) {
+      msg = '🎁 老師已發放補償金幣至您的雲端紀錄，本機已自動登出以確保入帳成功；請重新輸入座號與 PIN 碼登入領取！';
+    } else if (sid.indexOf('teacher_restore_') === 0) {
+      msg = '♻️ 老師已為您還原雲端進度快照，本機已自動登出以保護最新進度；請重新輸入座號與 PIN 碼登入！';
+    } else if (reason === 'same_browser_tab') {
+      msg = '🚪 此帳號已在同一瀏覽器的另一個分頁登入，本分頁已自動安全登出以防進度衝突；若要在此繼續，請重新登入。';
+    } else {
+      msg = '🚪 您的帳號已在其他裝置' + (devLabel ? ('（' + devLabel + '）') : '') + '登入（或雲端已有更新進度），本機已自動安全登出以保護進度；若要在此裝置繼續，請重新輸入座號與 PIN 碼登入。';
+    }
+    const banner = document.getElementById('sessionKickBanner');
+    const bannerText = document.getElementById('sessionKickBannerText');
+    if (bannerText) bannerText.textContent = msg;
+    if (banner) banner.classList.remove('hidden');
+    showToast('🚪 本機已自動安全登出，請重新登入以讀取最新雲端進度');
+  }
+
+  function showSessionConflictModal(reason, cloudSessionId, cloudDevice) {
+    forceAutoLogoutForSessionConflict(reason, cloudSessionId, cloudDevice);
   }
 
   function init() {
-    document.addEventListener('visibilitychange', function () {
+    const closeKickBtn = document.getElementById('closeSessionKickBannerBtn');
+    if (closeKickBtn) {
+      closeKickBtn.addEventListener('click', hideSessionKickBanner);
+    }
+    let lastWakeVerifyMs = 0;
+    function checkCloudSessionOnWakeup() {
+      const now = Date.now();
+      if (now - lastWakeVerifyMs < 3000) return;
       if (!document.hidden && state.seatNo && !state.sessionLocked && window.U3_SAVE && window.U3_SAVE.verifyCloudSessionNow) {
+        lastWakeVerifyMs = now;
         window.U3_SAVE.verifyCloudSessionNow(state.seatNo, state.classCode);
       }
-    });
+    }
+    document.addEventListener('visibilitychange', checkCloudSessionOnWakeup);
+    window.addEventListener('focus', checkCloudSessionOnWakeup);
+    window.addEventListener('pageshow', checkCloudSessionOnWakeup);
     const reloadLatestBtn = document.getElementById('reloadLatestCloudBtn');
     if (reloadLatestBtn) {
       reloadLatestBtn.addEventListener('click', function () {
