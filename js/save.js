@@ -307,7 +307,12 @@
         questionStats: (p.questionStats && typeof p.questionStats === 'object') ? p.questionStats : {},
         slowReadMode: !!p.slowReadMode,
         totalAnswered: Number(p.totalAnswered || 0),
-        totalCorrect: Number(p.totalCorrect || 0)
+        totalCorrect: Number(p.totalCorrect || 0),
+        pendingTeacherGrant: (p.pendingTeacherGrant && typeof p.pendingTeacherGrant === 'object' && Number(p.pendingTeacherGrant.amount || 0) > 0) ? {
+          amount: Math.max(1, Math.floor(Number(p.pendingTeacherGrant.amount || 0))),
+          reason: String(p.pendingTeacherGrant.reason || '').slice(0, 60),
+          grantedAt: Number(p.pendingTeacherGrant.grantedAt || 0)
+        } : null
       }
     };
   }
@@ -717,6 +722,8 @@
       equipCount: summary.equipCount,
       score: score
     };
+    if (options.grantAmount) entry.grantAmount = Math.floor(Number(options.grantAmount));
+    if (options.grantReason) entry.grantReason = String(options.grantReason).slice(0, 60);
 
     const prevLog = audit.logs.length > 0 ? audit.logs[0] : null;
     if (evt === 'save' && prevLog && prevLog.event === 'save' && prevLog.sessionId === sessId && (now - Number(prevLog.ts || 0)) < AUDIT_LOG_MERGE_MS) {
@@ -871,6 +878,59 @@
               return res;
             });
           });
+        });
+      });
+    });
+  }
+
+  function teacherGrantCoins(seatNo, slotId, amount, reason, classCode) {
+    const cc = resolveClassCode(classCode);
+    const s = normalizeAccountId(seatNo, cc);
+    const sid = normalizeSlotId(slotId);
+    const amt = Math.floor(Number(amount));
+    if (!s) return Promise.resolve({ ok: false, error: '無效的座號' });
+    if (!isFinite(amt) || amt < 1 || amt > 999999) {
+      return Promise.resolve({ ok: false, error: '補償金幣須為 1 ～ 999,999 之間的整數' });
+    }
+    const cleanReason = String(reason || '教師補償').trim().slice(0, 60) || '教師補償';
+    return loadAccountForTeacherOnce(s, cc).then(function (acc) {
+      if (!acc || !acc.slots || !acc.slots[sid]) {
+        return { ok: false, error: '找不到該生的紀錄檔 ' + sid };
+      }
+      const slot = acc.slots[sid];
+      if (!slot.progress) slot.progress = {};
+      const beforeCoins = Math.max(0, Number(slot.progress.coins || 0));
+      const afterCoins = beforeCoins + amt;
+      const now = Date.now();
+      slot.progress.coins = afterCoins;
+      slot.progress.pendingTeacherGrant = {
+        amount: amt,
+        reason: cleanReason,
+        grantedAt: now
+      };
+      slot.updatedAt = now;
+      acc.updatedAt = now;
+      acc.activeSessionId = 'teacher_grant_' + now.toString(36);
+      acc.activeSessionAt = now;
+      return persistTeacherAccountUpdate(acc).then(function (res) {
+        if (!res || !res.ok) return res || { ok: false, error: '雲端補償寫入失敗' };
+        return recordStudentAudit(acc, {
+          event: 'teacher_grant',
+          saveSnapshot: false,
+          sessionId: acc.activeSessionId,
+          device: '教師後臺',
+          grantAmount: amt,
+          grantReason: cleanReason
+        }).then(function () {
+          return {
+            ok: true,
+            account: acc,
+            slotId: sid,
+            beforeCoins: beforeCoins,
+            afterCoins: afterCoins,
+            amount: amt,
+            reason: cleanReason
+          };
         });
       });
     });
@@ -2150,6 +2210,7 @@
     computeAccountProgressScore: computeAccountProgressScore,
     loadStudentAuditOnce: loadStudentAuditOnce,
     restoreStudentSnapshot: restoreStudentSnapshot,
+    teacherGrantCoins: teacherGrantCoins,
     recordStudentAudit: recordStudentAudit,
     detectDeviceLabel: detectDeviceLabel,
     _markSessionTakenOverForTest: markSessionTakenOver

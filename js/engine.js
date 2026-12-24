@@ -2571,6 +2571,13 @@
     state.lastActiveSetId = getActiveSetId();
     state.hp = Math.min(getMaxHp(), Math.max(10, Number(p.hp || getMaxHp())));
     state.coins = Math.max(0, Number(p.coins || 0));
+    if (p.pendingTeacherGrant && Number(p.pendingTeacherGrant.amount || 0) > 0) {
+      const gAmt = Math.floor(Number(p.pendingTeacherGrant.amount));
+      const gReason = String(p.pendingTeacherGrant.reason || '教師補償');
+      setTimeout(function () {
+        showToast('🎁 老師已發放補償金幣 +' + gAmt.toLocaleString('zh-TW') + ' 🪙！（' + gReason + '）');
+      }, 900);
+    }
     state.zoneId = (window.U3_MAPS && window.U3_MAPS.ZONES[p.zone]) ? p.zone : 'zone_1_energy';
     state.px = Number((p.pos && p.pos.x) != null ? p.pos.x : 2);
     state.py = Number((p.pos && p.pos.y) != null ? p.pos.y : 4);
@@ -4495,20 +4502,21 @@
         (showPin ? '<td class="teacher-pin-cell" style="white-space:nowrap;"><code>' + escapeHtml(pinVal) + '</code> <button type="button" class="dq-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;margin-left:4px;" data-change-pin-seat="' + escapeHtml(st.seatNo) + '" data-change-pin-class="' + escapeHtml(teacherCc) + '">✏️ 更換</button></td>' : '') +
         '<td>' + escapeHtml(getHeroDef(st.heroBuild.heroId).name) + '</td>' +
         '<td>Lv.' + (p.level || 1) + '</td>' +
+        (showPin ? '<td style="white-space:nowrap;">🪙 ' + Number(p.coins || 0).toLocaleString('zh-TW') + '</td>' : '') +
         '<td>' + escapeHtml(getZoneDef(p.zone).name) + '</td>' +
         '<td>' + Object.keys(p.readLandmarks || {}).length + '</td>' +
         '<td>' + (p.defeatedBosses || []).length + ' / ' + totalBosses + (Number(p.hellTier || 0) > 0 ? ('<span style="margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(249,115,22,0.28);border:1px solid #F97316;color:#FDBA74;font-size:0.72rem;font-weight:800;">🔥地獄級' + Number(p.hellTier) + '</span>') : '') + '</td>' +
         '<td>' + acc + '</td>' +
         '<td style="white-space:nowrap;" title="' + escapeHtml(lastOnline.full) + '">' + escapeHtml(lastOnline.short) + '</td>' +
-        (showPin ? '<td style="white-space:nowrap;"><button type="button" class="dq-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;margin-right:4px;" data-audit-seat="' + escapeHtml(st.seatNo) + '" data-audit-class="' + escapeHtml(teacherCc) + '">🕒 紀錄/快照</button><button type="button" class="dq-btn slot-danger-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;" data-teacher-del-seat="' + escapeHtml(st.seatNo) + '" data-teacher-del-slot="' + escapeHtml(st.slotId || '1') + '" data-teacher-del-class="' + escapeHtml(teacherCc) + '">🗑️ 刪檔</button></td>' : '') +
+        (showPin ? '<td style="white-space:nowrap;"><button type="button" class="dq-btn dq-btn-gold" style="padding:2px 7px;font-size:0.74rem;min-height:24px;margin-right:4px;" data-grant-coins-seat="' + escapeHtml(st.seatNo) + '" data-grant-coins-slot="' + escapeHtml(st.slotId || '1') + '" data-grant-coins-class="' + escapeHtml(teacherCc) + '" data-grant-coins-cur="' + Number(p.coins || 0) + '">🪙 補償金幣</button><button type="button" class="dq-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;margin-right:4px;" data-audit-seat="' + escapeHtml(st.seatNo) + '" data-audit-class="' + escapeHtml(teacherCc) + '">🕒 紀錄/快照</button><button type="button" class="dq-btn slot-danger-btn" style="padding:2px 7px;font-size:0.74rem;min-height:24px;" data-teacher-del-seat="' + escapeHtml(st.seatNo) + '" data-teacher-del-slot="' + escapeHtml(st.slotId || '1') + '" data-teacher-del-class="' + escapeHtml(teacherCc) + '">🗑️ 刪檔</button></td>' : '') +
         '</tr>';
     }).join('');
     body.innerHTML = '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>座號</th>' +
       (showPin ? '<th>🔑 PIN 碼</th>' : '') +
-      '<th>主角</th><th>等級</th><th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th><th>最後上線</th>' +
+      '<th>主角</th><th>等級</th>' + (showPin ? '<th>🪙 金幣</th>' : '') + '<th>目前分區</th><th>已讀地標</th><th>Boss通關</th><th>答對率</th><th>最後上線</th>' +
       (showPin ? '<th>🛠️ 管理</th>' : '') +
       '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
-      (showPin ? '<div id="teacherAuditBox" style="margin-top:14px;"></div><div id="teacherRecycleBox" style="margin-top:14px;"></div>' : '');
+      (showPin ? '<div id="teacherGrantBox" style="margin-top:14px;"></div><div id="teacherAuditBox" style="margin-top:14px;"></div><div id="teacherRecycleBox" style="margin-top:14px;"></div>' : '');
     if (showPin) loadAndRenderTeacherRecycleBin(teacherCc);
   }
 
@@ -4547,6 +4555,31 @@
     });
   }
 
+  function openTeacherCoinGrantPanel(seat, slotId, teacherCc, currentCoins) {
+    const box = document.getElementById('teacherGrantBox');
+    if (!box) return;
+    const cur = Math.max(0, Number(currentCoins || 0));
+    const presets = [500, 1000, 2000, 5000, 10000].map(function (n) {
+      return '<button type="button" class="dq-btn" style="padding:3px 9px;font-size:0.76rem;min-height:26px;" data-grant-preset="' + n + '">+' + n.toLocaleString('zh-TW') + '</button>';
+    }).join(' ');
+    box.innerHTML = '<div style="padding:12px;border-radius:10px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(250,204,21,0.75);">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+        '<div style="font-weight:800;color:#FDE047;">🪙 教師金幣補償｜' + escapeHtml(teacherCc) + ' 班座號 ' + escapeHtml(seat) + '（紀錄檔 ' + escapeHtml(slotId) + '・目前 ' + cur.toLocaleString('zh-TW') + ' 🪙）</div>' +
+        '<button type="button" class="dq-btn" id="closeTeacherGrantBtn" style="padding:2px 9px;font-size:0.74rem;min-height:24px;">✕ 關閉</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">' +
+        '<span style="font-size:0.78rem;color:#CBD5E1;">快速金額：</span>' + presets +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+        '<input id="teacherGrantAmountInput" class="dq-input" type="number" min="1" max="999999" value="2000" placeholder="輸入補償金幣數量" style="max-width:160px;">' +
+        '<input id="teacherGrantReasonInput" class="dq-input" type="text" maxlength="60" value="彌補紀錄覆蓋損失" placeholder="補償原因（選填，將寫入足跡與學生通知）" style="flex:1;min-width:180px;">' +
+        '<button type="button" class="dq-btn dq-btn-gold" id="confirmTeacherGrantBtn" data-seat="' + escapeHtml(seat) + '" data-slot="' + escapeHtml(slotId) + '" data-class="' + escapeHtml(teacherCc) + '" style="min-height:34px;">✅ 確認發放補償金幣</button>' +
+      '</div>' +
+      '<div style="font-size:0.75rem;color:#CBD5E1;margin-top:7px;">※ 發放後立即寫入雲端並留存補償足跡；若學生正在線上，畫面會提示重新載入以領取金幣。</div>' +
+    '</div>';
+    if (typeof box.scrollIntoView === 'function') box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
   function loadAndRenderStudentAuditPanel(seat, teacherCc) {
     const box = document.getElementById('teacherAuditBox');
     if (!box || !window.U3_SAVE || typeof window.U3_SAVE.loadStudentAuditOnce !== 'function') return;
@@ -4565,7 +4598,8 @@
       device_switch: '📱 換裝置登入',
       save: '💾 存檔',
       pre_restore: '↩️ 還原前備份',
-      restore: '♻️ 教師還原'
+      restore: '♻️ 教師還原',
+      teacher_grant: '🎁 教師補償'
     };
     function fmtDt(ts) {
       const n = Number(ts || 0);
@@ -4598,9 +4632,12 @@
       const logRows = logs.map(function (lg) {
         const hellTag = Number(lg.hellTier || 0) > 0 ? (' 🔥地獄' + Number(lg.hellTier)) : '';
         const evtTxt = EVENT_LABELS[lg.event] || lg.event || '活動';
+        const grantExtra = (lg.event === 'teacher_grant' && lg.grantAmount)
+          ? ('<br><span style="color:#FDE047;font-size:0.72rem;">+' + Number(lg.grantAmount).toLocaleString('zh-TW') + '🪙' + (lg.grantReason ? (' ' + escapeHtml(lg.grantReason)) : '') + '</span>')
+          : '';
         return '<tr>' +
           '<td style="font-size:0.76rem;white-space:nowrap;">' + escapeHtml(fmtDt(lg.ts)) + '</td>' +
-          '<td style="white-space:nowrap;">' + escapeHtml(evtTxt) + '</td>' +
+          '<td style="white-space:nowrap;">' + escapeHtml(evtTxt) + grantExtra + '</td>' +
           '<td style="white-space:nowrap;">' + escapeHtml(lg.device || '瀏覽器') + '</td>' +
           '<td>Lv.' + Number(lg.level || 1) + hellTag + '</td>' +
           '<td>' + Number(lg.totalAnswered || 0) + ' 題・' + Number(lg.equipCount || 0) + ' 件</td>' +
@@ -11981,6 +12018,57 @@
             showToast('♻️ 已成功救回 ' + tc + ' 班座號 ' + seat + ' 並還原至紀錄檔 ' + (res.slotId || '') + '！');
           } else {
             showToast('❌ 救回失敗：' + ((res && res.error) ? res.error : '請檢查網路'));
+          }
+        });
+      } else if (target.hasAttribute('data-grant-coins-seat')) {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師管理密碼解鎖！'); return; }
+        const seat = target.getAttribute('data-grant-coins-seat');
+        const sid = target.getAttribute('data-grant-coins-slot') || '1';
+        const tc = target.getAttribute('data-grant-coins-class') || state.teacherClassCode || state.classCode || '607';
+        const curCoins = Number(target.getAttribute('data-grant-coins-cur') || 0);
+        if (seat) openTeacherCoinGrantPanel(seat, sid, tc, curCoins);
+      } else if (target.hasAttribute('data-grant-preset')) {
+        const inp = document.getElementById('teacherGrantAmountInput');
+        if (inp) inp.value = String(Number(target.getAttribute('data-grant-preset') || 0));
+      } else if (id === 'closeTeacherGrantBtn') {
+        const box = document.getElementById('teacherGrantBox');
+        if (box) box.innerHTML = '';
+      } else if (id === 'confirmTeacherGrantBtn') {
+        if (!state.teacherPinUnlocked) { showToast('🔐 請先輸入教師管理密碼解鎖！'); return; }
+        const seat = target.getAttribute('data-seat');
+        const sid = target.getAttribute('data-slot') || '1';
+        const tc = target.getAttribute('data-class') || state.teacherClassCode || state.classCode || '607';
+        const amtInp = document.getElementById('teacherGrantAmountInput');
+        const rsnInp = document.getElementById('teacherGrantReasonInput');
+        const amount = Math.floor(Number(amtInp ? amtInp.value : 0));
+        const reason = String(rsnInp ? rsnInp.value : '').trim() || '教師補償';
+        if (!isFinite(amount) || amount < 1 || amount > 999999) {
+          showToast('❌ 補償金幣須為 1 ～ 999,999 之間的整數！');
+          return;
+        }
+        if (!window.U3_SAVE || typeof window.U3_SAVE.teacherGrantCoins !== 'function') return;
+        if (!window.confirm('確定要補償 ' + tc + ' 班座號 ' + seat + '（紀錄檔 ' + sid + '）+' + amount.toLocaleString('zh-TW') + ' 知識金幣嗎？\n原因：' + reason)) return;
+        target.disabled = true;
+        target.textContent = '⏳ 發放中…';
+        window.U3_SAVE.teacherGrantCoins(seat, sid, amount, reason, tc).then(function (res) {
+          if (res && res.ok) {
+            if (state.seatNo === seat && (state.classCode || '607') === tc) {
+              if (res.account) state.accountRecord = res.account;
+              if (state.started && String(state.activeSlotId || '1') === sid) {
+                state.coins = res.afterCoins;
+                updateHud();
+              }
+            }
+            window.U3_SAVE.loadAllStudentsOnce(tc).then(function (students) {
+              window.__U3_LAST_STUDENTS = students;
+              renderTeacherDashBody(students, tc);
+              loadAndRenderStudentAuditPanel(seat, tc);
+            });
+            showToast('🎁 已發放補償金幣給 ' + tc + ' 班座號 ' + seat + '（檔' + sid + '）：+' + amount.toLocaleString('zh-TW') + ' 🪙（' + res.beforeCoins.toLocaleString('zh-TW') + ' → ' + res.afterCoins.toLocaleString('zh-TW') + '）');
+          } else {
+            target.disabled = false;
+            target.textContent = '✅ 確認發放補償金幣';
+            showToast('❌ 補償發放失敗：' + ((res && res.error) ? res.error : '請檢查網路'));
           }
         });
       } else if (target.hasAttribute('data-audit-seat')) {
