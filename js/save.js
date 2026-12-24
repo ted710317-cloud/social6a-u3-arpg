@@ -58,6 +58,8 @@
   let latestCloudSessionDevice = '';
   let sessionGuardAcctKey = '';
   let sessionStorageHandler = null;
+  let sessionClaimInFlight = false;
+  let sessionClaimPromise = null;
   let sessionConflictCb = null;
 
   function ensureRtdb() {
@@ -572,9 +574,9 @@
     const bosses = Array.isArray(p.defeatedBosses) ? p.defeatedBosses.length : 0;
     const lms = p.readLandmarks ? Object.keys(p.readLandmarks).length : 0;
     const inv = Array.isArray(p.inventory) ? p.inventory.length : 0;
-    const coins = Math.max(0, Number(p.coins || 0));
+    const droppedCount = (p.droppedEquip && typeof p.droppedEquip === 'object' && p.droppedEquip.eqId) ? 1 : 0;
     const finalCleared = p.finalCorridorCleared ? 1 : 0;
-    return hell * 100000 + finalCleared * 15000 + lv * 500 + bosses * 250 + inv * 120 + lms * 60 + ans * 10 + Math.floor(exp / 20) + Math.floor(coins / 500);
+    return hell * 100000 + finalCleared * 15000 + lv * 500 + bosses * 250 + (inv + droppedCount) * 120 + lms * 60 + ans * 10 + Math.floor(exp / 20);
   }
 
   function computeAccountProgressScore(acc) {
@@ -584,6 +586,41 @@
       total += computeSlotProgressScore(acc.slots[sid]);
     });
     return total;
+  }
+
+  function isMajorSlotRegression(curSl, nextSl) {
+    if (!curSl || !curSl.heroBuild || !curSl.heroBuild.buildLocked) return false;
+    if (!nextSl || !nextSl.heroBuild || !nextSl.heroBuild.buildLocked) return true;
+    const cp = curSl.progress || {};
+    const np = nextSl.progress || {};
+    const cHell = Math.max(0, Number(cp.hellTier || 0));
+    const nHell = Math.max(0, Number(np.hellTier || 0));
+    if (nHell > cHell) return false; // 進入更高地獄層（Boss 重置屬正常進度）
+    if (nHell < cHell) return true;
+    const cLv = Math.max(1, Number(cp.level || 1));
+    const nLv = Math.max(1, Number(np.level || 1));
+    if (nLv < cLv) return true;
+    const cAns = Math.max(0, Number(cp.totalAnswered || 0));
+    const nAns = Math.max(0, Number(np.totalAnswered || 0));
+    if (nAns + 5 < cAns) return true;
+    const cBoss = Array.isArray(cp.defeatedBosses) ? cp.defeatedBosses.length : 0;
+    const nBoss = Array.isArray(np.defeatedBosses) ? np.defeatedBosses.length : 0;
+    if (nBoss < cBoss) return true;
+    const cLm = cp.readLandmarks ? Object.keys(cp.readLandmarks).length : 0;
+    const nLm = np.readLandmarks ? Object.keys(np.readLandmarks).length : 0;
+    if (nLm < cLm) return true;
+    return false;
+  }
+
+  function isMajorAccountRegression(curAcc, nextAcc) {
+    if (!curAcc || !curAcc.slots) return false;
+    for (let i = 0; i < SLOT_IDS.length; i += 1) {
+      const sid = SLOT_IDS[i];
+      if (isMajorSlotRegression(curAcc.slots[sid], nextAcc && nextAcc.slots ? nextAcc.slots[sid] : null)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function summarizeBestSlot(acc) {
@@ -976,6 +1013,8 @@
     latestCloudSessionDevice = '';
     sessionGuardAcctKey = '';
     sessionStorageHandler = null;
+    sessionClaimInFlight = false;
+    sessionClaimPromise = null;
     sessionConflictCb = null;
     sessionTakenOver = false;
   }
@@ -1031,8 +1070,10 @@
         markSessionTakenOver('other_device_login', val, devHint);
       }
     };
-    return nodeRef.once('value').then(function (snap) {
+    sessionClaimInFlight = true;
+    sessionClaimPromise = nodeRef.once('value').then(function (snap) {
       if (!snap.exists()) {
+        sessionClaimInFlight = false;
         devWatchRef.on('value', sessionDeviceWatchHandler);
         watchRef.on('value', sessionWatchHandler);
         return true;
@@ -1051,6 +1092,7 @@
         activeSessionId: CLIENT_SESSION_ID,
         activeSessionAt: Date.now()
       }).then(function () {
+        sessionClaimInFlight = false;
         latestCloudSessionDevice = myDev;
         devWatchRef.on('value', sessionDeviceWatchHandler);
         watchRef.on('value', sessionWatchHandler);
@@ -1064,12 +1106,15 @@
         return true;
       });
     }).catch(function () {
+      sessionClaimInFlight = false;
       return true;
     });
+    return sessionClaimPromise;
   }
 
   function verifyCloudSessionNow(seatNo, classCode) {
     if (sessionTakenOver) return Promise.resolve(false);
+    if (sessionClaimInFlight) return Promise.resolve(true);
     const cc = resolveClassCode(classCode);
     const s = normalizeAccountId(seatNo, cc);
     if (window.U3_TEST_MODE || !s) return Promise.resolve(true);
@@ -1125,37 +1170,50 @@
     const myScore = computeAccountProgressScore(record);
     dirty = false;
     lastCloudWriteMs = now;
-    return db.ref(getRtdbStudentsPath(cc) + '/' + record.seatNo).transaction(function (current) {
-      if (current && typeof current === 'object') {
-        if (current.activeSessionId && current.activeSessionId !== CLIENT_SESSION_ID) {
-          return; // 中止寫入：已有其他裝置登入接管
-        }
-        if (!allowRegression) {
-          const curNorm = normalizeSaveRecord(current, cc);
-          if (curNorm && computeAccountProgressScore(curNorm) > myScore + 15) {
-            return; // 永久防倒退：雲端進度高於本機，中止寫入（不限 1 小時，隔夜同樣受保護）
+    const waitClaim = (sessionClaimInFlight && sessionClaimPromise)
+      ? sessionClaimPromise.catch(function () {})
+      : Promise.resolve();
+    return waitClaim.then(function () {
+      if (sessionTakenOver) return false;
+      return db.ref(getRtdbStudentsPath(cc) + '/' + record.seatNo).transaction(function (current) {
+        if (current && typeof current === 'object') {
+          if (current.activeSessionId && current.activeSessionId !== CLIENT_SESSION_ID) {
+            return; // 中止寫入：已有其他裝置登入接管
+          }
+          const isSameSession = !!(current.activeSessionId && current.activeSessionId === CLIENT_SESSION_ID);
+          if (!allowRegression) {
+            const curNorm = normalizeSaveRecord(current, cc);
+            if (curNorm) {
+              const regressed = isSameSession
+                ? isMajorAccountRegression(curNorm, record)
+                : (computeAccountProgressScore(curNorm) > myScore + 15);
+              if (regressed) {
+                return; // 永久防倒退：同裝置僅擋核心進度（等級/地獄層/答題/Boss/地標）倒退，不誤傷陣亡掉裝或花金幣
+              }
+            }
           }
         }
-      }
-      return record;
-    }).then(function (txRes) {
-      if (txRes && txRes.committed) {
-        maybeRecordAuditOnSave(record, force, myScore);
-        return true;
-      }
-      const snapVal = txRes && txRes.snapshot ? txRes.snapshot.val() : null;
-      if (snapVal && snapVal.activeSessionId && snapVal.activeSessionId !== CLIENT_SESSION_ID) {
-        markSessionTakenOver('tx_conflict', snapVal.activeSessionId);
-      } else if (!allowRegression && snapVal) {
-        const curNorm = normalizeSaveRecord(snapVal, cc);
-        if (curNorm && computeAccountProgressScore(curNorm) > myScore + 15) {
-          markSessionTakenOver('regression_blocked', snapVal.activeSessionId || 'cloud_ahead');
+        return record;
+      }).then(function (txRes) {
+        if (txRes && txRes.committed) {
+          maybeRecordAuditOnSave(record, force, myScore);
+          return true;
         }
-      }
-      return false;
-    }).catch(function () {
-      dirty = true;
-      return false;
+        const snapVal = txRes && txRes.snapshot ? txRes.snapshot.val() : null;
+        if (snapVal && snapVal.activeSessionId && snapVal.activeSessionId !== CLIENT_SESSION_ID) {
+          markSessionTakenOver('tx_conflict', snapVal.activeSessionId);
+        } else if (!allowRegression && snapVal) {
+          const curNorm = normalizeSaveRecord(snapVal, cc);
+          const sameSnap = !!(snapVal.activeSessionId && snapVal.activeSessionId === CLIENT_SESSION_ID);
+          if (curNorm && (sameSnap ? isMajorAccountRegression(curNorm, record) : (computeAccountProgressScore(curNorm) > myScore + 15))) {
+            markSessionTakenOver('regression_blocked', snapVal.activeSessionId || 'cloud_ahead');
+          }
+        }
+        return false;
+      }).catch(function () {
+        dirty = true;
+        return false;
+      });
     });
   }
 
