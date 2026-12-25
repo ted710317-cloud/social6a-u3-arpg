@@ -12,7 +12,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
   <script defer src="data/questions.js"></script>
   <script defer src="data/world_content.js?v=20261221n"></script>
-  <script defer src="js/save.js?v=20261224d"></script>
+  <script defer src="js/save.js?v=20261226a"></script>
   <style>
     @page { size: A4 landscape; margin: 10mm; }
     * { box-sizing: border-box; }
@@ -433,7 +433,19 @@
         lastAnalytics = a;
 
         document.getElementById('reportTitle').textContent = '📊 ' + a.classCode + ' 班《社會勇者傳說》學習進度與知識診斷報告書';
-        document.getElementById('reportMeta').textContent = '統計方式：依座號合併多紀錄檔作答紀錄（進度取最高紀錄檔，不顯示學生 PIN 碼）｜最新讀取時間：' + a.generatedAt;
+        var cfg = a.analyticsConfig || {};
+        var cfgNotes = [];
+        if (cfg.seatAliases && Object.keys(cfg.seatAliases).length) {
+          cfgNotes.push(Object.keys(cfg.seatAliases).map(function (k) { return k + ' 併入 ' + cfg.seatAliases[k]; }).join('、'));
+        }
+        if (cfg.excludeSeats && cfg.excludeSeats.length) {
+          cfgNotes.push('排除 ' + cfg.excludeSeats.join('/'));
+        }
+        if (cfg.teacherSeats && cfg.teacherSeats.length) {
+          cfgNotes.push('保留教師帳 ' + cfg.teacherSeats.join('/') + '（不計入全班平均）');
+        }
+        var cfgSuffix = cfgNotes.length ? ('｜統計口徑：' + cfgNotes.join('、')) : '';
+        document.getElementById('reportMeta').textContent = '統計方式：依座號合併多紀錄檔作答紀錄（進度取最高紀錄檔，不顯示學生 PIN 碼）' + cfgSuffix + '｜最新讀取時間：' + a.generatedAt;
 
         document.getElementById('kpiGrid').innerHTML =
           '<div class="kpi"><small>已登入學生人數</small><strong>' + a.studentCount + ' 人</strong></div>' +
@@ -507,8 +519,10 @@
               var heroListHtml = (r.heroEntries && r.heroEntries.length)
                 ? r.heroEntries.map(function (h) { return esc(h.name) + ' Lv.' + h.level; }).join('<br>')
                 : ('Lv.' + r.level);
+              var seatHtml = '<strong>' + esc(r.displaySeat) + '</strong>' +
+                ((r.aliasSources && r.aliasSources.length) ? ('<br><small style="color:#0f766e;">(含 ' + esc(r.aliasSources.join('/')) + ')</small>') : '');
               return '<tr>' +
-                '<td><strong>' + esc(r.displaySeat) + '</strong></td>' +
+                '<td>' + seatHtml + '</td>' +
                 '<td>' + heroListHtml + '<br><small>' + esc(r.zoneLabel) + '</small></td>' +
                 '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small>' + (r.maxHellTier > 0 ? ('<br><span class="hell-chip">🔥 地獄級 ' + r.maxHellTier + '</span>') : '') + '</td>' +
                 '<td class="' + toneClass(r.overallPct) + '"><strong>' + accText + '</strong></td>' +
@@ -517,6 +531,34 @@
               '</tr>';
             }).join('')
           : '<tr><td colspan="' + (5 + zones.length) + '" style="text-align:center;color:#475569;">' + (filterQ ? '找不到符合座號的學生資料。' : '目前尚無學生資料。') + '</td></tr>';
+
+        var teacherRows = (a.teacherRows || []).slice();
+        if (filterQ) {
+          teacherRows = teacherRows.filter(function (r) {
+            return String(r.displaySeat || '').indexOf(filterQ) !== -1;
+          });
+        }
+        if (teacherRows.length) {
+          document.getElementById('studentBody').innerHTML += teacherRows.map(function (r) {
+            var accText = r.overallPct !== null ? (r.overallPct + '%<br><small>(' + r.totalCorrect + '/' + r.totalSeen + ')</small>') : '—';
+            var zoneCells = zones.map(function (z) {
+              var zs = r.zoneStats[z.id];
+              var pct = zs ? zs.pct : null;
+              return '<td class="' + toneClass(pct) + '">' + (pct !== null ? (pct + '%') : '—') + '</td>';
+            }).join('');
+            var heroListHtml = (r.heroEntries && r.heroEntries.length)
+              ? r.heroEntries.map(function (h) { return esc(h.name) + ' Lv.' + h.level; }).join('<br>')
+              : ('Lv.' + r.level);
+            return '<tr style="background:#eff6ff;">' +
+              '<td><strong>' + esc(r.displaySeat) + '</strong><br><span class="ok-chip" style="background:#dbeafe;color:#1e40af;">🧑‍🏫 教師帳</span></td>' +
+              '<td>' + heroListHtml + '<br><small>' + esc(r.zoneLabel) + '</small></td>' +
+              '<td>' + r.bossCount + ' 區<br><small>地標 ' + r.readCount + '</small>' + (r.maxHellTier > 0 ? ('<br><span class="hell-chip">🔥 地獄級 ' + r.maxHellTier + '</span>') : '') + '</td>' +
+              '<td class="' + toneClass(r.overallPct) + '"><strong>' + accText + '</strong></td>' +
+              zoneCells +
+              '<td><span class="ok-chip" style="background:#dbeafe;color:#1e40af;">不計入全班平均</span></td>' +
+            '</tr>';
+          }).join('');
+        }
       }
 
       function fetchClassData() {

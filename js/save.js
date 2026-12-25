@@ -1466,8 +1466,34 @@
       .replace(/"/g, '&quot;');
   }
 
+  const CLASS_ANALYTICS_CONFIG = {
+    '607': {
+      excludeSeats: ['30', '90', '95'],
+      teacherSeats: ['99'],
+      seatAliases: { '39': '01' }
+    }
+  };
+
   function buildClassAnalytics(students, classCode, includePin) {
     const cc = resolveClassCode(classCode);
+    const cfg = CLASS_ANALYTICS_CONFIG[cc] || {};
+    const excludeSet = {};
+    (cfg.excludeSeats || []).forEach(function (s) {
+      const norm = normalizeSeatNo(s) || String(s);
+      if (norm) excludeSet[norm] = true;
+    });
+    const teacherSet = {};
+    (cfg.teacherSeats || []).forEach(function (s) {
+      const norm = normalizeSeatNo(s) || String(s);
+      if (norm) teacherSet[norm] = true;
+    });
+    const aliasMap = {};
+    Object.keys(cfg.seatAliases || {}).forEach(function (k) {
+      const nk = normalizeSeatNo(k) || String(k);
+      const nv = normalizeSeatNo(cfg.seatAliases[k]) || String(cfg.seatAliases[k]);
+      if (nk && nv) aliasMap[nk] = nv;
+    });
+
     const qMap = {};
     const qList = (typeof window !== 'undefined' && Array.isArray(window.U3_QUESTIONS)) ? window.U3_QUESTIONS : [];
     qList.forEach(function (q) { if (q && q.id) qMap[q.id] = q; });
@@ -1482,10 +1508,22 @@
     REPORT_ZONES.forEach(function (z) { zoneLabelMap[z.id] = z.label; });
 
     const grouped = {};
+    const teacherGrouped = {};
+    const aliasSourcesBySeat = {};
     (students || []).forEach(function (st) {
       if (!st) return;
-      const seat = normalizeSeatNo(st.seatNo || st.displaySeat) || String(st.displaySeat || st.seatNo || '');
-      if (!seat) return;
+      const rawSeat = normalizeSeatNo(st.seatNo || st.displaySeat) || String(st.displaySeat || st.seatNo || '');
+      if (!rawSeat || excludeSet[rawSeat]) return;
+      if (teacherSet[rawSeat]) {
+        if (!teacherGrouped[rawSeat]) teacherGrouped[rawSeat] = [];
+        teacherGrouped[rawSeat].push(st);
+        return;
+      }
+      const seat = aliasMap[rawSeat] || rawSeat;
+      if (aliasMap[rawSeat] && aliasMap[rawSeat] !== rawSeat) {
+        if (!aliasSourcesBySeat[seat]) aliasSourcesBySeat[seat] = [];
+        if (aliasSourcesBySeat[seat].indexOf(rawSeat) === -1) aliasSourcesBySeat[seat].push(rawSeat);
+      }
       if (!grouped[seat]) grouped[seat] = [];
       grouped[seat].push(st);
     });
@@ -1494,8 +1532,7 @@
     REPORT_ZONES.forEach(function (z) { classZoneTotals[z.id] = { seen: 0, correct: 0 }; });
     const classQuestionTotals = {};
 
-    const mergedRows = Object.keys(grouped).sort(function (a, b) { return a.localeCompare(b, 'zh-Hant'); }).map(function (seat) {
-      const list = grouped[seat];
+    function summarizeSeatGroup(seat, list, isTeacherAccount) {
       const best = list.slice().sort(function (a, b) {
         const pa = a.progress || {};
         const pb = b.progress || {};
@@ -1558,15 +1595,17 @@
         if (zoneStats[qDef.zoneId]) {
           zoneStats[qDef.zoneId].seen += st.seen;
           zoneStats[qDef.zoneId].correct += correct;
-          classZoneTotals[qDef.zoneId].seen += st.seen;
-          classZoneTotals[qDef.zoneId].correct += correct;
+          if (!isTeacherAccount) {
+            classZoneTotals[qDef.zoneId].seen += st.seen;
+            classZoneTotals[qDef.zoneId].correct += correct;
+          }
         }
         if (qDef.landmarkId) {
           if (!lmStats[qDef.landmarkId]) lmStats[qDef.landmarkId] = { id: qDef.landmarkId, title: lmMap[qDef.landmarkId] || qDef.landmarkId, seen: 0, wrong: 0 };
           lmStats[qDef.landmarkId].seen += st.seen;
           lmStats[qDef.landmarkId].wrong += st.wrong;
         }
-        if (st.wrong > 0) {
+        if (!isTeacherAccount && st.seen > 0) {
           if (!classQuestionTotals[qid]) {
             classQuestionTotals[qid] = {
               id: qid,
@@ -1622,6 +1661,8 @@
         classCode: resolveClassCode(best.classCode || cc),
         seatNo: seat,
         displaySeat: seat,
+        aliasSources: aliasSourcesBySeat[seat] ? aliasSourcesBySeat[seat].slice().sort() : [],
+        isTeacherAccount: !!isTeacherAccount,
         recoveredPin: recoveredPin,
         slotCount: list.length,
         heroId: (best.heroBuild && best.heroBuild.heroId) || 'zhen',
@@ -1641,6 +1682,13 @@
         weakLandmarks: weakLandmarks,
         updatedAt: latestUpdatedAt
       };
+    }
+
+    const mergedRows = Object.keys(grouped).sort(function (a, b) { return a.localeCompare(b, 'zh-Hant'); }).map(function (seat) {
+      return summarizeSeatGroup(seat, grouped[seat], false);
+    });
+    const teacherRows = Object.keys(teacherGrouped).sort(function (a, b) { return a.localeCompare(b, 'zh-Hant'); }).map(function (seat) {
+      return summarizeSeatGroup(seat, teacherGrouped[seat], true);
     });
 
     const classZoneSummary = REPORT_ZONES.map(function (z) {
@@ -1658,6 +1706,8 @@
       const q = classQuestionTotals[qid];
       q.errPct = q.seen > 0 ? Math.round((q.wrong / q.seen) * 100) : 0;
       return q;
+    }).filter(function (q) {
+      return q.wrong > 0;
     }).sort(function (a, b) {
       if (b.wrong !== a.wrong) return b.wrong - a.wrong;
       return b.errPct - a.errPct;
@@ -1676,6 +1726,8 @@
       avgBosses: avgBosses,
       classOverallPct: totalClassSeen > 0 ? Math.round((totalClassCorrect / totalClassSeen) * 100) : null,
       rows: mergedRows,
+      teacherRows: teacherRows,
+      analyticsConfig: cfg,
       classZoneSummary: classZoneSummary,
       topMissedQuestions: topMissedQuestions
     };
@@ -2279,6 +2331,7 @@
 
   window.U3_SAVE = {
     DEFAULT_CLASS: DEFAULT_CLASS,
+    CLASS_ANALYTICS_CONFIG: CLASS_ANALYTICS_CONFIG,
     GUEST_CLASS: GUEST_CLASS,
     SCHEMA_VERSION: SCHEMA_VERSION,
     SLOT_IDS: SLOT_IDS,
