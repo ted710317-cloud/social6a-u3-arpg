@@ -7266,23 +7266,6 @@
 
   function triggerSwordSlash(customAngle, aimOpts) {
     const now = performance.now();
-    if (now - state.lastSlashMs < 260) return;
-    state.lastSlashMs = now;
-    AudioEngine.playSlash();
-
-    let dirVec;
-    if (typeof customAngle === 'number' && !isNaN(customAngle)) {
-      dirVec = { dx: Math.cos(customAngle), dy: Math.sin(customAngle), angle: customAngle };
-      state.dir = Math.abs(dirVec.dx) >= Math.abs(dirVec.dy) ? (dirVec.dx >= 0 ? 'right' : 'left') : (dirVec.dy >= 0 ? 'down' : 'up');
-    } else {
-      dirVec = {
-        up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
-        down: { dx: 0, dy: 1, angle: Math.PI / 2 },
-        left: { dx: -1, dy: 0, angle: Math.PI },
-        right: { dx: 1, dy: 0, angle: 0 }
-      }[state.dir] || { dx: 0, dy: 1, angle: Math.PI / 2 };
-    }
-
     const wId = state.equipped.weapon;
     const art = getArt();
     const isWaveBlade = hasEquippedSkill('range_wave') || wId === 'eq_wpn_wave_blade';
@@ -7314,23 +7297,30 @@
     const isD2Oculus = hasD2Skill('d2_oculus');
     const isD2Alibaba = hasD2Skill('d2_alibaba');
     const isD2Schaefer = hasD2Skill('d2_schaefer');
-    if (isRockGuandao) {
-      if (now - (state.rockSlashMs || 0) < 380) return;
-      state.rockSlashMs = now;
-    } else if (isD2Windforce) {
-      if (now - (state.d2LastSlashMs || 0) < 175) return;
-      state.d2LastSlashMs = now;
-    } else if (isD2Grandfather) {
-      if (!hasD2Set('emerald')) {
-        if (now - (state.d2LastSlashMs || 0) < 350) return;
-        state.d2LastSlashMs = now;
-      }
-    } else if (isD2Schaefer) {
-      if (now - (state.d2LastSlashMs || 0) < 450) return;
-      state.d2LastSlashMs = now;
-    } else if (isD2Chain) {
-      if (now - (state.d2LastSlashMs || 0) < 280) return;
-      state.d2LastSlashMs = now;
+
+    let slashCd = 260;
+    if (isRockGuandao) slashCd = 380;
+    else if (isD2Windforce) slashCd = 175;
+    else if (isD2Grandfather && !hasD2Set('emerald')) slashCd = 350;
+    else if (isD2Schaefer) slashCd = 450;
+    else if (isD2Chain) slashCd = 280;
+    if (now - (state.lastSlashMs || 0) < slashCd) return;
+    state.lastSlashMs = now;
+    if (isRockGuandao) state.rockSlashMs = now;
+    if (isD2Windforce || isD2Grandfather || isD2Schaefer || isD2Chain) state.d2LastSlashMs = now;
+    AudioEngine.playSlash();
+
+    let dirVec;
+    if (typeof customAngle === 'number' && !isNaN(customAngle)) {
+      dirVec = { dx: Math.cos(customAngle), dy: Math.sin(customAngle), angle: customAngle };
+      state.dir = Math.abs(dirVec.dx) >= Math.abs(dirVec.dy) ? (dirVec.dx >= 0 ? 'right' : 'left') : (dirVec.dy >= 0 ? 'down' : 'up');
+    } else {
+      dirVec = {
+        up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
+        down: { dx: 0, dy: 1, angle: Math.PI / 2 },
+        left: { dx: -1, dy: 0, angle: Math.PI },
+        right: { dx: 1, dy: 0, angle: 0 }
+      }[state.dir] || { dx: 0, dy: 1, angle: Math.PI / 2 };
     }
     const hasCustomSwing = wId && art.WEAPON_SWING_SPRITES && art.WEAPON_SWING_SPRITES[wId];
     const weaponKey = hasCustomSwing ? wId : ((wId === 'eq_wpn_ai_saber' || wId === 'eq_wpn_magnifier' || wId === 'eq_wpn_wave_blade' || wId === 'eq_wpn_crimson_blade' || wId === 'eq_wpn_star_wand' || wId === 'eq_wpn_bow' || wId === 'eq_wpn_fire_wand' || wId === 'eq_wpn_ice_wand' || wId === 'eq_wpn_black_dragon_sword' || wId === 'eq_wpn_bamboo_brush' || wId === 'eq_wpn_wind_tornado_staff' || wId === 'eq_wpn_earth_god_staff' || wId === 'eq_wpn_order_scale_staff' || wId === 'eq_wpn_police_baton' || wId === 'eq_wpn_five_power_gun' || wId === 'eq_wpn_hell_boomerang' || wId === 'eq_wpn_hell_grenade' || wId === 'eq_wpn_hell_chain_staff' || wId === 'eq_wpn_flame_sword' || wId === 'eq_wpn_vine_chain' || wId === 'eq_wpn_tide_spear' || wId === 'eq_wpn_rock_guandao' || wId === 'eq_wpn_hell_incense_sword' || wId === 'eq_wpn_hell_judgment_staff' || wId === 'eq_wpn_hell_rights_sword' || wId === 'eq_wpn_hell_abacus' || wId === 'eq_wpn_hell_gavel' || wId.indexOf('eq_wpn_d2_') === 0) ? wId : 'starter');
@@ -11414,7 +11404,7 @@
         }
       }
 
-      skillAimPad.addEventListener('touchstart', function (ev) { ev.preventDefault(); }, { passive: false });
+      skillAimPad.addEventListener('touchstart', function (ev) { if (window.PointerEvent) ev.preventDefault(); }, { passive: false });
       skillAimPad.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
       skillAimPad.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
@@ -11440,7 +11430,9 @@
         state.aimSkill.dx = Math.cos(initAng);
         state.aimSkill.dy = Math.sin(initAng);
         btnAEl.classList.add('is-pressed');
-        try { skillAimPad.setPointerCapture(ev.pointerId); } catch (_e) {}
+        if (ev.pointerType !== 'touch') {
+          try { skillAimPad.setPointerCapture(ev.pointerId); } catch (_e) {}
+        }
 
         if (holdTimer) clearTimeout(holdTimer);
         holdTimer = setTimeout(function () {
@@ -11468,9 +11460,9 @@
         const wasCanceling = state.aimSkill.canceling;
         const releaseAngle = state.aimSkill.angle;
         const releaseMag = state.aimSkill.mag;
-        state.suppressBtnAClickUntil = performance.now() + 350;
         resetSkillAim();
         if (canceledBySystem) return;
+        state.suppressBtnAClickUntil = performance.now() + 350;
         if (wasCanceling) {
           spawnFloatText(state.px, state.py - 0.85, '✕ 已取消', '#FCA5A5');
           return;
@@ -11482,9 +11474,20 @@
         }
       }
 
+      skillAimPad.addEventListener('pointerup', function (ev) { finishSkillAim(ev, false); });
       window.addEventListener('pointerup', function (ev) { finishSkillAim(ev, false); });
+      skillAimPad.addEventListener('pointercancel', function (ev) { finishSkillAim(ev, true); });
       window.addEventListener('pointercancel', function (ev) { finishSkillAim(ev, true); });
-      skillAimPad.addEventListener('lostpointercapture', function (ev) { finishSkillAim(ev, true); });
+      skillAimPad.addEventListener('touchend', function (ev) {
+        if (aimPid === null) return;
+        if (ev.targetTouches && ev.targetTouches.length > 0) return;
+        const pendingPid = aimPid;
+        setTimeout(function () {
+          if (aimPid === pendingPid) {
+            finishSkillAim({ pointerId: pendingPid }, false);
+          }
+        }, 40);
+      }, { passive: true });
       window.addEventListener('blur', function () { aimPid = null; if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } resetSkillAim(); });
       document.addEventListener('visibilitychange', function () { if (document.hidden) { aimPid = null; if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } resetSkillAim(); } });
     }
