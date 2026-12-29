@@ -1702,14 +1702,14 @@
       });
     }
     if (kind === 'buriza') {
-      spawnHellFxAnim('fx_d2_frost_fan', state.px + dirVec.dx * 1.8, state.py + dirVec.dy * 1.8, 2.4, 560, dirVec.angle);
+      spawnHellFxAnim('fx_d2_frost_fan', state.px + dirVec.dx * 2.5, state.py + dirVec.dy * 2.5, 3.0, 560, dirVec.angle);
       if (!state.d2FreezeCdMap) state.d2FreezeCdMap = {};
       (state.zoneMonsters || []).forEach(function (m) {
         if (m.defeated) return;
         const dx = m.x - state.px;
         const dy = m.y - state.py;
         const dist = Math.hypot(dx, dy);
-        if (dist > 3.5 + (m.isBoss ? 0.55 : 0.25)) return;
+        if (dist > 5.5 + (m.isBoss ? 0.55 : 0.25)) return;
         const dot = (dx * dirVec.dx + dy * dirVec.dy) / Math.max(0.01, dist);
         if (dot < Math.cos(Math.PI / 4)) return;
         if (m.isBoss) {
@@ -1760,14 +1760,14 @@
       }
       showToast('⚡ 雷霆連鎖杖・天雷連鎖！');
     } else if (kind === 'windforce') {
-      spawnHellFxAnim('fx_d2_hurricane_arrow', state.px + dirVec.dx * 2.4, state.py + dirVec.dy * 2.4, 2.6, 540, dirVec.angle);
+      spawnHellFxAnim('fx_d2_hurricane_arrow', state.px + dirVec.dx * 3.8, state.py + dirVec.dy * 3.8, 3.4, 540, dirVec.angle);
       (state.zoneMonsters || []).forEach(function (m) {
         if (m.defeated) return;
         const rx = m.x - state.px; const ry = m.y - state.py;
         const along = rx * dirVec.dx + ry * dirVec.dy;
         const perp = Math.abs(rx * dirVec.dy - ry * dirVec.dx);
         const pad = m.isBoss ? 0.65 : 0.35;
-        if (along <= 0.1 || along > 5.0 + pad || perp > 0.6 + pad) return;
+        if (along <= 0.1 || along > 8.0 + pad || perp > 0.6 + pad) return;
         if (m.isBoss) applySetQBossDamage(m, 30, '🌪️ 颶風箭');
         else if (m.noQuiz) {
           applyDamageAndKnockbackToMonster(m, Math.max(1, Math.round(baseAtk * 1.0)), true, '🌪️');
@@ -1828,7 +1828,7 @@
           angle: ang,
           kind: 'd2_titan_fan',
           color: '#60A5FA',
-          distLeft: 4.0,
+          distLeft: 6.5,
           hitSet: [],
           bornMs: now
         });
@@ -1837,7 +1837,7 @@
         if (m.defeated || !m.isBoss) return;
         const dx = m.x - state.px; const dy = m.y - state.py;
         const dist = Math.hypot(dx, dy);
-        if (dist <= 4.5 && (dx * dirVec.dx + dy * dirVec.dy) / Math.max(0.01, dist) >= 0.65) {
+        if (dist <= 6.5 && (dx * dirVec.dx + dy * dirVec.dy) / Math.max(0.01, dist) >= 0.65) {
           applySetQBossDamage(m, 30, '⚡ 閃電之怒');
         }
       });
@@ -7084,6 +7084,18 @@
     if (hasD2Skill('d2_hydra_staff')) {
       return { shape: 'target_circle', minRange: 1.5, range: 5.5, blastRadius: 1.8, color: '#F97316', accent: '#FDE047' };
     }
+    if (hasD2Skill('d2_buriza')) {
+      return { shape: 'cone', range: 6.5, halfArc: hasD2Set('frost') ? (Math.PI / 5) : (Math.PI / 6), color: '#7DD3FC', accent: '#FFFFFF' };
+    }
+    if (hasD2Skill('d2_windforce')) {
+      return { shape: 'ray', range: 8.5, color: '#5EEAD4', accent: '#FEF08A' };
+    }
+    if (hasD2Skill('d2_titan')) {
+      return { shape: 'ray', range: 6.0, color: '#60A5FA', accent: '#FEF08A' };
+    }
+    if (hasD2Skill('d2_chain_staff')) {
+      return { shape: 'ray', range: 4.0, color: '#FACC15', accent: '#38BDF8' };
+    }
     if (hasEquippedSkill('aoe_earth_pulse') || wId === 'eq_wpn_earth_god_staff') {
       return { shape: 'circle', range: 1.35, color: '#34D399', accent: '#EAB308' };
     }
@@ -7791,7 +7803,7 @@
           color: '#7DD3FC',
           piercing: true,
           hitSet: [],
-          distLeft: 3.0,
+          distLeft: 6.5,
           bornMs: now
         });
       }
@@ -7806,7 +7818,7 @@
         color: '#5EEAD4',
         piercing: true,
         hitSet: [],
-        distLeft: 4.0,
+        distLeft: 8.5,
         bornMs: now
       });
     } else if (isD2Titan) {
@@ -7821,7 +7833,7 @@
           kind: 'd2_javelin',
           color: '#60A5FA',
           speed: 11.5,
-          distLeft: 3.5,
+          distLeft: 6.0,
           returning: false,
           hitSet: [],
           bornMs: now
